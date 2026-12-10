@@ -5,21 +5,18 @@ GNS Downloader is a cross-platform Python desktop download manager built with Py
 **فارسی:** [راهنمای فارسی نصب و استفاده](docs/README_FA.md)
 
 
-## Browser extensions — GNS Downloader 1.3.0
+## Browser extensions — Chrome and Firefox 1.4.4
 
-<details>
-<summary><strong>Download Firefox / Chrome extensions</strong></summary>
+Both browser extensions are now version **1.4.4** and share the page-media inventory, YouTube video/audio picker, current-page Website Grabber handoff, detection controls and version display.
 
-The browser companion package is available from the successful GitHub Actions build:
+- [Browser extension installation and release guide](browser-extensions/README.md)
+- [Privacy notice](browser-extensions/PRIVACY.md)
+- [Reproducible source-build instructions](browser-extensions/SOURCE-BUILD.md)
+- [Latest browser extension CI artifacts](https://github.com/meicamghe/FDMX/actions/workflows/build-browser-extensions.yml)
+- Firefox: submit `GNS-Downloader-Firefox-1.4.4.xpi` to the existing [Mozilla Add-ons listing](https://addons.mozilla.org/en-US/firefox/addon/gns-download-manager/) as an update.
+- Chrome: install `GNS-Downloader-Chrome-1.4.4.zip` using Developer mode until Chrome Web Store review is completed.
 
-- **[Download browser extensions 1.3.0 (ZIP)](https://github.com/meicamghe/FDMX/actions/runs/46109571140)** — open the run and download the `GNS-Downloader-browser-extensions-1.3.0` artifact.
-- **[Install the approved Firefox add-on](https://addons.mozilla.org/en-US/firefox/addon/gns-download-manager/)** — version 1.3.0 is published on the existing listing; keep using this listing for future updates.
-- **[Chrome installation guide](https://github.com/meicamghe/FDMX#browser-extensions-and-privacy)** — extract the Chrome ZIP, open `chrome://extensions`, enable Developer mode, then choose **Load unpacked**.
-
-Firefox users can install or update directly from the AMO listing. For local development builds, use `about:debugging#/runtime/this-firefox` → **Load Temporary Add-on**.
-
-</details>
-
+CI packaging is not equivalent to store approval or manual browser acceptance testing.
 
 ## Current version
 
