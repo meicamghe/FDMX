@@ -211,7 +211,7 @@ python FDMX_v6_50.py
 
 ## یکپارچگی مرورگر با افزونه 1.4.4
 
-بسته فعلی افزونه همراه مرورگر نسخه 1.4.4 است و برای دسکتاپ 6.57 در نظر گرفته شده است. سورس موجود در این شاخه و Workflow قدیمی هنوز 1.3.0 هستند و نباید به‌عنوان بسته 1.4.4 استفاده شوند. دریافت بسته معتبر: [GNS-Downloader-browser-extensions-1.4.4-final.zip](https://github.com/meicamghe/FDMX/blob/main/browser-extensions/GNS-Downloader-browser-extensions-1.4.4-final.zip).
+بسته فعلی افزونه همراه مرورگر نسخه 1.4.4 است و برای دسکتاپ 6.57 در نظر گرفته شده است. فایل‌های سورس 1.3.0 در این پوشه فقط آرشیو تاریخی هستند و مبنای بسته 1.4.4 نیستند. دریافت بسته معتبر: [GNS-Downloader-browser-extensions-1.4.4-final.zip](https://github.com/meicamghe/FDMX/blob/main/browser-extensions/GNS-Downloader-browser-extensions-1.4.4-final.zip).
 
 توضیحات فنی زیر، تاریخچه قابلیت‌های یکپارچگی مرورگر از نسخه 6.53 را نشان می‌دهد؛ بسته فعلی افزونه 1.4.4 است.
 
