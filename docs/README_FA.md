@@ -4,8 +4,8 @@ GNS Downloader یک دانلودمنیجر دسکتاپ مبتنی بر Python �
 
 ## نسخه 6.57
 
-- نسخه 6.53 قابلیت انتقال خودکار دانلودهای مرورگر به برنامه را از طریق افزونه و پروتکل `gnsdownloader://` اضافه می‌کند. در صورت بسته بودن برنامه، پروتکل ثبت‌شده در نصب‌کننده آن را اجرا می‌کند.
-- افزونه نسخه 1.3.0 در صفحات دارای رسانه مستقیم پیشنهاد دانلود نمایش می‌دهد و برای YouTube کیفیت‌های موجود و حالت صوت-only را از موتور `yt-dlp` برنامه دریافت می‌کند.
+- قابلیت انتقال خودکار دانلودهای مرورگر از طریق پروتکل `gnsdownloader://` در نسخه 6.53 معرفی شد و در نسخه 6.57 حفظ شده است.
+- بسته فعلی افزونه مرورگر نسخه **1.4.4** است. [دریافت آرشیو رسمی افزونه 1.4.4](https://github.com/meicamghe/FDMX/blob/main/browser-extensions/GNS-Downloader-browser-extensions-1.4.4-final.zip).
 - از منوی **Tools → Install browser extensions…** راهنمای نصب افزونه Firefox و Chrome در دسترس است. Firefox از فهرست رسمی AMO نصب می‌شود؛ Chrome تا زمان انتشار در Chrome Web Store با Developer mode و گزینه Load unpacked نصب می‌شود.
 
 - دانلود Artifactهای GitHub Actions ابتدا بدون توکن امتحان می‌شود؛ فقط اگر GitHub دسترسی را رد کند، درخواست توکن نمایش داده می‌شود.
@@ -19,7 +19,7 @@ GNS Downloader یک دانلودمنیجر دسکتاپ مبتنی بر Python �
 - آپدیتر فقط انتشارهای پایدار با تگ نسخه عددی معتبر را بررسی می‌کند، بالاترین نسخه را انتخاب می‌کند و اندازه فایل و در صورت وجود SHA-256 اعلام‌شده در GitHub را اعتبارسنجی می‌کند. لغو دانلود فایل نصب‌کننده نیز پشتیبانی می‌شود.
 - نسخه‌های Portable و اجرای مستقیم از سورس، صفحه انتشار GitHub را باز می‌کنند؛ نصب خودکار Setup برای نسخه نصب‌شده ویندوز در نظر گرفته شده است.
 
-تست‌های آفلاین رگرسیون و بررسی بسته‌بندی ویندوز و لینوکس برای نسخه 6.57 در CI با موفقیت تکمیل شده‌اند. این تست‌ها جایگزین آزمایش واقعی دانلود از YouTube، اتصال پروکسی و تست دستی رابط گرافیکی نیستند.
+تست‌های آفلاین رگرسیون و ساخت بسته‌های ویندوز و لینوکس نسخه 6.57 در CI با موفقیت تکمیل شده‌اند؛ تست دستی و واقعی دانلود همچنان لازم است. این تست‌ها جایگزین آزمایش واقعی دانلود از YouTube، اتصال پروکسی و تست دستی رابط گرافیکی نیستند.
 
 ## نسخه و محیط اجرا
 
@@ -221,7 +221,7 @@ python FDMX_v6_50.py
 - گزینه **Tools → Install browser extensions…** در برنامه دسکتاپ راهنمای نصب از طریق Firefox AMO و نصب Chrome با Developer mode و گزینه Load unpacked را نمایش می‌دهد.
 - فهرست موجود Firefox AMO و شناسه Gecko یعنی `fdmx-browser@gns.local` برای به‌روزرسانی در همان فهرست حفظ شده‌اند.
 
-بسته 1.4.4 را از [آرشیو رسمی افزونه‌ها](https://github.com/meicamghe/FDMX/blob/main/browser-extensions/GNS-Downloader-browser-extensions-1.4.4-final.zip) دریافت کنید؛ Workflow فعلی این شاخه فقط سورس قدیمی 1.3.0 را می‌سازد.
+برای نصب افزونه از [آرشیو رسمی نسخه 1.4.4](https://github.com/meicamghe/FDMX/blob/main/browser-extensions/GNS-Downloader-browser-extensions-1.4.4-final.zip) استفاده کنید؛ Workflow فعلی این شاخه فقط سورس قدیمی 1.3.0 را می‌سازد و بسته 1.4.4 نیست.
 
 ### دریافت و نصب افزونه Chrome
 
@@ -249,7 +249,7 @@ python FDMX_v6_50.py
 
 افزونه منتشرشده و تأییدشده: [GNS Download Manager در Mozilla Add-ons](https://addons.mozilla.org/en-US/firefox/addon/gns-download-manager/).
 
-نسخه 1.3.0 باید به‌عنوان به‌روزرسانی همان فهرست AMO ارسال شود؛ شناسه Gecko موجود `fdmx-browser@gns.local` حفظ شده است. حداقل Firefox 140 لازم است. به‌دلیل ارسال آدرس لینک‌ها و دانلودها به برنامه دسکتاپ محلی، مجوز `websiteActivity` در manifest اعلام شده است؛ آدرس‌ها به سرویس ابری GNS ارسال نمی‌شوند. برای تست موقت در Firefox Developer Edition از `about:debugging#/runtime/this-firefox` و **Load Temporary Add-on** استفاده کنید.
+برای نصب یا به‌روزرسانی از همان فهرست AMO استفاده کنید؛ شناسه Gecko افزونه `fdmx-browser@gns.local` است. حداقل Firefox 140 لازم است. به‌دلیل ارسال آدرس لینک‌ها و دانلودها به برنامه دسکتاپ محلی، مجوز `websiteActivity` در manifest اعلام شده است؛ آدرس‌ها به سرویس ابری GNS ارسال نمی‌شوند. برای تست موقت در Firefox Developer Edition از `about:debugging#/runtime/this-firefox` و **Load Temporary Add-on** استفاده کنید.
 
 ### نصب در Chrome
 

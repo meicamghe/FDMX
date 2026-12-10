@@ -56,8 +56,8 @@ Download the approved [browser extension 1.4.4 archive](https://github.com/meica
 
 ### Install Chrome extension
 
-1. Open the [browser-extension Actions workflow](https://github.com/meicamghe/FDMX/actions/workflows/build-browser-extensions.yml) and download the approved [1.4.4 browser archive](https://github.com/meicamghe/FDMX/blob/main/browser-extensions/GNS-Downloader-browser-extensions-1.4.4-final.zip).
-2. Extract the artifact ZIP, then extract `GNS-Downloader-Chrome-1.3.0.zip`.
+1. Download the [approved browser extension 1.4.4 archive](https://github.com/meicamghe/FDMX/blob/main/browser-extensions/GNS-Downloader-browser-extensions-1.4.4-final.zip).
+2. Extract the archive, then extract the Chrome ZIP included inside it.
 3. Open `chrome://extensions`, enable **Developer mode**, click **Load unpacked**, and select the extracted Chrome extension folder containing `manifest.json`.
 
 ### Install or update Firefox
@@ -70,7 +70,7 @@ Use the [GNS Download Manager AMO listing](https://addons.mozilla.org/en-US/fire
 - The updater checks published stable releases, selects the highest valid numeric version tag, verifies installer size and a GitHub SHA-256 digest when available, and supports canceling an in-progress installer download.
 - Portable/source builds open the release page; automatic Setup installation is intended for the installed Windows build.
 
-The v6.53 Windows installer, portable ZIP and Ubuntu/Debian package are built and smoke-tested by CI. Offline regression tests do not replace live YouTube/proxy network tests or manual GUI testing.
+The 6.57 Windows installer, portable ZIP and Ubuntu/Debian package were built and smoke-tested by CI. Offline regression tests do not replace live YouTube/proxy network tests or manual GUI testing.
 
 ## What's new in 6.42
 

@@ -22,11 +22,11 @@ The first time a browser opens the external `gnsdownloader://` protocol, the bro
 
 ## Firefox
 
-The existing approved Mozilla Add-ons listing is:
+The existing Mozilla Add-ons listing is:
 
 https://addons.mozilla.org/en-US/firefox/addon/gns-download-manager/
 
-The Gecko ID remains `fdmx-browser@gns.local`, so use the existing Mozilla Add-ons listing for updates to that existing AMO listing, not as a new add-on. The current public listing is version 1.0.0; upload the new XPI from the successful 1.3.0 build and complete Mozilla review/signing. The manifest declares `websiteActivity` because page/download URLs are handed to the locally installed desktop app; those URLs are not sent to a remote GNS service. Firefox 140 or newer is required for the built-in data-consent declaration.
+The Gecko ID remains `fdmx-browser@gns.local`, so use the existing Mozilla Add-ons listing for updates to that existing AMO listing, not as a new add-on. Check the current published version on the AMO listing and use that listing for updates. This branch's 1.3.0 source snapshot is not the 1.4.4 package. The manifest declares `websiteActivity` because page/download URLs are handed to the locally installed desktop app; those URLs are not sent to a remote GNS service. Firefox 140 or newer is required for the built-in data-consent declaration.
 
 For temporary testing in Firefox Developer Edition:
 1. Open `about:debugging#/runtime/this-firefox`.
