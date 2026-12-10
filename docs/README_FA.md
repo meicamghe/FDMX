@@ -242,57 +242,32 @@ python FDMX_v6_50.py
 
 ساخت فایل اجرایی ویندوز باید روی ویندوز انجام شود؛ PyInstaller ابزار کامپایل میان‌سکویی (Cross-Compile) نیست. برای ساخت به Python 3.12، PySide6-Essentials، PyInstaller، Pillow و Inno Setup نیاز دارید. روش بازتولیدپذیر ساخت و آزمون‌های دود (Smoke Test) در [Workflow ساخت ویندوز در GitHub Actions](../.github/workflows/build-fdmx-windows.yml) تعریف شده است.
 
-## یکپارچگی مرورگر در نسخه 6.53
+## افزونه‌های مرورگر و یکپارچگی — نسخه 1.4.4
 
-نسخه 6.53 شامل افزونه همراه مرورگر با شماره 1.3.0 و پل ارتباطی متناظر در برنامه دسکتاپ است:
+نسخه فعلی افزونه‌های Chrome و Firefox هر دو **1.4.4** است. نسخه 1.3.0 در زمان انتشار دسکتاپ 6.53 ارائه شده بود؛ نسخه‌های جدید افزونه قابلیت‌های فهرست رسانه و فایل، کنترل تشخیص، انتخاب کیفیت YouTube و انتقال صفحه به Website Grabber را اضافه کرده‌اند.
 
-- لینک مستقیم فایل‌ها و دانلودهای مرورگر به‌طور خودکار به GNS Downloader سپرده می‌شوند. اگر برنامه بسته باشد، پروتکل ثبت‌شده `gnsdownloader://` آن را اجرا کرده و نشانی را به صف دانلود اضافه می‌کند.
-- در Chrome و Firefox روی لینک راست‌کلیک کنید و گزینه **Download with GDM** را انتخاب کنید؛ آیکون افزونه نیز در نوار مرورگر قرار دارد.
-- در صفحاتی که نشانی مستقیم صوت یا ویدئو ارائه می‌کنند، پیشنهاد دریافت رسانه نمایش داده می‌شود. در YouTube موتور `yt-dlp` برنامه وضوح‌های ویدئویی و نرخ بیت صوتی موجود، از جمله حالت فقط صوت، را استخراج می‌کند.
-- گزینه **Tools → Install browser extensions…** در برنامه دسکتاپ راهنمای نصب از طریق Firefox AMO و نصب Chrome با Developer mode و گزینه Load unpacked را نمایش می‌دهد.
-- فهرست موجود Firefox AMO و شناسه Gecko یعنی `fdmx-browser@gns.local` برای به‌روزرسانی در همان فهرست حفظ شده‌اند.
+- دانلودهای عادی مرورگر به GNS Downloader منتقل می‌شوند؛ در صورت بسته بودن برنامه، پروتکل `gnsdownloader://` می‌تواند آن را اجرا کند.
+- با راست‌کلیک روی لینک، تصویر، صوت یا ویدئو گزینه **Download with GDM** در دسترس است.
+- پنل صفحه فایل‌ها و رسانه‌های مستقیم قابل دریافت را نمایش می‌دهد و امکان فیلتر، غیرفعال‌سازی تشخیص و بستن پنل را دارد.
+- گزینه صفحه فعلی، Website Grabber دسکتاپ را باز می‌کند تا فایل‌های کشف‌شده قبل از افزودن به صف بررسی شوند.
+- در YouTube امکان انتخاب کیفیت ویدئو یا دانلود فقط صوت از موتور `yt-dlp` برنامه وجود دارد.
+- پنجره افزونه نسخه افزونه و نسخه برنامه دسکتاپ را نمایش می‌دهد.
+- احراز هویت Artifactهای GitHub با نشست خود مرورگر انجام می‌شود؛ افزونه کوکی‌ها را نمی‌خواند یا صادر نمی‌کند.
 
-افزونه نسخه 1.3.0 از طریق [گردش‌کار CI ساخت افزونه مرورگر](https://github.com/meicamghe/FDMX/actions/workflows/build-browser-extensions.yml) ساخته می‌شود.
+### نصب Chrome 1.4.4
 
-### دریافت و نصب افزونه Chrome
+1. Artifact با نام `GNS-Downloader-browser-extensions-1.4.4` را از [گردش‌کار ساخت افزونه‌ها](https://github.com/meicamghe/FDMX/actions/workflows/build-browser-extensions.yml) دریافت کنید.
+2. فایل `GNS-Downloader-Chrome-1.4.4.zip` را استخراج کنید.
+3. در `chrome://extensions` گزینه **Developer mode** را روشن کنید، **Load unpacked** را بزنید و پوشه حاوی `manifest.json` را انتخاب کنید.
 
-1. [گردش‌کار ساخت افزونه مرورگر](https://github.com/meicamghe/FDMX/actions/workflows/build-browser-extensions.yml) را باز کنید و آخرین اجرای موفق را انتخاب کنید.
-2. فایل Artifact با نام `GNS-Downloader-browser-extensions-1.3.0` را دریافت و ZIP آن را استخراج کنید.
-3. فایل `GNS-Downloader-Chrome-1.3.0.zip` را نیز استخراج کنید.
-4. در نوار نشانی Chrome عبارت `chrome://extensions` را باز کنید و **Developer mode** را فعال کنید.
-5. روی **Load unpacked** کلیک کنید و پوشه استخراج‌شده افزونه Chrome را که فایل `manifest.json` در آن قرار دارد انتخاب کنید.
+### نصب یا به‌روزرسانی Firefox 1.4.4
 
-### نصب یا به‌روزرسانی Firefox
+از [فهرست قبلی GNS Download Manager در Mozilla Add-ons](https://addons.mozilla.org/en-US/firefox/addon/gns-download-manager/) استفاده می‌شود؛ نسخه 1.4.4 باید به‌عنوان به‌روزرسانی همان افزونه ارسال شود و انتشار عمومی به بررسی و امضای Mozilla نیاز دارد. برای تست موقت از `about:debugging#/runtime/this-firefox` و فایل `GNS-Downloader-Firefox-1.4.4.xpi` استفاده کنید.
 
-از [فهرست رسمی GNS Download Manager در Mozilla Add-ons](https://addons.mozilla.org/en-US/firefox/addon/gns-download-manager/) استفاده کنید. فایل XPI نسخه 1.3.0 برای به‌روزرسانی همان فهرست در نظر گرفته شده است. برای آزمایش موقت در نسخه Developer Edition فایرفاکس، مسیر `about:debugging#/runtime/this-firefox` و گزینه **Load Temporary Add-on** را باز کنید.
+راهنمای کامل: [مستندات افزونه‌ها](../browser-extensions/README.md) · [اطلاعیه حریم خصوصی](../browser-extensions/PRIVACY.md)
 
-## افزونه مرورگر GNS Downloader نسخه 1.3.0
+موفقیت CI به معنی تأیید فروشگاه یا جایگزین تست دستی در مرورگر واقعی نیست.
 
-نسخه افزونه مرورگر **1.3.0** برای نسخه دسکتاپ **6.53** منتشر شده است.
-
-- کلیک روی لینک فایل و دانلودهای عادی HTTP/HTTPS به‌صورت خودکار به GNS منتقل می‌شود؛ اگر برنامه بسته باشد، پروتکل `gnsdownloader://` برنامه را اجرا می‌کند.
-- منوی راست‌کلیک Chrome و Firefox گزینه **Download with GDM** را همراه آیکون برنامه نشان می‌دهد.
-- صفحات دارای ویدئو یا صوت مستقیم، پنل پیشنهاد دانلود نمایش می‌دهند.
-- در YouTube، افزونه کیفیت‌های تصویری و bitrateهای صوتی موجود و گزینه صوت-only را از موتور `yt-dlp` برنامه می‌گیرد تا کاربر انتخاب کند.
-- نشست GitHub حفظ شده و کوکی‌ها خوانده یا ذخیره نمی‌شوند.
-
-### نصب در Firefox
-
-افزونه منتشرشده و تأییدشده: [GNS Download Manager در Mozilla Add-ons](https://addons.mozilla.org/en-US/firefox/addon/gns-download-manager/).
-
-نسخه 1.3.0 باید به‌عنوان به‌روزرسانی همان فهرست AMO ارسال شود؛ شناسه Gecko موجود `fdmx-browser@gns.local` حفظ شده است. حداقل Firefox 140 لازم است. به‌دلیل ارسال آدرس لینک‌ها و دانلودها به برنامه دسکتاپ محلی، مجوز `websiteActivity` در manifest اعلام شده است؛ آدرس‌ها به سرویس ابری GNS ارسال نمی‌شوند. برای تست موقت در Firefox Developer Edition از `about:debugging#/runtime/this-firefox` و **Load Temporary Add-on** استفاده کنید.
-
-### نصب در Chrome
-
-1. [Workflow ساخت افزونه‌ها](https://github.com/meicamghe/FDMX/actions/workflows/build-browser-extensions.yml) را باز کنید.
-2. آخرین اجرای موفق را انتخاب و Artifact با نام `GNS-Downloader-browser-extensions-1.3.0` را دانلود کنید.
-3. ZIP اصلی را استخراج کنید؛ سپس `GNS-Downloader-Chrome-1.3.0.zip` را نیز استخراج کنید.
-4. در Chrome وارد `chrome://extensions` شوید و **Developer mode** را روشن کنید.
-5. روی **Load unpacked** بزنید و پوشه‌ای را انتخاب کنید که فایل `manifest.json` افزونه داخل آن است.
-
-برای نصب افزونه، برنامه دسکتاپ **GNS Downloader 6.53** باید نصب باشد. اولین بار که مرورگر پروتکل خارجی برنامه را اجرا می‌کند ممکن است تأیید باز کردن برنامه را بخواهد.
-
-راهنمای کامل: [browser-extensions/README.md](../browser-extensions/README.md)
 ## افزونه مرورگر و حریم خصوصی
 
 سورس افزونه‌های Chrome و Firefox در پوشه `browser-extensions/` قرار دارد. سرویس ارتباط دسکتاپ فقط روی 127.0.0.1:38471 گوش می‌دهد؛ آن را روی شبکه محلی یا اینترنت عمومی منتشر نکنید.
