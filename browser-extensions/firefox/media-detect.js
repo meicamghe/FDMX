@@ -32,7 +32,7 @@
     const close=document.createElement("button");close.className="secondary";close.textContent="Not now";close.addEventListener("click",()=>{dismissedHref=location.href;host.remove();});actions.append(go,close);shadow.querySelector(".choices").appendChild(actions);shadow.querySelector(".status").textContent="Select video quality or audio only.";
   }
   const fileName=url=>{try{return decodeURIComponent(new URL(url).pathname.split("/").pop()||"");}catch(_){return "";}};
-  function inventory(){
+  function findDirectMedia(){
     const found=new Map();
     const add=(raw,kind,name,segmented=false)=>{const url=direct(raw);if(!url||found.has(url))return;const path=new URL(url).pathname;if(!["audio","video","stream","file"].includes(kind)&&!files.test(path))return;const ext=(path.match(/\.([a-z0-9]+)$/i)||[])[1]||"";const isAudio=kind==="audio"||audio.test(path);found.set(url,{url,kind:["audio","video","stream"].includes(kind)?(segmented?"Media stream":(isAudio?"Audio":"Video")):"Downloadable file",name:name||fileName(url)||"Download",format:segmented?"HLS/DASH":(ext?ext.toUpperCase():"Unknown"),size:"Checking…",segmented});};
     document.querySelectorAll("a[href]").forEach(a=>{const url=direct(a.href);if(!url)return;const path=new URL(url).pathname;const label=(a.innerText||a.getAttribute("aria-label")||"").trim();const mime=(a.getAttribute("type")||"").toLowerCase();if(a.hasAttribute("download")||files.test(path)||/^application\/(?:pdf|zip|x-7z|vnd\.|msdownload|octet-stream)/i.test(mime)||/\b(download|save file|دانلود)\b/i.test(label))add(url,"file",a.getAttribute("download")||label);});
@@ -57,7 +57,7 @@
   function detect(){
     if(!enabled||dismissedHref===location.href)return;
     if(isYouTube&&(/(?:^|\/)(watch|shorts|live|embed)(?:\/|$)/.test(location.pathname)||/(^|\.)youtu\.be$/i.test(location.hostname))){if(!document.getElementById("gns-downloader-media-panel"))youtubePanel();return;}
-    const items=inventory();if(!items.length)return;const signature=items.map(x=>x.url||x.name).sort().join("|");if(signature!==renderedSignature)showItems(items,signature);
+    const items=findDirectMedia();if(!items.length)return;const signature=items.map(x=>x.url||x.name).sort().join("|");if(signature!==renderedSignature)showItems(items,signature);
   }
   document.addEventListener("click",event=>{if(!enabled||event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;const a=event.target&&event.target.closest?event.target.closest("a[href]"):null;if(!a)return;const url=direct(a.href);if(!url)return;const path=new URL(url).pathname;if(!a.hasAttribute("download")&&!files.test(path))return;event.preventDefault();event.stopImmediatePropagation();request({type:"GNS_SEND_URL",url}).then(r=>{if(!r||!r.ok){console.warn("GNS Downloader handoff failed; returning to browser.",r&&r.error);location.assign(url);}});},true);
   observer=new MutationObserver(()=>detect());
