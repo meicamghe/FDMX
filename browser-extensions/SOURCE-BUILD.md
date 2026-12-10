@@ -1,13 +1,13 @@
-# Mozilla AMO source submission — GNS Downloader Firefox 1.4.2
+# Mozilla AMO source submission — GNS Downloader Firefox 1.4.3
 
 This source bundle contains the original, readable Firefox extension source and the build procedure used to create the submitted XPI. It also includes the matching Chrome source because both browser targets share the same implementation and icon artwork.
 
 ## Reproduction target
 
 - Firefox add-on: **GNS Downloader**
-- Version: **1.4.2**
+- Version: **1.4.3**
 - Gecko add-on ID: `fdmx-browser@gns.local`
-- Output: `dist/GNS-Downloader-Firefox-1.4.2.xpi`
+- Output: `dist/GNS-Downloader-Firefox-1.4.3.xpi`
 
 The XPI is made from the files under `firefox/`. The JavaScript, HTML, CSS and manifest are shipped as readable source; they are not transpiled, concatenated, minified or generated. The PNG icon sizes are build assets rendered from the supplied original SVG artwork.
 
@@ -54,12 +54,12 @@ No npm packages or third-party JavaScript dependencies are required. Node.js is 
    - renders the 16, 32, 48 and 128 pixel PNG icons from each browser target's supplied `icons/gns-downloader.svg`;
    - validates the manifests and required generated icon files;
    - runs `node --check` against each original JavaScript file;
-   - packages the Firefox source directory as a 1.4.2 XPI and the unchanged Chrome source directory as a 1.4.0 ZIP.
+   - packages the Firefox source directory as a 1.4.3 XPI and the unchanged Chrome source directory as a 1.4.0 ZIP.
 
 6. Find the reproduced Firefox add-on at:
 
    ```
-   dist/GNS-Downloader-Firefox-1.4.0.xpi
+   dist/GNS-Downloader-Firefox-1.4.3.xpi
    ```
 
    The Chrome package is also written to `dist/GNS-Downloader-Chrome-1.4.0.zip`.
