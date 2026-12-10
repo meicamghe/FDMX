@@ -11,6 +11,7 @@ on:
       - feature/fdmx-6.40-github-updater-ubuntu-theme
       - fix/http-download-compatibility
     tags:
+      - "6.57"
       - "v*"
     paths:
       - "FDMX_v6_50.py"
@@ -26,6 +27,7 @@ on:
     branches:
       - main
       - release/6.55-ui-localization
+      - release/6.56-show-in-folder
     paths:
       - "FDMX_v6_50.py"
       - "ubuntu.py"
@@ -78,6 +80,7 @@ jobs:
           python -m unittest discover -s tests -p "test_auto_start_and_package_size.py" -v
           python -m unittest discover -s tests -p "test_github_artifact_auth_and_sort.py" -v
           python -m unittest discover -s tests -p "test_6_55_ui.py" -v
+          python -m unittest discover -s tests -p "test_gns_downloader_regressions.py" -v
 
       - name: Verify generated icon
         shell: pwsh
@@ -184,10 +187,10 @@ jobs:
           retention-days: 14
 
       - name: Publish permanent GitHub Release
-        if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
+        if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v3
         with:
-          tag_name: ${{ github.ref == 'refs/heads/main' && '6.57' || github.ref_name }}
+          tag_name: ${{ github.ref_name }}
           name: GNS Downloader 6.57
           generate_release_notes: true
           files: |
