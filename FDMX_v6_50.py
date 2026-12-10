@@ -941,6 +941,54 @@ class PersistentTempDirectory:
         return False
 
 
+DOWNLOAD_LIST_FIELDS = (
+    "name", "url", "kind", "media_type", "status", "category",
+    "downloaded", "total", "speed", "eta", "path", "folder", "content_type",
+)
+
+
+def download_list_records(tasks):
+    """Return a stable, portable representation of task records for CSV/JSON."""
+    return [
+        {key: task.get(key, "") for key in DOWNLOAD_LIST_FIELDS}
+        for task in tasks
+    ]
+
+
+def read_download_list(path):
+    """Read CSV/JSON download records and accept common wrapper object shapes."""
+    if str(path).lower().endswith(".json"):
+        with open(path, "r", encoding="utf-8-sig") as handle:
+            rows = json.load(handle)
+    else:
+        with open(path, "r", newline="", encoding="utf-8-sig") as handle:
+            rows = list(csv.DictReader(handle))
+    if isinstance(rows, dict):
+        rows = rows.get("downloads", rows.get("tasks", []))
+    if not isinstance(rows, list):
+        raise ValueError("The selected file must contain a list of download records.")
+    return rows
+
+
+def write_download_list(path, rows, selected_filter=""):
+    """Write download records as UTF-8 CSV or JSON and return the final path."""
+    path = str(path)
+    use_json = path.lower().endswith(".json") or "JSON" in str(selected_filter)
+    if use_json:
+        if not path.lower().endswith(".json"):
+            path += ".json"
+        with open(path, "w", encoding="utf-8") as handle:
+            json.dump(rows, handle, ensure_ascii=False, indent=2)
+    else:
+        if not path.lower().endswith(".csv"):
+            path += ".csv"
+        with open(path, "w", newline="", encoding="utf-8-sig") as handle:
+            writer = csv.DictWriter(handle, fieldnames=DOWNLOAD_LIST_FIELDS)
+            writer.writeheader()
+            writer.writerows(rows)
+    return path
+
+
 def category_for_filename(filename):
     ext = os.path.splitext(filename.lower())[1]
     groups = {
@@ -5504,16 +5552,7 @@ class FDMX(QWidget):
         if not path:
             return
         try:
-            if path.lower().endswith(".json"):
-                with open(path, "r", encoding="utf-8-sig") as handle:
-                    rows = json.load(handle)
-            else:
-                with open(path, "r", newline="", encoding="utf-8-sig") as handle:
-                    rows = list(csv.DictReader(handle))
-            if isinstance(rows, dict):
-                rows = rows.get("downloads", rows.get("tasks", []))
-            if not isinstance(rows, list):
-                raise ValueError("The selected file must contain a list of download records.")
+            rows = read_download_list(path)
         except (OSError, ValueError, TypeError) as exc:
             QMessageBox.warning(self, "Import failed", f"Could not read the selected file:\\n{exc}")
             return
@@ -5574,20 +5613,9 @@ class FDMX(QWidget):
             return
         # Include source type and YouTube media selection so Import can round-trip
         # audio/video tasks without silently changing them to video downloads.
-        fields = ("name", "url", "kind", "media_type", "status", "category", "downloaded", "total", "speed", "eta", "path", "folder", "content_type")
-        rows = [{key: task.get(key, "") for key in fields} for task in self.tasks.values()]
+        rows = download_list_records(self.tasks.values())
         try:
-            use_json = path.lower().endswith(".json") or "JSON" in selected
-            if use_json:
-                if not path.lower().endswith(".json"): path += ".json"
-                with open(path, "w", encoding="utf-8") as handle:
-                    json.dump(rows, handle, ensure_ascii=False, indent=2)
-            else:
-                if not path.lower().endswith(".csv"): path += ".csv"
-                with open(path, "w", newline="", encoding="utf-8-sig") as handle:
-                    writer = csv.DictWriter(handle, fieldnames=fields)
-                    writer.writeheader()
-                    writer.writerows(rows)
+            path = write_download_list(path, rows, selected)
             self.status.setText("Report exported: " + path)
         except OSError as exc:
             QMessageBox.warning(self, "Export failed", str(exc))
