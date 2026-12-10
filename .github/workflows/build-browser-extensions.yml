@@ -1,4 +1,4 @@
-name: Build GNS Downloader browser extensions 1.4.0
+name: Build GNS Downloader browser extensions 1.4.1
 on:
   workflow_dispatch:
   pull_request:
@@ -54,7 +54,8 @@ jobs:
               root = Path("browser-extensions") / browser
               manifest = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
               assert manifest["name"] == "GNS Downloader"
-              assert manifest["version"] == "1.4.0"
+              expected_version = "1.4.1" if browser == "firefox" else "1.4.0"
+              assert manifest["version"] == expected_version
               assert "storage" in manifest["permissions"]
               assert manifest["options_ui"]["page"] == "options.html"
               assert (root / "options.html").is_file()
@@ -66,13 +67,13 @@ jobs:
           PY
       - name: Package Chrome extension 1.4.0
         run: cd browser-extensions/chrome && zip -r ../../GNS-Downloader-Chrome-1.4.0.zip .
-      - name: Package Firefox extension 1.4.0
-        run: cd browser-extensions/firefox && zip -r ../../GNS-Downloader-Firefox-1.4.0.xpi .
+      - name: Package Firefox extension 1.4.1
+        run: cd browser-extensions/firefox && zip -r ../../GNS-Downloader-Firefox-1.4.1.xpi .
       - name: Create and verify Mozilla AMO source archive
         run: |
           (
             cd browser-extensions
-            zip -X -r ../GNS-Downloader-AMO-Source-1.4.0.zip \
+            zip -X -r ../GNS-Downloader-AMO-Source-1.4.1.zip \
               SOURCE-BUILD.md build.sh firefox chrome
           )
           test -s GNS-Downloader-AMO-Source-1.4.0.zip
@@ -91,7 +92,7 @@ jobs:
           rm -rf "$source_check"
       - uses: actions/upload-artifact@v4
         with:
-          name: GNS-Downloader-browser-extensions-1.4.0
+          name: GNS-Downloader-browser-extensions-1.4.1
           path: |
             GNS-Downloader-Chrome-1.4.0.zip
             GNS-Downloader-Firefox-1.4.0.xpi
