@@ -36,7 +36,7 @@ The legacy browser-extension CI workflow in this branch still builds the 1.3.0 s
 - Added download-list import from CSV and JSON, alongside CSV/JSON export, with duplicate and invalid-row checks.
 - Added a live per-download details window with a persistent downloaded/total progress bar and clear completion actions.
 - Added **Show in Folder** for completed files, including file selection in the platform file manager where supported.
-- Added user-configurable multi-part HTTP downloads (1–16 connections), with the ability to increase connections during an active transfer. Remaining byte ranges are safely repartitioned while retaining completed bytes; pause/resume manifests remain supported.
+- Added user-configurable multi-part HTTP downloads (1–16 connections), with the ability to increase connections during an active transfer. Remaining byte ranges are safely repartitioned while retaining completed bytes, with a recovery marker to roll back interrupted migrations; pause/resume manifests remain supported.
 - Improved the download list, task ordering, per-download post-completion actions, and GitHub artifact authentication handling.
 - The current companion browser package is **1.4.4** and remains separate from the legacy 1.3.0 source snapshot in this branch.
 
