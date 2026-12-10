@@ -7,7 +7,6 @@ on:
       - main
       - release/6.56-show-in-folder
       - release/6.57-download-management
-      - release/6.57-finalization
     tags:
       - "6.57"
       - "v*"
