@@ -5344,12 +5344,21 @@ class FDMX(QWidget):
                 continue
             url = str(row.get("url") or "").strip()
             folder = str(row.get("folder") or default_folder).strip()
-            parsed = urllib.parse.urlsplit(url)
+            try:
+                parsed = urllib.parse.urlsplit(url)
+            except ValueError:
+                skipped += 1
+                continue
             if parsed.scheme not in ("http", "https") or not parsed.netloc or not folder:
                 skipped += 1
                 continue
-            kind = str(row.get("kind") or ("youtube" if is_youtube_url(url) else "http"))
-            media_type = str(row.get("media_type") or "video")
+            detected_kind = "youtube" if is_youtube_url(url) else "http"
+            kind = str(row.get("kind") or detected_kind).strip().lower()
+            if kind not in ("http", "youtube"):
+                kind = detected_kind
+            media_type = str(row.get("media_type") or "video").strip().lower()
+            if media_type not in ("video", "audio"):
+                media_type = "video"
             if any(_is_duplicate_download(existing, url, kind, media_type if kind == "youtube" else None)
                    for existing in self.tasks.values()):
                 skipped += 1
@@ -5380,7 +5389,9 @@ class FDMX(QWidget):
         path, selected = QFileDialog.getSaveFileName(self, "Export download report", "GNS-Downloader-report.csv", "CSV files (*.csv);;JSON files (*.json)")
         if not path:
             return
-        fields = ("name", "url", "status", "category", "downloaded", "total", "speed", "eta", "path", "folder", "content_type")
+        # Include source type and YouTube media selection so Import can round-trip
+        # audio/video tasks without silently changing them to video downloads.
+        fields = ("name", "url", "kind", "media_type", "status", "category", "downloaded", "total", "speed", "eta", "path", "folder", "content_type")
         rows = [{key: task.get(key, "") for key in fields} for task in self.tasks.values()]
         try:
             use_json = path.lower().endswith(".json") or "JSON" in selected
