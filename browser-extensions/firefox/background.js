@@ -175,7 +175,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         const pathname = new URL(finalUrl).pathname;
         const extension = (pathname.match(/\.([a-z0-9]+)$/i) || [])[1] || "";
         const mime = (headers.get("content-type") || "").split(";")[0];
-        const range = (headers.get("content-range") || "").match(/\\/(\\d+)$/);
+        const range = (headers.get("content-range") || "").match(/\/(\d+)$/);
         const size = range ? Number(range[1]) : (Number(headers.get("content-length") || 0) || null);
         sendResponse({ok:true,name:name || decodeURIComponent(pathname.split("/").pop() || "media"),format:(mime || extension || "Unknown").toUpperCase(),size});
       } catch (error) {
