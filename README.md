@@ -239,6 +239,8 @@ Task state and download history are stored under the user's home directory in `.
 ```bash
 python -m py_compile FDMX_v6_50.py ubuntu.py
 python -m unittest discover -s tests -p "test_youtube_integration_regressions.py" -v
+python -m unittest discover -s tests -p "test_gns_downloader_regressions.py" -v
+python -m unittest discover -s tests -p "test_download_list_roundtrip.py" -v
 ```
 
 The maintained application entry point is `FDMX_v6_50.py`; `ubuntu.py` starts the Linux desktop build. Historical 6.x source snapshots may remain in the repository, but they are not the supported launch target.
