@@ -964,7 +964,12 @@ def read_download_list(path):
         with open(path, "r", newline="", encoding="utf-8-sig") as handle:
             rows = list(csv.DictReader(handle))
     if isinstance(rows, dict):
-        rows = rows.get("downloads", rows.get("tasks", []))
+        if "downloads" in rows:
+            rows = rows["downloads"]
+        elif "tasks" in rows:
+            rows = rows["tasks"]
+        else:
+            raise ValueError("The selected JSON object must contain a 'downloads' or 'tasks' list.")
     if not isinstance(rows, list):
         raise ValueError("The selected file must contain a list of download records.")
     return rows
