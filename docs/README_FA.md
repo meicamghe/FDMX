@@ -221,7 +221,7 @@ python FDMX_v6_50.py
 - گزینه **Tools → Install browser extensions…** در برنامه دسکتاپ راهنمای نصب از طریق Firefox AMO و نصب Chrome با Developer mode و گزینه Load unpacked را نمایش می‌دهد.
 - فهرست موجود Firefox AMO و شناسه Gecko یعنی `fdmx-browser@gns.local` برای به‌روزرسانی در همان فهرست حفظ شده‌اند.
 
-برای نصب افزونه از [آرشیو رسمی نسخه 1.4.4](https://github.com/meicamghe/FDMX/blob/main/browser-extensions/GNS-Downloader-browser-extensions-1.4.4-final.zip) استفاده کنید؛ Workflow فعلی این شاخه فقط سورس قدیمی 1.3.0 را می‌سازد و بسته 1.4.4 نیست.
+برای نصب افزونه از [آرشیو رسمی نسخه 1.4.4](https://github.com/meicamghe/FDMX/blob/main/browser-extensions/GNS-Downloader-browser-extensions-1.4.4-final.zip) استفاده کنید. سورس 1.3.0 موجود در پوشه صرفاً آرشیوی است و نباید دوباره بسته‌بندی شود.
 
 ### دریافت و نصب افزونه Chrome
 
