@@ -26,7 +26,7 @@ The existing Mozilla Add-ons listing is:
 
 https://addons.mozilla.org/en-US/firefox/addon/gns-download-manager/
 
-The Gecko ID remains `fdmx-browser@gns.local`, so use the existing Mozilla Add-ons listing for updates to that existing AMO listing, not as a new add-on. Check the current published version on the AMO listing and use that listing for updates. This branch's 1.3.0 source snapshot is not the 1.4.4 package. The manifest declares `websiteActivity` because page/download URLs are handed to the locally installed desktop app; those URLs are not sent to a remote GNS service. Firefox 140 or newer is required for the built-in data-consent declaration.
+The Gecko ID remains `fdmx-browser@gns.local`. Use the existing Mozilla Add-ons listing for installation and updates; do not create a second add-on listing. Check the currently published version on the AMO page. This branch's 1.3.0 source snapshot is not the 1.4.4 package. The manifest declares `websiteActivity` because page/download URLs are handed to the locally installed desktop app; those URLs are not sent to a remote GNS service. Firefox 140 or newer is required for the built-in data-consent declaration.
 
 For temporary testing in Firefox Developer Edition:
 1. Open `about:debugging#/runtime/this-firefox`.
@@ -37,14 +37,11 @@ Temporary add-ons are removed when Firefox closes.
 
 ## Chrome — load unpacked
 
-1. Open the [GNS Downloader browser-extension build workflow](https://github.com/meicamghe/FDMX/actions/workflows/build-browser-extensions.yml).
-2. Open the latest successful run on the feature branch or main.
-3. Under **Artifacts**, download the [approved 1.4.4 ZIP archive](https://github.com/meicamghe/FDMX/blob/main/browser-extensions/GNS-Downloader-browser-extensions-1.4.4-final.zip).
-4. Extract the downloaded artifact ZIP.
-5. Extract the Chrome ZIP included in the 1.4.4 archive into a normal folder.
-6. Open `chrome://extensions`.
-7. Turn on **Developer mode**.
-8. Click **Load unpacked** and select the extracted Chrome extension folder (the folder containing `manifest.json`).
+1. Download the [approved 1.4.4 ZIP archive](https://github.com/meicamghe/FDMX/blob/main/browser-extensions/GNS-Downloader-browser-extensions-1.4.4-final.zip).
+2. Extract the archive, then extract the Chrome ZIP included in it into a normal folder.
+3. Open `chrome://extensions`.
+4. Turn on **Developer mode**.
+5. Click **Load unpacked** and select the extracted Chrome extension folder (the folder containing `manifest.json`).
 
 Keep that folder in place; Chrome loads the unpacked extension from it. To update, extract the newer Chrome ZIP to a new folder, remove the old unpacked extension, then load the new folder.
 
