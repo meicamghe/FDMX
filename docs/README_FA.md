@@ -5,7 +5,7 @@ GNS Downloader یک دانلودمنیجر دسکتاپ مبتنی بر Python �
 ## نسخه 6.57
 
 - قابلیت انتقال خودکار دانلودهای مرورگر از طریق پروتکل `gnsdownloader://` در نسخه 6.53 معرفی شد و در نسخه 6.57 حفظ شده است.
-- بسته فعلی افزونه مرورگر نسخه **1.4.4** است. [دریافت آرشیو رسمی افزونه 1.4.4](https://github.com/meicamghe/FDMX/blob/main/browser-extensions/GNS-Downloader-browser-extensions-1.4.4-final.zip).
+- بسته فعلی افزونه مرورگر نسخه **1.4.4** است. [دریافت آرشیو رسمی](https://github.com/meicamghe/FDMX/blob/main/browser-extensions/GNS-Downloader-browser-extensions-1.4.4-final.zip) · [گردش‌کار ساخت 1.4.4](https://github.com/meicamghe/FDMX/actions/workflows/build-browser-extensions.yml) · [اطلاعیه حریم خصوصی](../browser-extensions/PRIVACY.md) · [راهنمای ساخت از سورس](../browser-extensions/SOURCE-BUILD.md).
 - از منوی **Tools → Install browser extensions…** راهنمای نصب افزونه Firefox و Chrome در دسترس است. Firefox از فهرست رسمی AMO نصب می‌شود؛ Chrome تا زمان انتشار در Chrome Web Store با Developer mode و گزینه Load unpacked نصب می‌شود.
 
 - دانلود Artifactهای GitHub Actions ابتدا بدون توکن امتحان می‌شود؛ فقط اگر GitHub دسترسی را رد کند، درخواست توکن نمایش داده می‌شود.
@@ -212,7 +212,7 @@ python FDMX_v6_50.py
 
 ## یکپارچگی مرورگر با افزونه 1.4.4
 
-بسته فعلی افزونه همراه مرورگر نسخه 1.4.4 است و برای دسکتاپ 6.57 در نظر گرفته شده است. فایل‌های سورس 1.3.0 در این پوشه فقط آرشیو تاریخی هستند و مبنای بسته 1.4.4 نیستند. دریافت بسته معتبر: [GNS-Downloader-browser-extensions-1.4.4-final.zip](https://github.com/meicamghe/FDMX/blob/main/browser-extensions/GNS-Downloader-browser-extensions-1.4.4-final.zip).
+بسته فعلی افزونه همراه مرورگر نسخه 1.4.4 است و برای دسکتاپ 6.57 در نظر گرفته شده است. سورس Chrome و Firefox در پوشه `browser-extensions/` نگهداری می‌شود و [گردش‌کار ساخت افزونه‌ها](https://github.com/meicamghe/FDMX/actions/workflows/build-browser-extensions.yml) بسته‌های 1.4.4 را اعتبارسنجی و تولید می‌کند. [آرشیو رسمی ZIP نسخه 1.4.4](https://github.com/meicamghe/FDMX/blob/main/browser-extensions/GNS-Downloader-browser-extensions-1.4.4-final.zip) نیز در مخزن موجود است.
 
 توضیحات فنی زیر، تاریخچه قابلیت‌های یکپارچگی مرورگر از نسخه 6.53 را نشان می‌دهد؛ بسته فعلی افزونه 1.4.4 است.
 
@@ -222,7 +222,7 @@ python FDMX_v6_50.py
 - گزینه **Tools → Install browser extensions…** در برنامه دسکتاپ راهنمای نصب از طریق Firefox AMO و نصب Chrome با Developer mode و گزینه Load unpacked را نمایش می‌دهد.
 - فهرست موجود Firefox AMO و شناسه Gecko یعنی `fdmx-browser@gns.local` برای به‌روزرسانی در همان فهرست حفظ شده‌اند.
 
-برای نصب افزونه از [آرشیو رسمی نسخه 1.4.4](https://github.com/meicamghe/FDMX/blob/main/browser-extensions/GNS-Downloader-browser-extensions-1.4.4-final.zip) استفاده کنید. سورس 1.3.0 موجود در پوشه صرفاً آرشیوی است و نباید دوباره بسته‌بندی شود.
+برای نصب افزونه از [آرشیو رسمی نسخه 1.4.4](https://github.com/meicamghe/FDMX/blob/main/browser-extensions/GNS-Downloader-browser-extensions-1.4.4-final.zip) استفاده کنید. برای بازتولید بسته از سورس، [راهنمای ساخت](../browser-extensions/SOURCE-BUILD.md) و [گردش‌کار CI](https://github.com/meicamghe/FDMX/actions/workflows/build-browser-extensions.yml) در دسترس است.
 
 ### دریافت و نصب افزونه Chrome
 
