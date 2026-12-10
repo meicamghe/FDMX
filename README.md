@@ -31,16 +31,16 @@ The legacy browser-extension CI workflow in this branch still builds the 1.3.0 s
 - Appearance: Windows 11 Fluent on Windows; Ubuntu Yaru automatically on Linux.
 - There is no Theme Studio or Plugin Manager in the desktop interface.
 
-## What's new in 6.53
+## What's new in 6.57
 
-- Added automatic browser-to-desktop download handoff through the `gnsdownloader://` protocol; the installed app can launch when a browser sends a download while it is closed.
-- Added Chrome and Firefox companion extension 1.3.0 with context-menu handoff, direct-media detection and YouTube quality/audio-only selection through the desktop `yt-dlp` engine.
-- Added **Tools → Install browser extensions…** guidance in the desktop application.
-- Improved YouTube format selection and fallback behavior, and fixed the offline regression tests covering media selection.
-- Preserved authenticated GitHub artifact handoff without exporting browser cookies or persisting short-lived signed URLs.
-- Kept Windows Setup, Windows Portable and Ubuntu/Debian DEB packages below the 50 MiB limit; CI builds and smoke-tests all three.
+- Added download-list import from CSV and JSON, alongside CSV/JSON export, with duplicate and invalid-row checks.
+- Added a live per-download details window with a persistent downloaded/total progress bar and clear completion actions.
+- Added **Show in Folder** for completed files, including file selection in the platform file manager where supported.
+- Preserved user-configurable multi-part HTTP downloads (1–16 connections), pause/resume manifests, and safer recovery of interrupted tasks. The connection count is selected before a download starts; changing it during an active transfer is not yet supported in this release candidate.
+- Improved the download list, task ordering, per-download post-completion actions, and GitHub artifact authentication handling.
+- The current companion browser package is **1.4.4** and remains separate from the legacy 1.3.0 source snapshot in this branch.
 
-The 6.53 notes below are historical. The current desktop baseline is **6.57**; the maintained application source is `FDMX_v6_50.py`.
+Historical notes for earlier versions remain in [`docs/releases/`](docs/releases/). The maintained application source is `FDMX_v6_50.py`.
 
 ## Browser integration — current extension 1.4.4
 
