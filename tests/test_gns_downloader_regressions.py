@@ -224,13 +224,17 @@ class AppRegressionTests(unittest.TestCase):
     def test_paused_tasks_do_not_trigger_recovery_prompt_every_launch(self):
         self.assertIn('interrupted_states = ("Downloading", "Checking server", "Retrying", "Seeding")', SOURCE)
 
-    def test_download_parts_are_fixed_and_user_configurable(self):
+    def test_download_connections_are_user_configurable_and_can_increase_live(self):
         self.assertIn("MAX_PARTS = 16", SOURCE)
         self.assertIn('self.parts_count.setRange(1, MAX_PARTS)', SOURCE)
         self.assertIn('self.parts_count.setValue(CONNECTIONS)', SOURCE)
         self.assertIn('"parts_count", self.parts_count.value()', SOURCE)
         self.assertIn('self.parts_count.value())', SOURCE)
         self.assertIn('parts_count = min(self.configured_part_count, total)', SOURCE)
+        self.assertIn("def set_connection_count(self, count):", SOURCE)
+        self.assertIn("def _repartition_parts(self, temp_folder, total, old_count, new_count):", SOURCE)
+        self.assertIn("except ReconfigureRequested:", SOURCE)
+        self.assertIn("Active connections (increase up to 16)", SOURCE)
         self.assertNotIn("_choose_part_count", SOURCE)
 
     def test_csv_json_import_export_entry_points_exist(self):
