@@ -1,0 +1,82 @@
+"""Real CSV/JSON round-trip tests for saved GNS Downloader task records."""
+import json
+import runpy
+import tempfile
+import unittest
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+APP = runpy.run_path(str(ROOT / "FDMX_v6_50.py"), run_name="fdmx_roundtrip_test")
+download_list_records = APP["download_list_records"]
+read_download_list = APP["read_download_list"]
+write_download_list = APP["write_download_list"]
+
+
+class DownloadListRoundTripTests(unittest.TestCase):
+    def setUp(self):
+        self.tasks = [
+            {
+                "name": "گزارش نهایی.pdf",
+                "url": "https://example.test/files/report.pdf?token=a%2Fb",
+                "kind": "http",
+                "media_type": "video",
+                "status": "Queued",
+                "category": "Documents",
+                "downloaded": 0,
+                "total": 12345,
+                "speed": 0.0,
+                "eta": -1.0,
+                "path": "",
+                "folder": "/tmp/downloads",
+                "content_type": "application/pdf",
+            },
+            {
+                "name": "sample audio",
+                "url": "https://www.youtube.com/watch?v=abc123",
+                "kind": "youtube",
+                "media_type": "audio",
+                "status": "Completed",
+                "category": "Audio",
+                "downloaded": 987654,
+                "total": 987654,
+                "speed": 0.0,
+                "eta": 0.0,
+                "path": "/tmp/downloads/sample.m4a",
+                "folder": "/tmp/downloads",
+                "content_type": "audio/mp4",
+            },
+        ]
+
+    def test_csv_and_json_round_trip_saved_tasks(self):
+        records = download_list_records(self.tasks)
+        with tempfile.TemporaryDirectory() as directory:
+            for extension in ("csv", "json"):
+                with self.subTest(format=extension):
+                    path = Path(directory) / f"saved-downloads.{extension}"
+                    written = write_download_list(str(path), records)
+                    loaded = read_download_list(written)
+                    self.assertEqual(len(loaded), 2)
+                    self.assertEqual(loaded[0]["url"], self.tasks[0]["url"])
+                    self.assertEqual(loaded[0]["name"], self.tasks[0]["name"])
+                    self.assertEqual(loaded[1]["kind"], "youtube")
+                    self.assertEqual(loaded[1]["media_type"], "audio")
+                    self.assertEqual(loaded[1]["folder"], self.tasks[1]["folder"])
+
+    def test_json_downloads_wrapper_is_accepted(self):
+        records = download_list_records(self.tasks)
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "wrapped.json"
+            path.write_text(json.dumps({"downloads": records}), encoding="utf-8")
+            self.assertEqual(read_download_list(str(path)), records)
+
+    def test_invalid_json_shape_is_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "invalid.json"
+            path.write_text(json.dumps({"unexpected": []}), encoding="utf-8")
+            with self.assertRaises(ValueError):
+                read_download_list(str(path))
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
