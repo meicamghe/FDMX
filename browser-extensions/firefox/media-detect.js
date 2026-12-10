@@ -25,11 +25,16 @@
     if(!response||!response.ok){shadow.querySelector(".message").textContent="YouTube media detected.";shadow.querySelector(".status").textContent=(response&&response.error)||"Open GNS Downloader 6.53 or newer.";return;}
     shadow.querySelector(".message").textContent=response.title||"Choose a YouTube download format";
     const select=document.createElement("select");select.setAttribute("aria-label","Download format");
-    for(const q of(response.qualities||[{label:"Best available",height:0}])){const o=document.createElement("option");o.value="video:"+Number(q.height||0);o.textContent="Video · "+q.label;select.appendChild(o);}
-    if(response.audio_available!==false)for(const q of(response.audio_qualities||[{label:"Best audio",bitrate:0}])){const o=document.createElement("option");o.value="audio:0:"+Number(q.bitrate||0);o.textContent="Audio only · "+q.label;select.appendChild(o);}
+    const videoGroup=document.createElement("optgroup");videoGroup.label="Video downloads";
+    for(const q of(response.qualities||[{label:"Best available",height:0}])){const o=document.createElement("option");o.value="video:"+Number(q.height||0);o.textContent="Video · "+q.label+" · MP4 preferred";videoGroup.appendChild(o);}
+    select.appendChild(videoGroup);
+    if(response.audio_available!==false){const audioGroup=document.createElement("optgroup");audioGroup.label="Audio-only downloads";
+      for(const q of(response.audio_qualities||[{label:"Best audio",bitrate:0}])){const o=document.createElement("option");o.value="audio:0:"+Number(q.bitrate||0);o.textContent="Audio only · "+q.label+" · M4A preferred";audioGroup.appendChild(o);}
+      select.appendChild(audioGroup);
+    }
     shadow.querySelector(".choices").appendChild(select);const actions=document.createElement("div");actions.className="actions";
     const go=document.createElement("button");go.textContent="Download with GNS";go.addEventListener("click",async()=>{const [type,height,bitrate]=select.value.split(":");go.disabled=true;const r=await request({type:"GNS_YOUTUBE_DOWNLOAD",url:location.href,media_type:type,height:Number(height||0),audio_bitrate:Number(bitrate||0)});shadow.querySelector(".status").textContent=r&&r.ok?"Added to the GNS Downloader queue.":(r&&r.error)||"Could not start download.";go.disabled=false;});
-    const close=document.createElement("button");close.className="secondary";close.textContent="Not now";close.addEventListener("click",()=>{dismissedHref = location.href;host.remove();});actions.append(go,close);shadow.querySelector(".choices").appendChild(actions);shadow.querySelector(".status").textContent="Select video quality or audio only.";
+    const close=document.createElement("button");close.className="secondary";close.textContent="Not now";close.addEventListener("click",()=>{dismissedHref = location.href;host.remove();});actions.append(go,close);shadow.querySelector(".choices").appendChild(actions);shadow.querySelector(".status").textContent="Choose a video resolution or an audio-only bitrate. Video uses MP4 when stream merging is available; audio prefers M4A when available.";
   }
   const fileName=url=>{try{return decodeURIComponent(new URL(url).pathname.split("/").pop()||"");}catch(_){return "";}};
   function findDirectMedia(){
