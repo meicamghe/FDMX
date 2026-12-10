@@ -1,13 +1,13 @@
-# Mozilla AMO source submission — GNS Downloader Firefox 1.3.0
+# Mozilla AMO source submission — GNS Downloader Firefox 1.4.0
 
 This source bundle contains the original, readable Firefox extension source and the build procedure used to create the submitted XPI. It also includes the matching Chrome source because both browser targets share the same implementation and icon artwork.
 
 ## Reproduction target
 
 - Firefox add-on: **GNS Downloader**
-- Version: **1.3.0**
+- Version: **1.4.0**
 - Gecko add-on ID: `fdmx-browser@gns.local`
-- Output: `dist/GNS-Downloader-Firefox-1.3.0.xpi`
+- Output: `dist/GNS-Downloader-Firefox-1.4.0.xpi`
 
 The XPI is made from the files under `firefox/`. The JavaScript, HTML, CSS and manifest are shipped as readable source; they are not transpiled, concatenated, minified or generated. The PNG icon sizes are build assets rendered from the supplied original SVG artwork.
 
@@ -59,10 +59,10 @@ No npm packages or third-party JavaScript dependencies are required. Node.js is 
 6. Find the reproduced Firefox add-on at:
 
    ```
-   dist/GNS-Downloader-Firefox-1.3.0.xpi
+   dist/GNS-Downloader-Firefox-1.4.0.xpi
    ```
 
-   The Chrome package is also written to `dist/GNS-Downloader-Chrome-1.3.0.zip`.
+   The Chrome package is also written to `dist/GNS-Downloader-Chrome-1.4.0.zip`.
 
 To put build outputs somewhere else, pass an output directory, for example `./build.sh /tmp/gns-output`.
 
@@ -71,8 +71,9 @@ To put build outputs somewhere else, pass an output directory, for example `./bu
 - `firefox/manifest.json` — Firefox add-on manifest, permissions and Gecko ID.
 - `firefox/background.js` — browser events, download handoff and local desktop bridge.
 - `firefox/github-auth.js` — GitHub artifact URL resolution through the browser's authenticated session; does not read or export cookies.
-- `firefox/media-detect.js` — page media detection and user-facing media/YouTube panel.
+- `firefox/media-detect.js` — page media inventory, individual downloads, page-level dismissal, and user-controlled detection toggle.
 - `firefox/popup.html`, `firefox/popup.js` — toolbar popup source.
+- `firefox/options.html`, `firefox/options.js` — extension settings page.
 - `firefox/icons/gns-downloader.svg` — original vector icon source.
 - `firefox/icons/*.png` — rendered icon assets included in the extension package.
 - `chrome/` — corresponding Chrome source and assets.
