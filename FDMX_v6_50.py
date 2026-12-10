@@ -1573,56 +1573,74 @@ class DownloadWorker(QThread):
         backup = os.path.join(temp_folder, ".repartition-old")
         shutil.rmtree(backup, ignore_errors=True)
         os.makedirs(backup, exist_ok=True)
-        old_paths = []
-        for index in range(old_count):
-            old_path = os.path.join(temp_folder, f"part_{index:02d}.tmp")
-            backup_path = os.path.join(backup, f"part_{index:02d}.tmp")
-            if os.path.isfile(old_path):
-                os.replace(old_path, backup_path)
-            old_paths.append(backup_path)
+        try:
+            old_paths = []
+            for index in range(old_count):
+                old_path = os.path.join(temp_folder, f"part_{index:02d}.tmp")
+                backup_path = os.path.join(backup, f"part_{index:02d}.tmp")
+                if os.path.isfile(old_path):
+                    os.replace(old_path, backup_path)
+                old_paths.append(backup_path)
 
-        old_ranges = []
-        for index in range(old_count):
-            start = (total * index) // old_count
-            end = (total * (index + 1)) // old_count - 1
-            path = old_paths[index]
-            received = min(os.path.getsize(path), end - start + 1) if os.path.isfile(path) else 0
-            old_ranges.append((start, start + received - 1, path))
+            old_ranges = []
+            for index in range(old_count):
+                start = (total * index) // old_count
+                end = (total * (index + 1)) // old_count - 1
+                path = old_paths[index]
+                received = min(os.path.getsize(path), end - start + 1) if os.path.isfile(path) else 0
+                old_ranges.append((start, start + received - 1, path))
 
-        existing_bytes = 0
-        for new_index in range(new_count):
-            new_start = (total * new_index) // new_count
-            new_end = (total * (new_index + 1)) // new_count - 1
-            new_path = os.path.join(temp_folder, f"part_{new_index:02d}.tmp")
-            cursor = new_start
-            with open(new_path, "wb") as output:
-                for old_start, old_available_end, old_path in old_ranges:
-                    if not os.path.isfile(old_path) or old_available_end < cursor:
-                        continue
-                    if old_start > cursor:
-                        break
-                    copy_end = min(new_end, old_available_end)
-                    remaining = copy_end - cursor + 1
-                    with open(old_path, "rb") as source:
-                        source.seek(cursor - old_start)
-                        while remaining:
-                            chunk = source.read(min(CHUNK_SIZE, remaining))
-                            if not chunk:
-                                raise RuntimeError("Could not preserve a downloaded byte range during repartition.")
-                            output.write(chunk)
-                            remaining -= len(chunk)
-                    cursor = copy_end + 1
-                    if cursor > new_end:
-                        break
-                output.flush()
-                os.fsync(output.fileno())
-            if cursor == new_start:
-                os.remove(new_path)
-            else:
-                existing_bytes += cursor - new_start
+            existing_bytes = 0
+            for new_index in range(new_count):
+                new_start = (total * new_index) // new_count
+                new_end = (total * (new_index + 1)) // new_count - 1
+                new_path = os.path.join(temp_folder, f"part_{new_index:02d}.tmp")
+                cursor = new_start
+                with open(new_path, "wb") as output:
+                    for old_start, old_available_end, old_path in old_ranges:
+                        if not os.path.isfile(old_path) or old_available_end < cursor:
+                            continue
+                        if old_start > cursor:
+                            break
+                        copy_end = min(new_end, old_available_end)
+                        remaining = copy_end - cursor + 1
+                        with open(old_path, "rb") as source:
+                            source.seek(cursor - old_start)
+                            while remaining:
+                                chunk = source.read(min(CHUNK_SIZE, remaining))
+                                if not chunk:
+                                    raise RuntimeError("Could not preserve a downloaded byte range during repartition.")
+                                output.write(chunk)
+                                remaining -= len(chunk)
+                        cursor = copy_end + 1
+                        if cursor > new_end:
+                            break
+                    output.flush()
+                    os.fsync(output.fileno())
+                if cursor == new_start:
+                    os.remove(new_path)
+                else:
+                    existing_bytes += cursor - new_start
+
+            self._write_parts_manifest(temp_folder, total, new_count)
+        except Exception:
+            # Keep the previous manifest/partition usable if migration is interrupted.
+            for index in range(MAX_PARTS):
+                new_path = os.path.join(temp_folder, f"part_{index:02d}.tmp")
+                if os.path.isfile(new_path):
+                    try:
+                        os.remove(new_path)
+                    except OSError:
+                        pass
+            for index in range(old_count):
+                backup_path = os.path.join(backup, f"part_{index:02d}.tmp")
+                old_path = os.path.join(temp_folder, f"part_{index:02d}.tmp")
+                if os.path.isfile(backup_path):
+                    os.replace(backup_path, old_path)
+            shutil.rmtree(backup, ignore_errors=True)
+            raise
 
         shutil.rmtree(backup, ignore_errors=True)
-        self._write_parts_manifest(temp_folder, total, new_count)
         with self.lock:
             self.downloaded = existing_bytes
             self.last_bytes = existing_bytes
