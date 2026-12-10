@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - release/6.56-show-in-folder
+      - release/6.57-download-management
     tags:
       - "v*"
     paths:
