@@ -65,8 +65,8 @@ rm -f "$OUT/GNS-Downloader-Chrome-1.4.0.zip" "$OUT/GNS-Downloader-Firefox-1.4.1.
 )
 (
   cd "$ROOT/firefox"
-  zip -X -r "$OUT/GNS-Downloader-Firefox-1.4.0.xpi" .
+  zip -X -r "$OUT/GNS-Downloader-Firefox-1.4.1.xpi" .
 )
 
 echo "Build complete:"
-ls -lh "$OUT/GNS-Downloader-Chrome-1.4.0.zip" "$OUT/GNS-Downloader-Firefox-1.4.0.xpi"
+ls -lh "$OUT/GNS-Downloader-Chrome-1.4.0.zip" "$OUT/GNS-Downloader-Firefox-1.4.1.xpi"
