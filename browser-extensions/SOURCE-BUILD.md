@@ -1,6 +1,6 @@
 # GNS Downloader browser extension source build — Chrome and Firefox 1.4.4
 
-This source bundle contains the original, readable Firefox extension source and the build procedure used to create the submitted XPI. It also includes the matching Chrome source because both browser targets share the same implementation and icon artwork.
+This source bundle contains the original, readable source for both browser targets and the reproducible build procedure. Chrome and Firefox use browser-specific manifests and background scripts, with matching user-facing media detection and popup behavior.
 
 ## Reproduction target
 
@@ -10,7 +10,7 @@ This source bundle contains the original, readable Firefox extension source and 
 - Firefox output: `dist/GNS-Downloader-Firefox-1.4.4.xpi`
 - Chrome output: `dist/GNS-Downloader-Chrome-1.4.4.zip`
 
-The XPI is made from the files under `firefox/`. The JavaScript, HTML, CSS and manifest are shipped as readable source; they are not transpiled, concatenated, minified or generated. The PNG icon sizes are build assets rendered from the supplied original SVG artwork.
+The Firefox XPI is made from the files under `firefox/`, and the Chrome ZIP from `chrome/`. The JavaScript, HTML, CSS and manifests are shipped as readable source; they are not transpiled, concatenated, minified or generated. The PNG icon sizes are build assets rendered from the supplied original SVG artwork.
 
 ## Build environment
 
