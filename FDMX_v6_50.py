@@ -2258,14 +2258,16 @@ class DownloadDetailsDialog(QDialog):
         self.post_action_enabled.setEnabled(not completed)
         self.post_action.setEnabled(not completed and self.post_action_enabled.isChecked())
         current_connections = max(1, int(task.get("parts_count") or self.connections))
+        max_connections = min(MAX_PARTS, max(1, int(task.get("total") or MAX_PARTS)))
         self.connection_count.blockSignals(True)
-        self.connection_count.setValue(current_connections)
+        self.connection_count.setMaximum(max_connections)
+        self.connection_count.setValue(min(current_connections, max_connections))
         self.connection_count.blockSignals(False)
         can_increase = (
             task.get("kind") != "torrent"
             and status == "Downloading"
             and int(task.get("total") or 0) > 1
-            and current_connections < MAX_PARTS
+            and current_connections < max_connections
             and task.get("worker") is not None
             and hasattr(task.get("worker"), "set_connection_count")
         )
