@@ -52,7 +52,7 @@ The current browser package is **1.4.4**, intended to work with desktop **6.57**
 - **Tools → Install browser extensions…** in the desktop app explains Firefox AMO installation and Chrome Developer mode / Load unpacked installation.
 - The existing Firefox AMO listing and Gecko ID (`fdmx-browser@gns.local`) are retained for an in-place update.
 
-Download the approved [browser extension 1.4.4 archive](https://github.com/meicamghe/FDMX/blob/main/browser-extensions/GNS-Downloader-browser-extensions-1.4.4-final.zip). The legacy CI workflow in this source branch still packages the 1.3.0 source snapshot and must not be used as the 1.4.4 download.
+Download the approved [browser extension 1.4.4 archive](https://github.com/meicamghe/FDMX/blob/main/browser-extensions/GNS-Downloader-browser-extensions-1.4.4-final.zip). The readable 1.3.0 source files in this repository are archived historical material and do not produce the 1.4.4 package.
 
 ### Install Chrome extension
 
