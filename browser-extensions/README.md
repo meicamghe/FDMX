@@ -1,14 +1,14 @@
-# GNS Downloader Browser Extensions 1.3.0
+# GNS Downloader Browser Extensions 1.4.0
 
 Official Chrome and Firefox companion extensions for **GNS Downloader 6.53 or newer**.
 
-## What's new in 1.3.0
+## What's new in 1.4.0
 
 - Uses the GNS Downloader name and the matching red G application icon.
 - Right-click links, images, audio, or video and choose **Download with GDM**.
 - Normal HTTP/HTTPS browser downloads are automatically handed to GNS Downloader. The extension pauses the browser transfer, submits the URL to the desktop app, then cancels the browser copy only after the desktop app accepts the request.
 - If the desktop app is closed, the extension invokes the registered `gnsdownloader://` desktop protocol. The new app instance queues the URL and starts the download. If the app does not become available, the extension resumes the browser download instead.
-- Pages with audio/video elements show a small GNS media panel. Direct media URLs can be downloaded immediately; hidden or segmented streams open the desktop Website Downloader for a user-reviewed scan.
+- Pages with audio/video elements show a dismissible media inventory listing each detected file, format and available size, with an individual download action. Closing the panel keeps it dismissed for that page. A control inside the panel and the extension's Options page both enable or disable detection. The panel can also open the desktop's multi-page Website Scan/Grabber so the user can review discovered site files before queueing them.
 - YouTube pages query the app's `yt-dlp` engine for available video heights and audio availability. The user can select a video quality or audio-only before queueing.
 - GitHub Actions artifacts continue to use the browser's signed-in session. Cookies are never read, exported, logged, or persisted.
 
@@ -24,12 +24,12 @@ The existing approved Mozilla Add-ons listing is:
 
 https://addons.mozilla.org/en-US/firefox/addon/gns-download-manager/
 
-The Gecko ID remains `fdmx-browser@gns.local`, so version 1.3.0 must be submitted as an update to that existing AMO listing, not as a new add-on. The current public listing is version 1.0.0; upload the new XPI from the successful 1.3.0 build and complete Mozilla review/signing. The manifest declares `websiteActivity` because page/download URLs are handed to the locally installed desktop app; those URLs are not sent to a remote GNS service. Firefox 140 or newer is required for the built-in data-consent declaration.
+The Gecko ID remains `fdmx-browser@gns.local`, so version 1.4.0 must be submitted as an update to that existing AMO listing, not as a new add-on. The current public listing is version 1.0.0; upload the new XPI from the successful 1.4.0 build and complete Mozilla review/signing. The manifest declares `websiteActivity` because page/download URLs are handed to the locally installed desktop app; those URLs are not sent to a remote GNS service. Firefox 140 or newer is required for the built-in data-consent declaration.
 
 For temporary testing in Firefox Developer Edition:
 1. Open `about:debugging#/runtime/this-firefox`.
 2. Choose **Load Temporary Add-on**.
-3. Select `GNS-Downloader-Firefox-1.3.0.xpi`.
+3. Select `GNS-Downloader-Firefox-1.4.0.xpi`.
 
 Temporary add-ons are removed when Firefox closes.
 
@@ -37,9 +37,9 @@ Temporary add-ons are removed when Firefox closes.
 
 1. Open the [GNS Downloader browser-extension build workflow](https://github.com/meicamghe/FDMX/actions/workflows/build-browser-extensions.yml).
 2. Open the latest successful run on the feature branch or main.
-3. Under **Artifacts**, download `GNS-Downloader-browser-extensions-1.3.0`.
+3. Under **Artifacts**, download `GNS-Downloader-browser-extensions-1.4.0`.
 4. Extract the downloaded artifact ZIP.
-5. Extract `GNS-Downloader-Chrome-1.3.0.zip` into a normal folder.
+5. Extract `GNS-Downloader-Chrome-1.4.0.zip` into a normal folder.
 6. Open `chrome://extensions`.
 7. Turn on **Developer mode**.
 8. Click **Load unpacked** and select the extracted Chrome extension folder (the folder containing `manifest.json`).
