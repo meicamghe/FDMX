@@ -102,7 +102,9 @@ class BrowserMediaHandoffTests(unittest.TestCase):
         firefox = json.loads((FIREFOX / "manifest.json").read_text(encoding="utf-8"))
         for manifest in (chrome, firefox):
             self.assertEqual(manifest["name"], "GNS Downloader")
-            self.assertEqual(manifest["version"], "1.3.0")
+            self.assertEqual(manifest["version"], "1.4.0")
+            self.assertIn("storage", manifest["permissions"])
+            self.assertEqual(manifest["options_ui"]["page"], "options.html")
             self.assertIn("downloads", manifest["permissions"])
             self.assertIn("media-detect.js", str(manifest["content_scripts"]))
         self.assertEqual(
