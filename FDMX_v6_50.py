@@ -1573,6 +1573,7 @@ class DownloadWorker(QThread):
         backup = os.path.join(temp_folder, ".repartition-old")
         shutil.rmtree(backup, ignore_errors=True)
         os.makedirs(backup, exist_ok=True)
+        moved_indices = set()
         try:
             old_paths = []
             for index in range(old_count):
@@ -1580,6 +1581,7 @@ class DownloadWorker(QThread):
                 backup_path = os.path.join(backup, f"part_{index:02d}.tmp")
                 if os.path.isfile(old_path):
                     os.replace(old_path, backup_path)
+                    moved_indices.add(index)
                 old_paths.append(backup_path)
 
             old_ranges = []
@@ -1625,7 +1627,8 @@ class DownloadWorker(QThread):
             self._write_parts_manifest(temp_folder, total, new_count)
         except Exception:
             # Keep the previous manifest/partition usable if migration is interrupted.
-            for index in range(MAX_PARTS):
+            cleanup_indices = moved_indices | set(range(old_count, new_count))
+            for index in cleanup_indices:
                 new_path = os.path.join(temp_folder, f"part_{index:02d}.tmp")
                 if os.path.isfile(new_path):
                     try:
