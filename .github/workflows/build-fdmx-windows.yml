@@ -7,6 +7,7 @@ on:
       - main
       - release/6.56-show-in-folder
       - release/6.57-download-management
+      - publish/6.57
       - feature/fdmx-6.22-advanced-fingerprinting
       - feature/fdmx-6.40-github-updater-ubuntu-theme
       - fix/http-download-compatibility
@@ -187,6 +188,18 @@ jobs:
           path: dist/installer/GNS-Downloader-Setup-6.57.exe
           if-no-files-found: error
           retention-days: 14
+
+      - name: Create GNS Downloader 6.57 release tag
+        if: github.ref == 'refs/heads/publish/6.57'
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: 6.57
+          target_commitish: main
+          name: GNS Downloader 6.57
+          body_path: docs/releases/6.57.md
+          draft: false
+          prerelease: false
+          make_latest: true
 
       - name: Publish permanent GitHub Release
         if: startsWith(github.ref, 'refs/tags/')
