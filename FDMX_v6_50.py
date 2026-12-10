@@ -1127,6 +1127,10 @@ class RangeNotSupportedError(RuntimeError):
     """Raised when a server rejects or misreports an HTTP byte-range request."""
 
 
+class ReconfigureRequested(RuntimeError):
+    """Internal signal used to stop current ranges and safely repartition remaining bytes."""
+
+
 class DownloadWorker(QThread):
     progress = Signal(int, int, float, float)
     parts_configured = Signal(int)
@@ -1161,6 +1165,21 @@ class DownloadWorker(QThread):
         self.temp_path = None
         self.part_count = CONNECTIONS
         self.configured_part_count = max(1, min(MAX_PARTS, int(parts_count or CONNECTIONS)))
+        self.requested_part_count = self.configured_part_count
+        self._reconfigure_event = threading.Event()
+        self._segmented_download_active = False
+
+    def set_connection_count(self, count):
+        """Increase active HTTP connections by safely repartitioning unfinished byte ranges."""
+        count = max(1, min(MAX_PARTS, int(count)))
+        with self.lock:
+            current = int(self.part_count or self.configured_part_count)
+            if not self._segmented_download_active or count <= current:
+                return False
+            self.requested_part_count = count
+            self._reconfigure_event.set()
+        self._interrupt_active_sockets()
+        return True
 
     def _interrupt_active_sockets(self):
         with self._socket_lock:
@@ -1226,8 +1245,12 @@ class DownloadWorker(QThread):
         while not self.pause_event.wait(0.2):
             if self.cancel_event.is_set():
                 raise InterruptedError("Download canceled")
+            if self._reconfigure_event.is_set():
+                raise ReconfigureRequested("Connection count changed")
         if self.cancel_event.is_set():
             raise InterruptedError("Download canceled")
+        if self._reconfigure_event.is_set():
+            raise ReconfigureRequested("Connection count changed")
 
     def reset_progress(self, total=0):
         with self.lock:
@@ -1427,11 +1450,15 @@ class DownloadWorker(QThread):
                         output.flush()
                         os.fsync(output.fileno())
                 failures = 0
+            except ReconfigureRequested:
+                raise
             except InterruptedError:
                 raise
             except RangeNotSupportedError:
                 raise
             except urllib.error.HTTPError as exc:
+                if self._reconfigure_event.is_set():
+                    raise ReconfigureRequested("Connection count changed") from exc
                 if exc.code in (400, 403, 405, 416, 501):
                     status = exc.code
                     exc.close()
@@ -1448,6 +1475,10 @@ class DownloadWorker(QThread):
                     raise
                 time.sleep(min(1.0 * failures, 3.0))
             except Exception:
+                # A connection-count change closes active sockets; preserve the
+                # durable prefix and restart with the new byte-range partition.
+                if self._reconfigure_event.is_set():
+                    raise ReconfigureRequested("Connection count changed")
                 # Closing the socket is the mechanism that interrupts a blocked
                 # urllib read. A pause is not a failed download: wait, then Range-resume.
                 if self.cancel_event.is_set():
@@ -1537,6 +1568,70 @@ class DownloadWorker(QThread):
             os.fsync(file.fileno())
         os.replace(temp_path, manifest_path)
 
+    def _repartition_parts(self, temp_folder, total, old_count, new_count):
+        """Move durable prefixes from the old partition map into a new one without gaps."""
+        backup = os.path.join(temp_folder, ".repartition-old")
+        shutil.rmtree(backup, ignore_errors=True)
+        os.makedirs(backup, exist_ok=True)
+        old_paths = []
+        for index in range(old_count):
+            old_path = os.path.join(temp_folder, f"part_{index:02d}.tmp")
+            backup_path = os.path.join(backup, f"part_{index:02d}.tmp")
+            if os.path.isfile(old_path):
+                os.replace(old_path, backup_path)
+            old_paths.append(backup_path)
+
+        old_ranges = []
+        for index in range(old_count):
+            start = (total * index) // old_count
+            end = (total * (index + 1)) // old_count - 1
+            path = old_paths[index]
+            received = min(os.path.getsize(path), end - start + 1) if os.path.isfile(path) else 0
+            old_ranges.append((start, start + received - 1, path))
+
+        existing_bytes = 0
+        for new_index in range(new_count):
+            new_start = (total * new_index) // new_count
+            new_end = (total * (new_index + 1)) // new_count - 1
+            new_path = os.path.join(temp_folder, f"part_{new_index:02d}.tmp")
+            cursor = new_start
+            with open(new_path, "wb") as output:
+                for old_start, old_available_end, old_path in old_ranges:
+                    if not os.path.isfile(old_path) or old_available_end < cursor:
+                        continue
+                    if old_start > cursor:
+                        break
+                    copy_end = min(new_end, old_available_end)
+                    remaining = copy_end - cursor + 1
+                    with open(old_path, "rb") as source:
+                        source.seek(cursor - old_start)
+                        while remaining:
+                            chunk = source.read(min(CHUNK_SIZE, remaining))
+                            if not chunk:
+                                raise RuntimeError("Could not preserve a downloaded byte range during repartition.")
+                            output.write(chunk)
+                            remaining -= len(chunk)
+                    cursor = copy_end + 1
+                    if cursor > new_end:
+                        break
+                output.flush()
+                os.fsync(output.fileno())
+            if cursor == new_start:
+                os.remove(new_path)
+            else:
+                existing_bytes += cursor - new_start
+
+        shutil.rmtree(backup, ignore_errors=True)
+        self._write_parts_manifest(temp_folder, total, new_count)
+        with self.lock:
+            self.downloaded = existing_bytes
+            self.last_bytes = existing_bytes
+            self.last_emit = time.monotonic()
+            self.part_count = new_count
+            self.configured_part_count = new_count
+        self.progress.emit(existing_bytes, total, 0.0, -1.0)
+        self.parts_configured.emit(new_count)
+
     def download_multi(self, destination, total):
         self.reset_progress(total)
         with PersistentTempDirectory(os.path.join(self.folder, f".fdmx_{self.task_id}.parts")) as temp_folder:
@@ -1551,8 +1646,6 @@ class DownloadWorker(QThread):
             except (OSError, ValueError, TypeError, AttributeError):
                 manifest = None
 
-            # If a manifest exists but is invalid or belongs to a different file size,
-            # discard its fragments instead of guessing their byte-range layout.
             if os.path.exists(manifest_path) and manifest is None:
                 for filename in os.listdir(temp_folder):
                     if filename.startswith("part_") and filename.endswith(".tmp"):
@@ -1570,50 +1663,70 @@ class DownloadWorker(QThread):
                 for index in range(MAX_PARTS)
             )
             if manifest:
-                # Keep the original partition map so resume never mixes byte ranges.
                 parts_count = int(manifest["count"])
             elif existing_parts:
-                # Legacy fixed-eight fragments must keep their original byte-range map.
+                # Legacy fragments keep their original byte-range map on first resume.
                 parts_count = min(CONNECTIONS, total)
                 self._write_parts_manifest(temp_folder, total, parts_count)
             else:
-                # New downloads always use the configured fixed connection count.
                 parts_count = min(self.configured_part_count, total)
                 self._write_parts_manifest(temp_folder, total, parts_count)
 
             self.part_count = parts_count
             self.parts_configured.emit(parts_count)
-            ranges = []
-            for index in range(parts_count):
-                start = (total * index) // parts_count
-                end = (total * (index + 1)) // parts_count - 1
-                ranges.append((index, start, end))
+            self._segmented_download_active = True
+            try:
+                while True:
+                    ranges = []
+                    for index in range(parts_count):
+                        start = (total * index) // parts_count
+                        end = (total * (index + 1)) // parts_count - 1
+                        ranges.append((index, start, end))
 
-            existing_bytes = 0
-            for index, start, end in ranges:
-                part_path = os.path.join(temp_folder, f"part_{index:02d}.tmp")
-                expected = end - start + 1
-                if not os.path.isfile(part_path):
-                    continue
-                try:
-                    received = os.path.getsize(part_path)
-                    if received > expected:
-                        os.remove(part_path)
-                        received = 0
-                    existing_bytes += received
-                except OSError:
-                    continue
-            with self.lock:
-                self.downloaded = existing_bytes
-                self.last_bytes = existing_bytes
-                self.last_emit = time.monotonic()
-            self.progress.emit(existing_bytes, total, 0.0, -1.0)
-            with ThreadPoolExecutor(max_workers=parts_count) as executor:
-                futures = [
-                    executor.submit(self.download_part, i, start, end, temp_folder)
-                    for i, start, end in ranges
-                ]
-                part_paths = [future.result() for future in futures]
+                    existing_bytes = 0
+                    for index, start, end in ranges:
+                        part_path = os.path.join(temp_folder, f"part_{index:02d}.tmp")
+                        expected = end - start + 1
+                        if not os.path.isfile(part_path):
+                            continue
+                        received = os.path.getsize(part_path)
+                        if received > expected:
+                            os.remove(part_path)
+                            received = 0
+                        existing_bytes += received
+                    with self.lock:
+                        self.downloaded = existing_bytes
+                        self.last_bytes = existing_bytes
+                        self.last_emit = time.monotonic()
+                    self.progress.emit(existing_bytes, total, 0.0, -1.0)
+
+                    try:
+                        with ThreadPoolExecutor(max_workers=parts_count) as executor:
+                            futures = [
+                                executor.submit(self.download_part, index, start, end, temp_folder)
+                                for index, start, end in ranges
+                            ]
+                            part_paths = [future.result() for future in futures]
+                    except ReconfigureRequested:
+                        new_count = min(max(parts_count + 1, self.requested_part_count), MAX_PARTS, total)
+                        if new_count <= parts_count:
+                            self._reconfigure_event.clear()
+                            continue
+                        self._repartition_parts(temp_folder, total, parts_count, new_count)
+                        parts_count = new_count
+                        self._reconfigure_event.clear()
+                        continue
+
+                    if self._reconfigure_event.is_set():
+                        new_count = min(max(parts_count + 1, self.requested_part_count), MAX_PARTS, total)
+                        if new_count > parts_count:
+                            self._repartition_parts(temp_folder, total, parts_count, new_count)
+                            parts_count = new_count
+                        self._reconfigure_event.clear()
+                        continue
+                    break
+            finally:
+                self._segmented_download_active = False
 
             self.wait_if_paused()
             temp_output = destination + ".fdmx.tmp"
