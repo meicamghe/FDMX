@@ -23,6 +23,7 @@ on:
   pull_request:
     branches:
       - main
+      - release/6.55-ui-localization
     paths:
       - "FDMX_v6_50.py"
       - "ubuntu.py"
