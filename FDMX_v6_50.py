@@ -4717,7 +4717,7 @@ class FDMX(QWidget):
         self.parts_count = QSpinBox()
         self.parts_count.setRange(1, MAX_PARTS)
         self.parts_count.setValue(CONNECTIONS)
-        self.parts_count.setToolTip("Fixed number of parallel connections for each file; default is 8.")
+        self.parts_count.setToolTip("Initial connections per file (1–16); increase active connections from the download details window.")
         settings_grid.addWidget(self.parts_count, 1, 1)
         settings_grid.addWidget(QLabel("Speed limit per file (KB/s, 0 = unlimited):"), 2, 0)
         self.speed_limit = QSpinBox()
