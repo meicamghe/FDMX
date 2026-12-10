@@ -102,11 +102,13 @@ class BrowserMediaHandoffTests(unittest.TestCase):
         firefox = json.loads((FIREFOX / "manifest.json").read_text(encoding="utf-8"))
         for manifest in (chrome, firefox):
             self.assertEqual(manifest["name"], "GNS Downloader")
-            self.assertEqual(manifest["version"], "1.4.0")
+            
             self.assertIn("storage", manifest["permissions"])
             self.assertEqual(manifest["options_ui"]["page"], "options.html")
             self.assertIn("downloads", manifest["permissions"])
             self.assertIn("media-detect.js", str(manifest["content_scripts"]))
+        self.assertEqual(chrome["version"], "1.4.0")
+        self.assertEqual(firefox["version"], "1.4.1")
         self.assertEqual(
             firefox["browser_specific_settings"]["gecko"]["id"],
             "fdmx-browser@gns.local",
@@ -147,6 +149,10 @@ class BrowserMediaHandoffTests(unittest.TestCase):
             self.assertIn("dismissedHref = location.href", media)
             self.assertIn("Download entire site with Grabber", media)
             self.assertIn("gnsMediaDetectionEnabled", media)
+        firefox_media = (FIREFOX / "media-detect.js").read_text(encoding="utf-8")
+        self.assertIn("const files=", firefox_media)
+        self.assertIn("a.hasAttribute(\"download\")", firefox_media)
+        self.assertIn("application\\/", firefox_media)
             self.assertIn("content-disposition", background)
             self.assertIn("content-range", background)
             self.assertIn("gnsMediaDetectionEnabled", options)
