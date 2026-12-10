@@ -1,8 +1,10 @@
-# GNS Downloader Browser Extensions 1.3.0
+# GNS Downloader Browser Extensions 1.4.4
 
-Official Chrome and Firefox companion extensions for **GNS Downloader 6.53 or newer**.
+Official browser package **1.4.4** for use with **GNS Downloader 6.57**. [Download the approved 1.4.4 ZIP archive](https://github.com/meicamghe/FDMX/blob/main/browser-extensions/GNS-Downloader-browser-extensions-1.4.4-final.zip).
 
-## What's new in 1.3.0
+> Source note: the readable source files in this folder are an archived 1.3.0 snapshot. They are not the source of the approved 1.4.4 archive and must not be repackaged or labelled as 1.4.4.
+
+## Version 1.4.4 package
 
 - Uses the GNS Downloader name and the matching red G application icon.
 - Right-click links, images, audio, or video and choose **Download with GDM**.
@@ -14,35 +16,32 @@ Official Chrome and Firefox companion extensions for **GNS Downloader 6.53 or ne
 
 ## Desktop requirement
 
-Install **GNS Downloader 6.53 or newer**. This version registers the `gnsdownloader://` URL protocol and exposes a loopback-only bridge on `127.0.0.1:38471`.
+Install **GNS Downloader 6.57**. This version registers the `gnsdownloader://` URL protocol and exposes a loopback-only bridge on `127.0.0.1:38471`.
 
 The first time a browser opens the external `gnsdownloader://` protocol, the browser or operating system may ask permission to open GNS Downloader. Approve that one-time prompt.
 
 ## Firefox
 
-The existing approved Mozilla Add-ons listing is:
+The existing Mozilla Add-ons listing is:
 
 https://addons.mozilla.org/en-US/firefox/addon/gns-download-manager/
 
-The Gecko ID remains `fdmx-browser@gns.local`, so version 1.3.0 must be submitted as an update to that existing AMO listing, not as a new add-on. The current public listing is version 1.0.0; upload the new XPI from the successful 1.3.0 build and complete Mozilla review/signing. The manifest declares `websiteActivity` because page/download URLs are handed to the locally installed desktop app; those URLs are not sent to a remote GNS service. Firefox 140 or newer is required for the built-in data-consent declaration.
+The Gecko ID remains `fdmx-browser@gns.local`. Use the existing Mozilla Add-ons listing for installation and updates; do not create a second add-on listing. Check the currently published version on the AMO page. This branch's 1.3.0 source snapshot is not the 1.4.4 package. The manifest declares `websiteActivity` because page/download URLs are handed to the locally installed desktop app; those URLs are not sent to a remote GNS service. Firefox 140 or newer is required for the built-in data-consent declaration.
 
 For temporary testing in Firefox Developer Edition:
 1. Open `about:debugging#/runtime/this-firefox`.
 2. Choose **Load Temporary Add-on**.
-3. Select `GNS-Downloader-Firefox-1.3.0.xpi`.
+3. Select the Firefox XPI included in the 1.4.4 archive.
 
 Temporary add-ons are removed when Firefox closes.
 
 ## Chrome — load unpacked
 
-1. Open the [GNS Downloader browser-extension build workflow](https://github.com/meicamghe/FDMX/actions/workflows/build-browser-extensions.yml).
-2. Open the latest successful run on the feature branch or main.
-3. Under **Artifacts**, download `GNS-Downloader-browser-extensions-1.3.0`.
-4. Extract the downloaded artifact ZIP.
-5. Extract `GNS-Downloader-Chrome-1.3.0.zip` into a normal folder.
-6. Open `chrome://extensions`.
-7. Turn on **Developer mode**.
-8. Click **Load unpacked** and select the extracted Chrome extension folder (the folder containing `manifest.json`).
+1. Download the [approved 1.4.4 ZIP archive](https://github.com/meicamghe/FDMX/blob/main/browser-extensions/GNS-Downloader-browser-extensions-1.4.4-final.zip).
+2. Extract the archive, then extract the Chrome ZIP included in it into a normal folder.
+3. Open `chrome://extensions`.
+4. Turn on **Developer mode**.
+5. Click **Load unpacked** and select the extracted Chrome extension folder (the folder containing `manifest.json`).
 
 Keep that folder in place; Chrome loads the unpacked extension from it. To update, extract the newer Chrome ZIP to a new folder, remove the old unpacked extension, then load the new folder.
 
@@ -65,4 +64,4 @@ The browser bridge binds only to loopback. Do not expose port 38471 to the LAN o
 
 ## Packaging
 
-GitHub Actions validates scripts/manifests, renders the matching GNS icon sizes, and produces the Chrome ZIP and Firefox XPI as a versioned artifact.
+The approved 1.4.4 archive is linked above. The readable source in this directory is a historical 1.3.0 snapshot and is not used to build or publish the current 1.4.4 package.

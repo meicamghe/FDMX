@@ -105,7 +105,9 @@ _UI_TRANSLATION_KEYS = [
   "Ubuntu Yaru",
   "Windows 11 Fluent",
   "Nord",
-  "Dracula"
+  "Dracula",
+  "Active connections (increase up to 16):",
+  "Increase connections"
 ]
 _UI_TRANSLATION_ROWS = {
   "fa": [
@@ -170,7 +172,9 @@ _UI_TRANSLATION_ROWS = {
     "اوبونتو یارو",
     "فلوئنت ویندوز ۱۱",
     "نورد",
-    "دراکولا"
+    "دراکولا",
+    "اتصال‌های فعال (افزایش تا ۱۶):",
+    "افزایش اتصال‌ها"
   ],
   "ar": [
     "ملف",
@@ -234,7 +238,9 @@ _UI_TRANSLATION_ROWS = {
     "Ubuntu Yaru",
     "Windows 11 Fluent",
     "Nord",
-    "Dracula"
+    "Dracula",
+    "الاتصالات النشطة (زيادة حتى 16):",
+    "زيادة الاتصالات"
   ],
   "fr": [
     "Fichier",
@@ -298,7 +304,9 @@ _UI_TRANSLATION_ROWS = {
     "Ubuntu Yaru",
     "Windows 11 Fluent",
     "Nord",
-    "Dracula"
+    "Dracula",
+    "Connexions actives (augmenter jusqu’à 16) :",
+    "Augmenter les connexions"
   ],
   "de": [
     "Datei",
@@ -362,7 +370,9 @@ _UI_TRANSLATION_ROWS = {
     "Ubuntu Yaru",
     "Windows 11 Fluent",
     "Nord",
-    "Dracula"
+    "Dracula",
+    "Aktive Verbindungen (bis 16 erhöhen):",
+    "Verbindungen erhöhen"
   ],
   "zh_CN": [
     "文件",
@@ -426,7 +436,9 @@ _UI_TRANSLATION_ROWS = {
     "Ubuntu Yaru",
     "Windows 11 Fluent",
     "Nord",
-    "Dracula"
+    "Dracula",
+    "活动连接数（可增加至 16）：",
+    "增加连接数"
   ],
   "ja": [
     "ファイル",
@@ -490,7 +502,9 @@ _UI_TRANSLATION_ROWS = {
     "Ubuntu Yaru",
     "Windows 11 Fluent",
     "Nord",
-    "Dracula"
+    "Dracula",
+    "アクティブ接続数（最大16まで増加）：",
+    "接続数を増やす"
   ],
   "es": [
     "Archivo",
@@ -554,7 +568,9 @@ _UI_TRANSLATION_ROWS = {
     "Ubuntu Yaru",
     "Windows 11 Fluent",
     "Nord",
-    "Dracula"
+    "Dracula",
+    "Conexiones activas (aumentar hasta 16):",
+    "Aumentar conexiones"
   ],
   "ru": [
     "Файл",
@@ -618,7 +634,9 @@ _UI_TRANSLATION_ROWS = {
     "Ubuntu Yaru",
     "Windows 11 Fluent",
     "Nord",
-    "Dracula"
+    "Dracula",
+    "Активные соединения (увеличить до 16):",
+    "Увеличить число соединений"
   ],
   "tr": [
     "Dosya",
@@ -682,13 +700,15 @@ _UI_TRANSLATION_ROWS = {
     "Ubuntu Yaru",
     "Windows 11 Fluent",
     "Nord",
-    "Dracula"
+    "Dracula",
+    "Etkin bağlantılar (16'ya kadar artır):",
+    "Bağlantıları artır"
   ]
 }
 UI_TRANSLATIONS = {language: dict(zip(_UI_TRANSLATION_KEYS, values)) for language, values in _UI_TRANSLATION_ROWS.items()}
 
 APP_NAME = "GNS Downloader"
-APP_VERSION = "6.56"
+APP_VERSION = "6.57"
 CONNECTIONS = 8
 MAX_PARTS = 16
 CHUNK_SIZE = 64 * 1024
@@ -941,6 +961,59 @@ class PersistentTempDirectory:
         return False
 
 
+DOWNLOAD_LIST_FIELDS = (
+    "name", "url", "kind", "media_type", "status", "category",
+    "downloaded", "total", "speed", "eta", "path", "folder", "content_type",
+)
+
+
+def download_list_records(tasks):
+    """Return a stable, portable representation of task records for CSV/JSON."""
+    return [
+        {key: task.get(key, "") for key in DOWNLOAD_LIST_FIELDS}
+        for task in tasks
+    ]
+
+
+def read_download_list(path):
+    """Read CSV/JSON download records and accept common wrapper object shapes."""
+    if str(path).lower().endswith(".json"):
+        with open(path, "r", encoding="utf-8-sig") as handle:
+            rows = json.load(handle)
+    else:
+        with open(path, "r", newline="", encoding="utf-8-sig") as handle:
+            rows = list(csv.DictReader(handle))
+    if isinstance(rows, dict):
+        if "downloads" in rows:
+            rows = rows["downloads"]
+        elif "tasks" in rows:
+            rows = rows["tasks"]
+        else:
+            raise ValueError("The selected JSON object must contain a 'downloads' or 'tasks' list.")
+    if not isinstance(rows, list):
+        raise ValueError("The selected file must contain a list of download records.")
+    return rows
+
+
+def write_download_list(path, rows, selected_filter=""):
+    """Write download records as UTF-8 CSV or JSON and return the final path."""
+    path = str(path)
+    use_json = path.lower().endswith(".json") or "JSON" in str(selected_filter)
+    if use_json:
+        if not path.lower().endswith(".json"):
+            path += ".json"
+        with open(path, "w", encoding="utf-8") as handle:
+            json.dump(rows, handle, ensure_ascii=False, indent=2)
+    else:
+        if not path.lower().endswith(".csv"):
+            path += ".csv"
+        with open(path, "w", newline="", encoding="utf-8-sig") as handle:
+            writer = csv.DictWriter(handle, fieldnames=DOWNLOAD_LIST_FIELDS)
+            writer.writeheader()
+            writer.writerows(rows)
+    return path
+
+
 def category_for_filename(filename):
     ext = os.path.splitext(filename.lower())[1]
     groups = {
@@ -1127,6 +1200,10 @@ class RangeNotSupportedError(RuntimeError):
     """Raised when a server rejects or misreports an HTTP byte-range request."""
 
 
+class ReconfigureRequested(RuntimeError):
+    """Internal signal used to stop current ranges and safely repartition remaining bytes."""
+
+
 class DownloadWorker(QThread):
     progress = Signal(int, int, float, float)
     parts_configured = Signal(int)
@@ -1161,6 +1238,25 @@ class DownloadWorker(QThread):
         self.temp_path = None
         self.part_count = CONNECTIONS
         self.configured_part_count = max(1, min(MAX_PARTS, int(parts_count or CONNECTIONS)))
+        self.requested_part_count = self.configured_part_count
+        self._reconfigure_event = threading.Event()
+        self._segmented_download_active = False
+
+    def set_connection_count(self, count):
+        """Increase active HTTP connections by safely repartitioning unfinished byte ranges."""
+        count = max(1, min(MAX_PARTS, int(count)))
+        with self.lock:
+            current = int(self.part_count or self.configured_part_count)
+            if (
+                not self._segmented_download_active
+                or self._reconfigure_event.is_set()
+                or count <= current
+            ):
+                return False
+            self.requested_part_count = count
+            self._reconfigure_event.set()
+        self._interrupt_active_sockets()
+        return True
 
     def _interrupt_active_sockets(self):
         with self._socket_lock:
@@ -1226,8 +1322,12 @@ class DownloadWorker(QThread):
         while not self.pause_event.wait(0.2):
             if self.cancel_event.is_set():
                 raise InterruptedError("Download canceled")
+            if self._reconfigure_event.is_set():
+                raise ReconfigureRequested("Connection count changed")
         if self.cancel_event.is_set():
             raise InterruptedError("Download canceled")
+        if self._reconfigure_event.is_set():
+            raise ReconfigureRequested("Connection count changed")
 
     def reset_progress(self, total=0):
         with self.lock:
@@ -1427,11 +1527,15 @@ class DownloadWorker(QThread):
                         output.flush()
                         os.fsync(output.fileno())
                 failures = 0
+            except ReconfigureRequested:
+                raise
             except InterruptedError:
                 raise
             except RangeNotSupportedError:
                 raise
             except urllib.error.HTTPError as exc:
+                if self._reconfigure_event.is_set():
+                    raise ReconfigureRequested("Connection count changed") from exc
                 if exc.code in (400, 403, 405, 416, 501):
                     status = exc.code
                     exc.close()
@@ -1448,6 +1552,10 @@ class DownloadWorker(QThread):
                     raise
                 time.sleep(min(1.0 * failures, 3.0))
             except Exception:
+                # A connection-count change closes active sockets; preserve the
+                # durable prefix and restart with the new byte-range partition.
+                if self._reconfigure_event.is_set():
+                    raise ReconfigureRequested("Connection count changed")
                 # Closing the socket is the mechanism that interrupts a blocked
                 # urllib read. A pause is not a failed download: wait, then Range-resume.
                 if self.cancel_event.is_set():
@@ -1537,9 +1645,182 @@ class DownloadWorker(QThread):
             os.fsync(file.fileno())
         os.replace(temp_path, manifest_path)
 
+    def _recover_interrupted_repartition(self, temp_folder):
+        """Recover the previous partition map if the process stopped mid-migration."""
+        marker_path = os.path.join(temp_folder, "repartition.json")
+        if not os.path.isfile(marker_path):
+            return
+        try:
+            with open(marker_path, "r", encoding="utf-8") as file:
+                marker = json.load(file)
+            total = int(marker["total"])
+            old_count = int(marker["old_count"])
+            new_count = int(marker["new_count"])
+            old_existing = {int(value) for value in marker["old_existing"]}
+            if not (1 <= old_count <= MAX_PARTS and old_count < new_count <= MAX_PARTS):
+                raise ValueError("Invalid repartition marker counts.")
+        except (OSError, ValueError, TypeError, KeyError) as exc:
+            raise RuntimeError("Interrupted download repartition data is invalid; temporary files were preserved.") from exc
+
+        manifest_path = os.path.join(temp_folder, "parts.json")
+        try:
+            with open(manifest_path, "r", encoding="utf-8") as file:
+                manifest = json.load(file)
+        except (OSError, ValueError, TypeError):
+            manifest = None
+        backup = os.path.join(temp_folder, ".repartition-old")
+
+        # A new manifest is the commit point: all new segments were written first.
+        manifest_is_new = False
+        if isinstance(manifest, dict):
+            try:
+                manifest_is_new = (
+                    int(manifest.get("total", 0) or 0) == total
+                    and int(manifest.get("count", 0) or 0) == new_count
+                )
+            except (TypeError, ValueError, OverflowError):
+                manifest_is_new = False
+        if manifest_is_new:
+            shutil.rmtree(backup, ignore_errors=True)
+            os.remove(marker_path)
+            return
+
+        for index in range(new_count):
+            current_path = os.path.join(temp_folder, f"part_{index:02d}.tmp")
+            backup_path = os.path.join(backup, f"part_{index:02d}.tmp")
+            if index in old_existing:
+                if os.path.isfile(backup_path):
+                    if os.path.isfile(current_path):
+                        os.remove(current_path)
+                    os.replace(backup_path, current_path)
+                # If no backup exists, the original file had not yet been moved.
+            elif os.path.isfile(current_path):
+                os.remove(current_path)
+
+        for index in range(new_count, old_count):
+            backup_path = os.path.join(backup, f"part_{index:02d}.tmp")
+            current_path = os.path.join(temp_folder, f"part_{index:02d}.tmp")
+            if os.path.isfile(backup_path) and not os.path.isfile(current_path):
+                os.replace(backup_path, current_path)
+
+        shutil.rmtree(backup, ignore_errors=True)
+        os.remove(marker_path)
+
+    def _repartition_parts(self, temp_folder, total, old_count, new_count):
+        """Move durable prefixes from the old partition map into a new one without gaps."""
+        backup = os.path.join(temp_folder, ".repartition-old")
+        shutil.rmtree(backup, ignore_errors=True)
+        os.makedirs(backup, exist_ok=True)
+        moved_indices = set()
+        created_indices = set()
+        marker_path = os.path.join(temp_folder, "repartition.json")
+        marker_temp = marker_path + ".tmp"
+        old_existing = [
+            index for index in range(old_count)
+            if os.path.isfile(os.path.join(temp_folder, f"part_{index:02d}.tmp"))
+        ]
+        with open(marker_temp, "w", encoding="utf-8") as marker_file:
+            json.dump({
+                "total": int(total),
+                "old_count": int(old_count),
+                "new_count": int(new_count),
+                "old_existing": old_existing,
+            }, marker_file)
+            marker_file.flush()
+            os.fsync(marker_file.fileno())
+        os.replace(marker_temp, marker_path)
+        try:
+            old_paths = []
+            for index in range(old_count):
+                old_path = os.path.join(temp_folder, f"part_{index:02d}.tmp")
+                backup_path = os.path.join(backup, f"part_{index:02d}.tmp")
+                if os.path.isfile(old_path):
+                    os.replace(old_path, backup_path)
+                    moved_indices.add(index)
+                old_paths.append(backup_path)
+
+            old_ranges = []
+            for index in range(old_count):
+                start = (total * index) // old_count
+                end = (total * (index + 1)) // old_count - 1
+                path = old_paths[index]
+                received = min(os.path.getsize(path), end - start + 1) if os.path.isfile(path) else 0
+                old_ranges.append((start, start + received - 1, path))
+
+            existing_bytes = 0
+            for new_index in range(new_count):
+                new_start = (total * new_index) // new_count
+                new_end = (total * (new_index + 1)) // new_count - 1
+                new_path = os.path.join(temp_folder, f"part_{new_index:02d}.tmp")
+                cursor = new_start
+                created_indices.add(new_index)
+                with open(new_path, "wb") as output:
+                    for old_start, old_available_end, old_path in old_ranges:
+                        if not os.path.isfile(old_path) or old_available_end < cursor:
+                            continue
+                        if old_start > cursor:
+                            break
+                        copy_end = min(new_end, old_available_end)
+                        remaining = copy_end - cursor + 1
+                        with open(old_path, "rb") as source:
+                            source.seek(cursor - old_start)
+                            while remaining:
+                                chunk = source.read(min(CHUNK_SIZE, remaining))
+                                if not chunk:
+                                    raise RuntimeError("Could not preserve a downloaded byte range during repartition.")
+                                output.write(chunk)
+                                remaining -= len(chunk)
+                        cursor = copy_end + 1
+                        if cursor > new_end:
+                            break
+                    output.flush()
+                    os.fsync(output.fileno())
+                if cursor == new_start:
+                    os.remove(new_path)
+                else:
+                    existing_bytes += cursor - new_start
+
+            self._write_parts_manifest(temp_folder, total, new_count)
+        except Exception:
+            # Keep the previous manifest/partition usable if migration is interrupted.
+            cleanup_indices = moved_indices | created_indices
+            for index in cleanup_indices:
+                new_path = os.path.join(temp_folder, f"part_{index:02d}.tmp")
+                if os.path.isfile(new_path):
+                    try:
+                        os.remove(new_path)
+                    except OSError:
+                        pass
+            for index in range(old_count):
+                backup_path = os.path.join(backup, f"part_{index:02d}.tmp")
+                old_path = os.path.join(temp_folder, f"part_{index:02d}.tmp")
+                if os.path.isfile(backup_path):
+                    os.replace(backup_path, old_path)
+            shutil.rmtree(backup, ignore_errors=True)
+            try:
+                os.remove(marker_path)
+            except OSError:
+                pass
+            raise
+
+        try:
+            os.remove(marker_path)
+        except OSError:
+            pass
+        shutil.rmtree(backup, ignore_errors=True)
+        with self.lock:
+            self.downloaded = existing_bytes
+            self.last_bytes = existing_bytes
+            self.last_emit = time.monotonic()
+            self.part_count = new_count
+            self.configured_part_count = new_count
+        self.progress.emit(existing_bytes, total, 0.0, -1.0)
+        self.parts_configured.emit(new_count)
+
     def download_multi(self, destination, total):
         self.reset_progress(total)
         with PersistentTempDirectory(os.path.join(self.folder, f".fdmx_{self.task_id}.parts")) as temp_folder:
+            self._recover_interrupted_repartition(temp_folder)
             manifest_path = os.path.join(temp_folder, "parts.json")
             manifest = None
             try:
@@ -1551,8 +1832,6 @@ class DownloadWorker(QThread):
             except (OSError, ValueError, TypeError, AttributeError):
                 manifest = None
 
-            # If a manifest exists but is invalid or belongs to a different file size,
-            # discard its fragments instead of guessing their byte-range layout.
             if os.path.exists(manifest_path) and manifest is None:
                 for filename in os.listdir(temp_folder):
                     if filename.startswith("part_") and filename.endswith(".tmp"):
@@ -1570,50 +1849,70 @@ class DownloadWorker(QThread):
                 for index in range(MAX_PARTS)
             )
             if manifest:
-                # Keep the original partition map so resume never mixes byte ranges.
                 parts_count = int(manifest["count"])
             elif existing_parts:
-                # Legacy fixed-eight fragments must keep their original byte-range map.
+                # Legacy fragments keep their original byte-range map on first resume.
                 parts_count = min(CONNECTIONS, total)
                 self._write_parts_manifest(temp_folder, total, parts_count)
             else:
-                # New downloads always use the configured fixed connection count.
                 parts_count = min(self.configured_part_count, total)
                 self._write_parts_manifest(temp_folder, total, parts_count)
 
             self.part_count = parts_count
+            self._segmented_download_active = True
             self.parts_configured.emit(parts_count)
-            ranges = []
-            for index in range(parts_count):
-                start = (total * index) // parts_count
-                end = (total * (index + 1)) // parts_count - 1
-                ranges.append((index, start, end))
+            try:
+                while True:
+                    ranges = []
+                    for index in range(parts_count):
+                        start = (total * index) // parts_count
+                        end = (total * (index + 1)) // parts_count - 1
+                        ranges.append((index, start, end))
 
-            existing_bytes = 0
-            for index, start, end in ranges:
-                part_path = os.path.join(temp_folder, f"part_{index:02d}.tmp")
-                expected = end - start + 1
-                if not os.path.isfile(part_path):
-                    continue
-                try:
-                    received = os.path.getsize(part_path)
-                    if received > expected:
-                        os.remove(part_path)
-                        received = 0
-                    existing_bytes += received
-                except OSError:
-                    continue
-            with self.lock:
-                self.downloaded = existing_bytes
-                self.last_bytes = existing_bytes
-                self.last_emit = time.monotonic()
-            self.progress.emit(existing_bytes, total, 0.0, -1.0)
-            with ThreadPoolExecutor(max_workers=parts_count) as executor:
-                futures = [
-                    executor.submit(self.download_part, i, start, end, temp_folder)
-                    for i, start, end in ranges
-                ]
-                part_paths = [future.result() for future in futures]
+                    existing_bytes = 0
+                    for index, start, end in ranges:
+                        part_path = os.path.join(temp_folder, f"part_{index:02d}.tmp")
+                        expected = end - start + 1
+                        if not os.path.isfile(part_path):
+                            continue
+                        received = os.path.getsize(part_path)
+                        if received > expected:
+                            os.remove(part_path)
+                            received = 0
+                        existing_bytes += received
+                    with self.lock:
+                        self.downloaded = existing_bytes
+                        self.last_bytes = existing_bytes
+                        self.last_emit = time.monotonic()
+                    self.progress.emit(existing_bytes, total, 0.0, -1.0)
+
+                    try:
+                        with ThreadPoolExecutor(max_workers=parts_count) as executor:
+                            futures = [
+                                executor.submit(self.download_part, index, start, end, temp_folder)
+                                for index, start, end in ranges
+                            ]
+                            part_paths = [future.result() for future in futures]
+                    except ReconfigureRequested:
+                        new_count = min(max(parts_count + 1, self.requested_part_count), MAX_PARTS, total)
+                        if new_count <= parts_count:
+                            self._reconfigure_event.clear()
+                            continue
+                        self._repartition_parts(temp_folder, total, parts_count, new_count)
+                        parts_count = new_count
+                        self._reconfigure_event.clear()
+                        continue
+
+                    if self._reconfigure_event.is_set():
+                        new_count = min(max(parts_count + 1, self.requested_part_count), MAX_PARTS, total)
+                        if new_count > parts_count:
+                            self._repartition_parts(temp_folder, total, parts_count, new_count)
+                            parts_count = new_count
+                        self._reconfigure_event.clear()
+                        continue
+                    break
+            finally:
+                self._segmented_download_active = False
 
             self.wait_if_paused()
             temp_output = destination + ".fdmx.tmp"
@@ -1654,6 +1953,7 @@ class DownloadWorker(QThread):
                         try:
                             self.download_multi(destination, total)
                         except RangeNotSupportedError:
+                            self._reconfigure_event.clear()
                             # The initial probe can succeed while later byte ranges
                             # are blocked by a CDN/proxy. Fall back to a clean stream.
                             self.state.emit("Range unavailable; using single connection")
@@ -1947,6 +2247,18 @@ class DownloadDetailsDialog(QDialog):
         self.progress_bar.setMinimumHeight(22)
         layout.addWidget(self.progress_bar)
 
+        connection_row = QHBoxLayout()
+        connection_row.addWidget(QLabel("Active connections (increase up to 16):"))
+        self.connection_count = QSpinBox()
+        self.connection_count.setRange(1, MAX_PARTS)
+        self.connection_count.setValue(max(1, int(task.get("parts_count") or connections)))
+        self.increase_connections_btn = QPushButton("Increase connections")
+        self.increase_connections_btn.clicked.connect(self.increase_connections)
+        connection_row.addWidget(self.connection_count)
+        connection_row.addWidget(self.increase_connections_btn)
+        connection_row.addStretch(1)
+        layout.addLayout(connection_row)
+
         actions = QHBoxLayout()
         self.pause_btn = QPushButton("Pause")
         self.resume_btn = QPushButton("Resume")
@@ -2049,6 +2361,19 @@ class DownloadDetailsDialog(QDialog):
         self.parent_window.start_queue()
         self.refresh_data()
 
+    def increase_connections(self):
+        task = self.task
+        worker = task.get("worker")
+        requested = int(self.connection_count.value())
+        current = int(task.get("parts_count") or self.connections)
+        if not worker or requested <= current:
+            return
+        if worker.set_connection_count(requested):
+            self.increase_connections_btn.setEnabled(False)
+            self.parent_window.status.setText(
+                f"Reconfiguring download from {current} to {requested} connections…"
+            )
+
     def pause_download(self):
         task = self.task
         worker = task.get("worker")
@@ -2097,6 +2422,31 @@ class DownloadDetailsDialog(QDialog):
         self.close_btn.setVisible(True)
         self.post_action_enabled.setEnabled(not completed)
         self.post_action.setEnabled(not completed and self.post_action_enabled.isChecked())
+        current_connections = max(1, int(task.get("parts_count") or self.connections))
+        max_connections = min(MAX_PARTS, max(1, int(task.get("total") or MAX_PARTS)))
+        worker = task.get("worker")
+        is_reconfiguring = bool(
+            worker is not None
+            and hasattr(worker, "_reconfigure_event")
+            and worker._reconfigure_event.is_set()
+        )
+        self.connection_count.blockSignals(True)
+        self.connection_count.setMinimum(current_connections)
+        self.connection_count.setMaximum(max_connections)
+        if not self.connection_count.hasFocus() and not is_reconfiguring:
+            self.connection_count.setValue(min(current_connections, max_connections))
+        self.connection_count.blockSignals(False)
+        can_increase = (
+            task.get("kind") != "torrent"
+            and status == "Downloading"
+            and int(task.get("total") or 0) > 1
+            and current_connections < max_connections
+            and task.get("worker") is not None
+            and hasattr(task.get("worker"), "set_connection_count")
+            and not is_reconfiguring
+        )
+        self.connection_count.setEnabled(can_increase)
+        self.increase_connections_btn.setEnabled(can_increase and self.connection_count.value() > current_connections)
         self.start_btn.setVisible(not completed and status in ("Ready", "Checking metadata"))
         self.start_btn.setEnabled(status == "Ready")
         self.pause_btn.setEnabled(status in ("Downloading", "Checking server", "Seeding"))
@@ -2119,15 +2469,19 @@ class DownloadDetailsDialog(QDialog):
         self.title_label.setText(name)
         metadata_size = format_bytes(total) if total > 0 else "Unknown"
         content_type = task.get("content_type", "Unknown") or "Unknown"
+        if status == "Downloading":
+            # Keep the live transfer panel focused on progress; the byte counter
+            # is already shown inside the progress bar.
+            summary = f"Status: {status}    |    Type: {content_type}"
+        else:
+            summary = f"Status: {status}    |    File size: {metadata_size}\nType: {content_type}"
         self.summary_label.setText(
-            f"Status: {status}    |    File size: {metadata_size}\n"
-            f"Progress: {percent}%    |    Downloaded: {size_text}\n"
-            f"Type: {content_type}    |    Speed: {speed_text}    |    ETA: {eta_text}"
+            summary + f"    |    Speed: {speed_text}    |    ETA: {eta_text}"
         )
         self.url_label.setText("URL: " + str(task.get("url", "")))
         self.folder_label.setText("Save folder: " + str(task.get("folder", "")))
         self.progress_bar.setValue(percent)
-        self.progress_bar.setFormat(f"{percent}%  —  {size_text}")
+        self.progress_bar.setFormat(size_text)
         if completed:
             self.summary_label.setText(self.summary_label.text() + "\nDownload finished — Open the file or Close this window.")
         elif task.get("kind") != "torrent":
@@ -2135,10 +2489,10 @@ class DownloadDetailsDialog(QDialog):
             if selected_parts:
                 self.summary_label.setText(
                     self.summary_label.text()
-                    + f"\nFixed connection mode: {selected_parts} part(s) from user settings"
+                    + f"\nActive connections: {selected_parts} (increase up to {MAX_PARTS} while downloading)"
                 )
             elif status in ("Downloading", "Checking server", "Retrying"):
-                self.summary_label.setText(self.summary_label.text() + "\nFixed connection mode: waiting to start configured parts…")
+                self.summary_label.setText(self.summary_label.text() + "\nWaiting for server response before connection controls become available…")
 
         if task.get("kind") == "torrent":
             self.parts_table.setRowCount(1)
@@ -4426,7 +4780,7 @@ class FDMX(QWidget):
             ("Start queue", self.start_queue), ("Pause selected", self.pause_selected),
             ("Resume selected", self.resume_selected), ("Cancel selected", self.cancel_selected),
             ("Retry selected", self.retry_selected), ("Remove from list", self.remove_selected),
-            ("Delete file from disk", self.delete_file_selected),
+            ("Clear List", self.clear_list), ("Delete file from disk", self.delete_file_selected),
         ):
             download_menu.addAction(label, callback)
 
@@ -4445,11 +4799,13 @@ class FDMX(QWidget):
         tools_menu.addAction("Install browser extensions…", self.show_browser_extension_help)
         tools_menu.addAction("Read URL from clipboard", self.paste_clipboard_url)
         tools_menu.addAction("Export report (CSV / JSON)…", self.export_analytics_report)
+        tools_menu.addAction("Import downloads (CSV / JSON)…", self.import_downloads)
         tools_menu.addAction("Verify SHA-256…", self.calculate_hash)
         tools_menu.addSeparator()
         settings_menu = self.menu_bar.addMenu("Settings")
         settings_menu.addAction("Preferences…", self.open_settings_dialog)
         help_menu = self.menu_bar.addMenu("Help")
+        help_menu.addAction("GitHub Project", lambda: QDesktopServices.openUrl(QUrl("https://github.com/meicamghe/FDMX")))
         help_menu.addAction("Check for updates…", self.check_for_updates)
         help_menu.addAction(f"About {APP_NAME}", self.show_about)
         root.setMenuBar(self.menu_bar)
@@ -4535,7 +4891,7 @@ class FDMX(QWidget):
         self.parts_count = QSpinBox()
         self.parts_count.setRange(1, MAX_PARTS)
         self.parts_count.setValue(CONNECTIONS)
-        self.parts_count.setToolTip("Fixed number of parallel connections for each file; default is 8.")
+        self.parts_count.setToolTip("Initial connections per file (1–16); increase active connections from the download details window.")
         settings_grid.addWidget(self.parts_count, 1, 1)
         settings_grid.addWidget(QLabel("Speed limit per file (KB/s, 0 = unlimited):"), 2, 0)
         self.speed_limit = QSpinBox()
@@ -5308,24 +5664,77 @@ class FDMX(QWidget):
         if hasattr(self, "settings"):
             self.settings.setValue("theme", theme)
             self.settings.sync()
+    def import_downloads(self):
+        path, _ = QFileDialog.getOpenFileName(
+            self, "Import downloads", "", "Download lists (*.csv *.json);;CSV files (*.csv);;JSON files (*.json)"
+        )
+        if not path:
+            return
+        try:
+            rows = read_download_list(path)
+        except (OSError, ValueError, TypeError) as exc:
+            QMessageBox.warning(self, "Import failed", f"Could not read the selected file:\\n{exc}")
+            return
+
+        imported = 0
+        skipped = 0
+        default_folder = self.folder.text().strip() or os.path.join(os.path.expanduser("~"), "Downloads")
+        for row in rows:
+            if not isinstance(row, dict):
+                skipped += 1
+                continue
+            url = str(row.get("url") or "").strip()
+            folder = str(row.get("folder") or default_folder).strip()
+            try:
+                parsed = urllib.parse.urlsplit(url)
+            except ValueError:
+                skipped += 1
+                continue
+            if parsed.scheme not in ("http", "https") or not parsed.netloc or not folder:
+                skipped += 1
+                continue
+            detected_kind = "youtube" if is_youtube_url(url) else "http"
+            kind = str(row.get("kind") or detected_kind).strip().lower()
+            if kind not in ("http", "youtube"):
+                kind = detected_kind
+            media_type = str(row.get("media_type") or "video").strip().lower()
+            if media_type not in ("video", "audio"):
+                media_type = "video"
+            if any(_is_duplicate_download(existing, url, kind, media_type if kind == "youtube" else None)
+                   for existing in self.tasks.values()):
+                skipped += 1
+                continue
+            task_id = uuid.uuid4().hex
+            name = str(row.get("name") or os.path.basename(urllib.parse.unquote(parsed.path)) or "Download")
+            name = re.sub(r'[\\\\/:*?"<>|]+', "_", name).strip(" .") or "Download"
+            task = {
+                "id": task_id, "url": url, "folder": folder, "name": name,
+                "status": "Queued", "downloaded": 0, "total": 0,
+                "speed": 0.0, "eta": -1.0, "path": "",
+                "worker": None, "metadata_worker": None, "history": False,
+                "kind": kind if kind in ("http", "youtube") else "http",
+                "media_type": media_type, "scheduled_at": "",
+                "category": str(row.get("category") or category_for_filename(name)),
+                "content_type": str(row.get("content_type") or "Unknown"),
+                "post_action_enabled": False, "post_action": "none", "post_action_done": False,
+            }
+            self.tasks[task_id] = task
+            imported += 1
+        self.save_tasks()
+        self.refresh_table()
+        self.status.setText(f"Imported {imported} download(s); skipped {skipped} invalid or duplicate row(s).")
+        if imported:
+            self.start_queue()
+
     def export_analytics_report(self):
         path, selected = QFileDialog.getSaveFileName(self, "Export download report", "GNS-Downloader-report.csv", "CSV files (*.csv);;JSON files (*.json)")
         if not path:
             return
-        fields = ("name", "url", "status", "category", "downloaded", "total", "speed", "eta", "path", "folder", "content_type")
-        rows = [{key: task.get(key, "") for key in fields} for task in self.tasks.values()]
+        # Include source type and YouTube media selection so Import can round-trip
+        # audio/video tasks without silently changing them to video downloads.
+        rows = download_list_records(self.tasks.values())
         try:
-            use_json = path.lower().endswith(".json") or "JSON" in selected
-            if use_json:
-                if not path.lower().endswith(".json"): path += ".json"
-                with open(path, "w", encoding="utf-8") as handle:
-                    json.dump(rows, handle, ensure_ascii=False, indent=2)
-            else:
-                if not path.lower().endswith(".csv"): path += ".csv"
-                with open(path, "w", newline="", encoding="utf-8-sig") as handle:
-                    writer = csv.DictWriter(handle, fieldnames=fields)
-                    writer.writeheader()
-                    writer.writerows(rows)
+            path = write_download_list(path, rows, selected)
             self.status.setText("Report exported: " + path)
         except OSError as exc:
             QMessageBox.warning(self, "Export failed", str(exc))
@@ -5451,7 +5860,6 @@ class FDMX(QWidget):
             "Created by MeysamGNS\n"
             "Developed with assistance from ChatGPT\n\n"
             "A lightweight download manager with configurable multi-part downloads (up to 16 connections), pause and resume, speed limits, and download queue management."
-            "<p><a href='https://github.com/meicamghe/FDMX'>GitHub project</a></p>"
         )
 
     def check_for_updates(self):
@@ -6427,6 +6835,34 @@ class FDMX(QWidget):
         })
         self.schedule_downloads()
         self.refresh_table()
+
+    def clear_list(self):
+        active_states = {
+            "Queued", "Ready", "Checking metadata", "Checking server", "Downloading",
+            "Paused", "Retrying", "Canceling", "Seeding", "Connecting", "Starting",
+            "Preparing", "Waiting",
+        }
+        if any(task.get("status") in active_states for task in self.tasks.values()):
+            QMessageBox.information(
+                self, "Downloads still active",
+                "Pause, cancel, or finish active downloads before clearing the list. No files will be deleted."
+            )
+            return
+        if not self.tasks:
+            return
+        answer = QMessageBox.question(
+            self, "Clear download list",
+            "Remove all download entries from the application list?\\n\\n"
+            "Downloaded files and files on your drive will not be deleted.",
+            QMessageBox.Yes | QMessageBox.No, QMessageBox.No
+        )
+        if answer != QMessageBox.Yes:
+            return
+        self.tasks.clear()
+        self.save_tasks()
+        self.refresh_table()
+        self.refresh_analytics()
+        self.status.setText("Download list cleared. Files on disk were not changed.")
 
     def remove_selected(self):
         task_id = self.selected_task()

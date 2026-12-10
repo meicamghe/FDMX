@@ -1,3 +1,4 @@
+# GNS Downloader 6.57 package workflow
 name: Build GNS Downloader Windows packages
 
 on:
@@ -5,10 +6,12 @@ on:
     branches:
       - main
       - release/6.56-show-in-folder
+      - release/6.57-download-management
       - feature/fdmx-6.22-advanced-fingerprinting
       - feature/fdmx-6.40-github-updater-ubuntu-theme
       - fix/http-download-compatibility
     tags:
+      - "6.57"
       - "v*"
     paths:
       - "FDMX_v6_50.py"
@@ -24,6 +27,8 @@ on:
     branches:
       - main
       - release/6.55-ui-localization
+      - release/6.56-show-in-folder
+      - release/6.57-download-management
     paths:
       - "FDMX_v6_50.py"
       - "ubuntu.py"
@@ -76,6 +81,8 @@ jobs:
           python -m unittest discover -s tests -p "test_auto_start_and_package_size.py" -v
           python -m unittest discover -s tests -p "test_github_artifact_auth_and_sort.py" -v
           python -m unittest discover -s tests -p "test_6_55_ui.py" -v
+          python -m unittest discover -s tests -p "test_gns_downloader_regressions.py" -v
+          python -m unittest discover -s tests -p "test_download_list_roundtrip.py" -v
 
       - name: Verify generated icon
         shell: pwsh
@@ -113,7 +120,7 @@ jobs:
         shell: pwsh
         timeout-minutes: 5
         run: |
-          $setup = (Resolve-Path "dist/installer/GNS-Downloader-Setup-6.56.exe").Path
+          $setup = (Resolve-Path "dist/installer/GNS-Downloader-Setup-6.57.exe").Path
           $installDir = Join-Path $env:ProgramFiles "GNS Downloader"
           $installer = Start-Process -FilePath $setup -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART" -Wait -PassThru
           if ($installer.ExitCode -ne 0) { throw "Silent installer failed with exit code $($installer.ExitCode)" }
@@ -139,21 +146,21 @@ jobs:
       - name: Create portable ZIP
         shell: pwsh
         run: |
-          Compress-Archive -Path "dist/GNS Downloader/*" -DestinationPath "dist/GNS-Downloader-Portable-v6.56-Windows-x64.zip" -Force
+          Compress-Archive -Path "dist/GNS Downloader/*" -DestinationPath "dist/GNS-Downloader-Portable-v6.57-Windows-x64.zip" -Force
 
       - name: Prepare stable GitHub Release asset names
         shell: pwsh
         run: |
-          Copy-Item "dist/installer/GNS-Downloader-Setup-6.56.exe" "dist/installer/GNS-Downloader-Setup.exe"
-          Copy-Item "dist/GNS-Downloader-Portable-v6.56-Windows-x64.zip" "dist/GNS-Downloader-Portable-Windows-x64.zip"
+          Copy-Item "dist/installer/GNS-Downloader-Setup-6.57.exe" "dist/installer/GNS-Downloader-Setup.exe"
+          Copy-Item "dist/GNS-Downloader-Portable-v6.57-Windows-x64.zip" "dist/GNS-Downloader-Portable-Windows-x64.zip"
 
       - name: Enforce the 50 MiB Windows package limit
         shell: pwsh
         run: |
           $limit = 50MB
           $packages = @(
-            "dist/installer/GNS-Downloader-Setup-6.56.exe",
-            "dist/GNS-Downloader-Portable-v6.56-Windows-x64.zip"
+            "dist/installer/GNS-Downloader-Setup-6.57.exe",
+            "dist/GNS-Downloader-Portable-v6.57-Windows-x64.zip"
           )
           foreach ($path in $packages) {
             if (-not (Test-Path $path)) { throw "Required package is missing: $path" }
@@ -168,26 +175,27 @@ jobs:
       - name: Upload portable ZIP
         uses: actions/upload-artifact@v7
         with:
-          name: GNS-Downloader-Portable-v6.56
-          path: dist/GNS-Downloader-Portable-v6.56-Windows-x64.zip
+          name: GNS-Downloader-Portable-v6.57
+          path: dist/GNS-Downloader-Portable-v6.57-Windows-x64.zip
           if-no-files-found: error
           retention-days: 14
 
       - name: Upload installer Setup
         uses: actions/upload-artifact@v7
         with:
-          name: GNS-Downloader-Setup-v6.56
-          path: dist/installer/GNS-Downloader-Setup-6.56.exe
+          name: GNS-Downloader-Setup-v6.57
+          path: dist/installer/GNS-Downloader-Setup-6.57.exe
           if-no-files-found: error
           retention-days: 14
 
       - name: Publish permanent GitHub Release
-        if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
+        if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v3
         with:
-          tag_name: ${{ github.ref == 'refs/heads/main' && '6.56' || github.ref_name }}
-          name: GNS Downloader 6.56
-          generate_release_notes: true
+          tag_name: ${{ github.ref_name }}
+          name: GNS Downloader 6.57
+          generate_release_notes: false
+          body_path: docs/releases/6.57.md
           files: |
             dist/GNS-Downloader-Portable-Windows-x64.zip
             dist/installer/GNS-Downloader-Setup.exe
@@ -196,7 +204,7 @@ jobs:
 
   test-linux-ubuntu-theme:
     name: Test Linux source and Ubuntu Yaru appearance
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     timeout-minutes: 15
     env:
       QT_QPA_PLATFORM: offscreen
@@ -231,13 +239,19 @@ jobs:
           python - <<'PY'
           import runpy
           import sys
+          import time
           from PySide6.QtCore import QTimer
           from PySide6.QtWidgets import QApplication
 
           original_exec = QApplication.exec
           original_exit = sys.exit
+          startup_started = time.perf_counter()
 
           def timed_exec():
+              startup_seconds = time.perf_counter() - startup_started
+              print(f"Startup to visible event loop: {startup_seconds:.2f}s")
+              if startup_seconds > 15:
+                  raise RuntimeError("GNS Downloader first-launch startup exceeded the 15-second CI budget.")
               QTimer.singleShot(1800, QApplication.instance().quit)
               return original_exec()
 

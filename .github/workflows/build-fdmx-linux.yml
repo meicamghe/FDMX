@@ -1,3 +1,4 @@
+# GNS Downloader 6.57 package workflow
 name: Build GNS Downloader Linux package
 
 on:
@@ -5,13 +6,21 @@ on:
     branches:
       - main
       - release/6.56-show-in-folder
+      - release/6.57-download-management
     tags:
+      - "6.57"
       - "v*"
     paths:
       - "FDMX_v6_50.py"
       - "tests/test_youtube_integration_regressions.py"
+      - "tests/test_browser_media_handoff.py"
+      - "tests/test_6_55_ui.py"
       - "tests/test_github_artifact_auth_and_sort.py"
       - "tests/test_auto_start_and_package_size.py"
+      - "tests/test_gns_downloader_regressions.py"
+      - "tests/test_download_list_roundtrip.py"
+      - "README.md"
+      - "docs/README_FA.md"
       - "ubuntu.py"
       - "installer/linux/**"
       - ".github/workflows/build-fdmx-linux.yml"
@@ -19,8 +28,17 @@ on:
     branches:
       - main
       - release/6.55-ui-localization
+      - release/6.56-show-in-folder
+      - release/6.57-download-management
     paths:
       - "FDMX_v6_50.py"
+      - "README.md"
+      - "docs/README_FA.md"
+      - "tests/test_auto_start_and_package_size.py"
+      - "tests/test_gns_downloader_regressions.py"
+      - "tests/test_youtube_integration_regressions.py"
+      - "tests/test_browser_media_handoff.py"
+      - "tests/test_6_55_ui.py"
       - "ubuntu.py"
       - "installer/linux/**"
       - ".github/workflows/build-fdmx-linux.yml"
@@ -60,6 +78,8 @@ jobs:
           python -m unittest discover -s tests -p "test_youtube_integration_regressions.py" -v
           python -m unittest discover -s tests -p "test_browser_media_handoff.py" -v
           python -m unittest discover -s tests -p "test_auto_start_and_package_size.py" -v
+          python -m unittest discover -s tests -p "test_gns_downloader_regressions.py" -v
+          python -m unittest discover -s tests -p "test_download_list_roundtrip.py" -v
           python -m unittest discover -s tests -p "test_github_artifact_auth_and_sort.py" -v
           python -m unittest discover -s tests -p "test_6_55_ui.py" -v
 
@@ -122,7 +142,7 @@ jobs:
           chmod 0755 "$ROOT/DEBIAN/postinst"
           cat > "$ROOT/DEBIAN/control" <<'EOF'
           Package: gns-downloader
-          Version: 6.56
+          Version: 6.57
           Section: net
           Priority: optional
           Architecture: amd64
@@ -133,19 +153,19 @@ jobs:
           EOF
           echo "Largest bundled runtime files:"
           du -ah "$APPDIR" | sort -h | tail -20
-          dpkg-deb --build --root-owner-group -Zxz -z9 "$ROOT" "dist/GNS-Downloader-6.56-amd64.deb"
-          dpkg-deb --info "dist/GNS-Downloader-6.56-amd64.deb"
-          PACKAGE_SIZE=$(stat -c%s "dist/GNS-Downloader-6.56-amd64.deb")
+          dpkg-deb --build --root-owner-group -Zxz -z9 "$ROOT" "dist/GNS-Downloader-6.57-amd64.deb"
+          dpkg-deb --info "dist/GNS-Downloader-6.57-amd64.deb"
+          PACKAGE_SIZE=$(stat -c%s "dist/GNS-Downloader-6.57-amd64.deb")
           echo "Linux DEB size: $((PACKAGE_SIZE / 1048576)) MiB"
           if [ "$PACKAGE_SIZE" -gt $((50 * 1024 * 1024)) ]; then
             echo "Linux DEB exceeds the 50 MiB package limit."
             exit 1
           fi
-          dpkg-deb --contents "dist/GNS-Downloader-6.56-amd64.deb" | grep -E 'gns-downloader|GNS Downloader'
+          dpkg-deb --contents "dist/GNS-Downloader-6.57-amd64.deb" | grep -E 'gns-downloader|GNS Downloader'
 
       - name: Install package and smoke-test launcher
         run: |
-          sudo apt-get install -y ./dist/GNS-Downloader-6.56-amd64.deb
+          sudo apt-get install -y ./dist/GNS-Downloader-6.57-amd64.deb
           test -x /usr/bin/gns-downloader
           grep -q "x-scheme-handler/gnsdownloader" /usr/share/applications/gns-downloader.desktop
           grep -q "x-scheme-handler/gnsdownloader=gns-downloader.desktop" /usr/share/applications/mimeapps.list
@@ -154,15 +174,18 @@ jobs:
       - name: Upload Debian package
         uses: actions/upload-artifact@v7
         with:
-          name: GNS-Downloader-Linux-DEB-v6.56
-          path: dist/GNS-Downloader-6.56-amd64.deb
+          name: GNS-Downloader-Linux-DEB-v6.57
+          path: dist/GNS-Downloader-6.57-amd64.deb
           if-no-files-found: error
           retention-days: 14
 
       - name: Publish Linux package to tagged release
-        if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
+        if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v3
         with:
-          tag_name: ${{ github.ref == 'refs/heads/main' && '6.56' || github.ref_name }}
-          files: dist/GNS-Downloader-6.56-amd64.deb
+          tag_name: ${{ github.ref_name }}
+          name: GNS Downloader 6.57
+          body_path: docs/releases/6.57.md
+          files: dist/GNS-Downloader-6.57-amd64.deb
+          make_latest: true
           fail_on_unmatched_files: true
