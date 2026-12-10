@@ -1651,11 +1651,16 @@ class DownloadWorker(QThread):
         backup = os.path.join(temp_folder, ".repartition-old")
 
         # A new manifest is the commit point: all new segments were written first.
-        if (
-            isinstance(manifest, dict)
-            and int(manifest.get("total", 0) or 0) == total
-            and int(manifest.get("count", 0) or 0) == new_count
-        ):
+        manifest_is_new = False
+        if isinstance(manifest, dict):
+            try:
+                manifest_is_new = (
+                    int(manifest.get("total", 0) or 0) == total
+                    and int(manifest.get("count", 0) or 0) == new_count
+                )
+            except (TypeError, ValueError, OverflowError):
+                manifest_is_new = False
+        if manifest_is_new:
             shutil.rmtree(backup, ignore_errors=True)
             os.remove(marker_path)
             return
