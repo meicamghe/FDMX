@@ -2,6 +2,7 @@ const API = "http://127.0.0.1:38471";
 const MENU_LINK = "gns-download-link";
 const MENU_PAGE = "gns-download-page";
 const MENU_SELECTION = "gns-download-selection";
+const MENU_MEDIA = "gns-media-detection-toggle";
 
 async function resolveUrl(url) {
   let resolvedUrl = "";
@@ -91,20 +92,30 @@ async function sendOrLaunch(url) {
 
 function createMenus() {
   chrome.contextMenus.removeAll(() => {
-    chrome.contextMenus.create({
-      id: MENU_LINK,
-      title: "Download with GDM",
-      contexts: ["link", "image", "video", "audio"]
-    });
-    chrome.contextMenus.create({
-      id: MENU_PAGE,
-      title: "Send page to GNS Downloader",
-      contexts: ["page"]
-    });
-    chrome.contextMenus.create({
-      id: MENU_SELECTION,
-      title: "Download selected URL with GNS Downloader",
-      contexts: ["selection"]
+    chrome.storage.sync.get("gnsMediaDetectionEnabled", value => {
+      const mediaEnabled = value.gnsMediaDetectionEnabled !== false;
+      chrome.contextMenus.create({
+        id: MENU_LINK,
+        title: "Download with GDM",
+        contexts: ["link", "image", "video", "audio"]
+      });
+      chrome.contextMenus.create({
+        id: MENU_PAGE,
+        title: "Send page to GNS Downloader",
+        contexts: ["page"]
+      });
+      chrome.contextMenus.create({
+        id: MENU_SELECTION,
+        title: "Download selected URL with GNS Downloader",
+        contexts: ["selection"]
+      });
+      chrome.contextMenus.create({
+        id: MENU_MEDIA,
+        title: "Enable media detection on websites",
+        type: "checkbox",
+        checked: mediaEnabled,
+        contexts: ["all"]
+      });
     });
   });
 }
@@ -119,6 +130,19 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
   if (info.menuItemId === MENU_LINK) sendOrLaunch(info.linkUrl || info.srcUrl);
   if (info.menuItemId === MENU_PAGE) sendOrLaunch(info.pageUrl || (tab && tab.url));
   if (info.menuItemId === MENU_SELECTION) sendOrLaunch((info.selectionText || "").trim());
+  if (info.menuItemId === MENU_MEDIA) {
+    chrome.storage.sync.set({gnsMediaDetectionEnabled: !!info.checked});
+  }
+});
+
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area !== "sync" || !changes.gnsMediaDetectionEnabled) return;
+  chrome.contextMenus.update(MENU_MEDIA, {
+    checked: changes.gnsMediaDetectionEnabled.newValue !== false
+  }, () => {
+    // The menu may not exist yet during extension startup.
+    void chrome.runtime.lastError;
+  });
 });
 
 chrome.downloads.onCreated.addListener(async item => {
