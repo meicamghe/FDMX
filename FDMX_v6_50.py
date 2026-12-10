@@ -41,8 +41,674 @@ from PySide6.QtWidgets import (
 )
 
 
+
+# Stable UI strings translated by the built-in lightweight locale layer.
+_UI_TRANSLATION_KEYS = [
+  "File",
+  "Download",
+  "View",
+  "Tools",
+  "Settings",
+  "Help",
+  "Add download",
+  "Exit",
+  "Start queue",
+  "Pause selected",
+  "Resume selected",
+  "Cancel selected",
+  "Retry selected",
+  "Remove from list",
+  "Delete file from disk",
+  "Show",
+  "All downloads",
+  "In progress",
+  "Queue",
+  "Completed",
+  "Failed",
+  "Add torrent file…",
+  "Website Downloader…",
+  "Install browser extensions…",
+  "Read URL from clipboard",
+  "Export report (CSV / JSON)…",
+  "Verify SHA-256…",
+  "Preferences…",
+  "Check for updates…",
+  "About GNS Downloader",
+  "Downloads",
+  "Schedule",
+  "Website scan",
+  "Smart Grabber",
+  "Analytics",
+  "Pause",
+  "Resume",
+  "Cancel",
+  "Retry",
+  "Start",
+  "Open",
+  "Close",
+  "Show in Folder",
+  "Maximum simultaneous downloads:",
+  "Download parts per file (1–16):",
+  "Speed limit per file (KB/s, 0 = unlimited):",
+  "Torrent upload limit (KB/s, 0 = unlimited):",
+  "Use proxy",
+  "Save",
+  "After this download finishes:",
+  "Do nothing",
+  "Shut down Windows",
+  "Log out of Windows",
+  "Hibernate Windows",
+  "Theme:",
+  "Language:",
+  "Light",
+  "Dark",
+  "Ubuntu Yaru",
+  "Windows 11 Fluent",
+  "Nord",
+  "Dracula",
+  "Active connections (increase up to 16):",
+  "Increase connections"
+]
+_UI_TRANSLATION_ROWS = {
+  "fa": [
+    "فایل",
+    "دانلود",
+    "نمایش",
+    "ابزارها",
+    "تنظیمات",
+    "راهنما",
+    "افزودن دانلود",
+    "خروج",
+    "شروع صف",
+    "مکث مورد انتخاب‌شده",
+    "ادامه مورد انتخاب‌شده",
+    "لغو مورد انتخاب‌شده",
+    "تلاش مجدد مورد انتخاب‌شده",
+    "حذف از فهرست",
+    "حذف فایل از دیسک",
+    "نمایش",
+    "همه دانلودها",
+    "در حال دانلود",
+    "صف",
+    "تکمیل‌شده",
+    "ناموفق",
+    "افزودن فایل تورنت…",
+    "دانلودکننده وب‌سایت…",
+    "نصب افزونه‌های مرورگر…",
+    "خواندن نشانی از کلیپ‌بورد",
+    "خروجی گزارش (CSV / JSON)…",
+    "بررسی SHA-256…",
+    "تنظیمات…",
+    "بررسی به‌روزرسانی…",
+    "درباره GNS Downloader",
+    "دانلودها",
+    "زمان‌بندی",
+    "اسکن وب‌سایت",
+    "دریافت هوشمند",
+    "آمار",
+    "مکث",
+    "ادامه",
+    "لغو",
+    "تلاش مجدد",
+    "شروع",
+    "بازکردن",
+    "بستن",
+    "بازکردن پوشه حاوی فایل",
+    "حداکثر دانلودهای هم‌زمان:",
+    "تعداد بخش‌های هر فایل (۱ تا ۱۶):",
+    "محدودیت سرعت هر فایل (KB/s، صفر = نامحدود):",
+    "محدودیت آپلود تورنت (KB/s، صفر = نامحدود):",
+    "استفاده از پراکسی",
+    "ذخیره",
+    "پس از پایان این دانلود:",
+    "هیچ کاری انجام نده",
+    "خاموش‌کردن ویندوز",
+    "خروج از حساب ویندوز",
+    "خواب زمستانی ویندوز",
+    "پوسته:",
+    "زبان:",
+    "روشن",
+    "تیره",
+    "اوبونتو یارو",
+    "فلوئنت ویندوز ۱۱",
+    "نورد",
+    "دراکولا",
+    "اتصال‌های فعال (افزایش تا ۱۶):",
+    "افزایش اتصال‌ها"
+  ],
+  "ar": [
+    "ملف",
+    "تنزيل",
+    "عرض",
+    "أدوات",
+    "الإعدادات",
+    "مساعدة",
+    "إضافة تنزيل",
+    "خروج",
+    "بدء قائمة الانتظار",
+    "إيقاف المحدد مؤقتًا",
+    "استئناف المحدد",
+    "إلغاء المحدد",
+    "إعادة محاولة المحدد",
+    "إزالة من القائمة",
+    "حذف الملف من القرص",
+    "عرض",
+    "كل التنزيلات",
+    "قيد التنزيل",
+    "قائمة الانتظار",
+    "مكتمل",
+    "فشل",
+    "إضافة ملف تورنت…",
+    "تنزيل موقع ويب…",
+    "تثبيت إضافات المتصفح…",
+    "قراءة الرابط من الحافظة",
+    "تصدير التقرير (CSV / JSON)…",
+    "التحقق من SHA-256…",
+    "التفضيلات…",
+    "التحقق من التحديثات…",
+    "حول GNS Downloader",
+    "التنزيلات",
+    "الجدولة",
+    "فحص الموقع",
+    "الملتقط الذكي",
+    "الإحصائيات",
+    "إيقاف مؤقت",
+    "استئناف",
+    "إلغاء",
+    "إعادة المحاولة",
+    "بدء",
+    "فتح",
+    "إغلاق",
+    "فتح المجلد الذي يحتوي على الملف",
+    "الحد الأقصى للتنزيلات المتزامنة:",
+    "أجزاء التنزيل لكل ملف (1–16):",
+    "حد السرعة لكل ملف (KB/s، صفر = غير محدود):",
+    "حد رفع التورنت (KB/s، صفر = غير محدود):",
+    "استخدام وكيل",
+    "حفظ",
+    "بعد انتهاء هذا التنزيل:",
+    "لا تفعل شيئًا",
+    "إيقاف تشغيل Windows",
+    "تسجيل الخروج من Windows",
+    "إسبات Windows",
+    "السمة:",
+    "اللغة:",
+    "فاتح",
+    "داكن",
+    "Ubuntu Yaru",
+    "Windows 11 Fluent",
+    "Nord",
+    "Dracula",
+    "الاتصالات النشطة (زيادة حتى 16):",
+    "زيادة الاتصالات"
+  ],
+  "fr": [
+    "Fichier",
+    "Téléchargement",
+    "Affichage",
+    "Outils",
+    "Paramètres",
+    "Aide",
+    "Ajouter un téléchargement",
+    "Quitter",
+    "Démarrer la file",
+    "Mettre en pause la sélection",
+    "Reprendre la sélection",
+    "Annuler la sélection",
+    "Réessayer la sélection",
+    "Retirer de la liste",
+    "Supprimer le fichier du disque",
+    "Afficher",
+    "Tous les téléchargements",
+    "En cours",
+    "File d’attente",
+    "Terminé",
+    "Échec",
+    "Ajouter un fichier torrent…",
+    "Téléchargeur de site web…",
+    "Installer les extensions du navigateur…",
+    "Lire l’URL du presse-papiers",
+    "Exporter le rapport (CSV / JSON)…",
+    "Vérifier SHA-256…",
+    "Préférences…",
+    "Rechercher des mises à jour…",
+    "À propos de GNS Downloader",
+    "Téléchargements",
+    "Planification",
+    "Analyse du site web",
+    "Collecteur intelligent",
+    "Statistiques",
+    "Pause",
+    "Reprendre",
+    "Annuler",
+    "Réessayer",
+    "Démarrer",
+    "Ouvrir",
+    "Fermer",
+    "Ouvrir le dossier contenant le fichier",
+    "Nombre maximal de téléchargements simultanés :",
+    "Parties par fichier (1–16) :",
+    "Limite de vitesse par fichier (KB/s, 0 = illimitée) :",
+    "Limite d’envoi torrent (KB/s, 0 = illimitée) :",
+    "Utiliser un proxy",
+    "Enregistrer",
+    "Après la fin de ce téléchargement :",
+    "Ne rien faire",
+    "Arrêter Windows",
+    "Fermer la session Windows",
+    "Mettre Windows en veille prolongée",
+    "Thème :",
+    "Langue :",
+    "Clair",
+    "Sombre",
+    "Ubuntu Yaru",
+    "Windows 11 Fluent",
+    "Nord",
+    "Dracula",
+    "Connexions actives (augmenter jusqu’à 16) :",
+    "Augmenter les connexions"
+  ],
+  "de": [
+    "Datei",
+    "Download",
+    "Ansicht",
+    "Werkzeuge",
+    "Einstellungen",
+    "Hilfe",
+    "Download hinzufügen",
+    "Beenden",
+    "Warteschlange starten",
+    "Auswahl pausieren",
+    "Auswahl fortsetzen",
+    "Auswahl abbrechen",
+    "Auswahl erneut versuchen",
+    "Aus Liste entfernen",
+    "Datei von Datenträger löschen",
+    "Anzeigen",
+    "Alle Downloads",
+    "Wird heruntergeladen",
+    "Warteschlange",
+    "Abgeschlossen",
+    "Fehlgeschlagen",
+    "Torrent-Datei hinzufügen…",
+    "Website-Downloader…",
+    "Browser-Erweiterungen installieren…",
+    "URL aus Zwischenablage lesen",
+    "Bericht exportieren (CSV / JSON)…",
+    "SHA-256 prüfen…",
+    "Einstellungen…",
+    "Nach Updates suchen…",
+    "Über GNS Downloader",
+    "Downloads",
+    "Zeitplanung",
+    "Website-Scan",
+    "Smart Grabber",
+    "Statistik",
+    "Pause",
+    "Fortsetzen",
+    "Abbrechen",
+    "Erneut versuchen",
+    "Start",
+    "Öffnen",
+    "Schließen",
+    "Enthaltenden Ordner öffnen",
+    "Maximale gleichzeitige Downloads:",
+    "Download-Teile pro Datei (1–16):",
+    "Geschwindigkeitslimit pro Datei (KB/s, 0 = unbegrenzt):",
+    "Torrent-Uploadlimit (KB/s, 0 = unbegrenzt):",
+    "Proxy verwenden",
+    "Speichern",
+    "Nach Abschluss dieses Downloads:",
+    "Nichts tun",
+    "Windows herunterfahren",
+    "Von Windows abmelden",
+    "Windows-Ruhezustand",
+    "Design:",
+    "Sprache:",
+    "Hell",
+    "Dunkel",
+    "Ubuntu Yaru",
+    "Windows 11 Fluent",
+    "Nord",
+    "Dracula",
+    "Aktive Verbindungen (bis 16 erhöhen):",
+    "Verbindungen erhöhen"
+  ],
+  "zh_CN": [
+    "文件",
+    "下载",
+    "视图",
+    "工具",
+    "设置",
+    "帮助",
+    "添加下载",
+    "退出",
+    "开始队列",
+    "暂停所选项",
+    "继续所选项",
+    "取消所选项",
+    "重试所选项",
+    "从列表移除",
+    "从磁盘删除文件",
+    "显示",
+    "全部下载",
+    "正在下载",
+    "队列",
+    "已完成",
+    "失败",
+    "添加种子文件…",
+    "网站下载器…",
+    "安装浏览器扩展…",
+    "从剪贴板读取网址",
+    "导出报告 (CSV / JSON)…",
+    "验证 SHA-256…",
+    "首选项…",
+    "检查更新…",
+    "关于 GNS Downloader",
+    "下载",
+    "计划任务",
+    "网站扫描",
+    "智能抓取",
+    "统计",
+    "暂停",
+    "继续",
+    "取消",
+    "重试",
+    "开始",
+    "打开",
+    "关闭",
+    "打开所在文件夹",
+    "最大同时下载数：",
+    "每个文件的下载分段数 (1–16)：",
+    "每个文件的速度限制 (KB/s，0 = 不限)：",
+    "BT 上传限制 (KB/s，0 = 不限)：",
+    "使用代理",
+    "保存",
+    "此下载完成后：",
+    "不执行操作",
+    "关闭 Windows",
+    "注销 Windows",
+    "休眠 Windows",
+    "主题：",
+    "语言：",
+    "浅色",
+    "深色",
+    "Ubuntu Yaru",
+    "Windows 11 Fluent",
+    "Nord",
+    "Dracula",
+    "活动连接数（可增加至 16）：",
+    "增加连接数"
+  ],
+  "ja": [
+    "ファイル",
+    "ダウンロード",
+    "表示",
+    "ツール",
+    "設定",
+    "ヘルプ",
+    "ダウンロードを追加",
+    "終了",
+    "キューを開始",
+    "選択項目を一時停止",
+    "選択項目を再開",
+    "選択項目をキャンセル",
+    "選択項目を再試行",
+    "リストから削除",
+    "ディスクからファイルを削除",
+    "表示",
+    "すべてのダウンロード",
+    "ダウンロード中",
+    "キュー",
+    "完了",
+    "失敗",
+    "Torrentファイルを追加…",
+    "ウェブサイトダウンローダー…",
+    "ブラウザー拡張機能をインストール…",
+    "クリップボードからURLを読み取る",
+    "レポートをエクスポート (CSV / JSON)…",
+    "SHA-256を検証…",
+    "設定…",
+    "更新を確認…",
+    "GNS Downloaderについて",
+    "ダウンロード",
+    "スケジュール",
+    "ウェブサイトスキャン",
+    "スマートグラバー",
+    "分析",
+    "一時停止",
+    "再開",
+    "キャンセル",
+    "再試行",
+    "開始",
+    "開く",
+    "閉じる",
+    "ファイルの保存先フォルダーを開く",
+    "同時ダウンロードの最大数：",
+    "ファイルごとの分割数 (1–16)：",
+    "ファイルごとの速度制限 (KB/s、0 = 無制限)：",
+    "Torrentアップロード制限 (KB/s、0 = 無制限)：",
+    "プロキシを使用",
+    "保存",
+    "ダウンロード完了後：",
+    "何もしない",
+    "Windowsをシャットダウン",
+    "Windowsからログアウト",
+    "Windowsを休止状態にする",
+    "テーマ：",
+    "言語：",
+    "ライト",
+    "ダーク",
+    "Ubuntu Yaru",
+    "Windows 11 Fluent",
+    "Nord",
+    "Dracula",
+    "アクティブ接続数（最大16まで増加）：",
+    "接続数を増やす"
+  ],
+  "es": [
+    "Archivo",
+    "Descarga",
+    "Ver",
+    "Herramientas",
+    "Configuración",
+    "Ayuda",
+    "Añadir descarga",
+    "Salir",
+    "Iniciar cola",
+    "Pausar selección",
+    "Reanudar selección",
+    "Cancelar selección",
+    "Reintentar selección",
+    "Quitar de la lista",
+    "Eliminar archivo del disco",
+    "Mostrar",
+    "Todas las descargas",
+    "En curso",
+    "Cola",
+    "Completado",
+    "Fallido",
+    "Añadir archivo torrent…",
+    "Descargador de sitios web…",
+    "Instalar extensiones del navegador…",
+    "Leer URL del portapapeles",
+    "Exportar informe (CSV / JSON)…",
+    "Verificar SHA-256…",
+    "Preferencias…",
+    "Buscar actualizaciones…",
+    "Acerca de GNS Downloader",
+    "Descargas",
+    "Programación",
+    "Escaneo web",
+    "Capturador inteligente",
+    "Estadísticas",
+    "Pausar",
+    "Reanudar",
+    "Cancelar",
+    "Reintentar",
+    "Iniciar",
+    "Abrir",
+    "Cerrar",
+    "Abrir carpeta contenedora",
+    "Máximo de descargas simultáneas:",
+    "Partes por archivo (1–16):",
+    "Límite de velocidad por archivo (KB/s, 0 = ilimitado):",
+    "Límite de subida torrent (KB/s, 0 = ilimitado):",
+    "Usar proxy",
+    "Guardar",
+    "Después de finalizar esta descarga:",
+    "No hacer nada",
+    "Apagar Windows",
+    "Cerrar sesión de Windows",
+    "Hibernar Windows",
+    "Tema:",
+    "Idioma:",
+    "Claro",
+    "Oscuro",
+    "Ubuntu Yaru",
+    "Windows 11 Fluent",
+    "Nord",
+    "Dracula",
+    "Conexiones activas (aumentar hasta 16):",
+    "Aumentar conexiones"
+  ],
+  "ru": [
+    "Файл",
+    "Загрузка",
+    "Вид",
+    "Инструменты",
+    "Настройки",
+    "Справка",
+    "Добавить загрузку",
+    "Выход",
+    "Запустить очередь",
+    "Приостановить выбранное",
+    "Возобновить выбранное",
+    "Отменить выбранное",
+    "Повторить выбранное",
+    "Убрать из списка",
+    "Удалить файл с диска",
+    "Показать",
+    "Все загрузки",
+    "Загружается",
+    "Очередь",
+    "Завершено",
+    "Ошибка",
+    "Добавить торрент-файл…",
+    "Загрузчик сайтов…",
+    "Установить расширения браузера…",
+    "Прочитать URL из буфера обмена",
+    "Экспорт отчёта (CSV / JSON)…",
+    "Проверить SHA-256…",
+    "Параметры…",
+    "Проверить обновления…",
+    "О программе GNS Downloader",
+    "Загрузки",
+    "Расписание",
+    "Сканирование сайта",
+    "Умный сборщик",
+    "Аналитика",
+    "Пауза",
+    "Продолжить",
+    "Отмена",
+    "Повторить",
+    "Старт",
+    "Открыть",
+    "Закрыть",
+    "Открыть папку с файлом",
+    "Максимум одновременных загрузок:",
+    "Частей на файл (1–16):",
+    "Ограничение скорости на файл (КБ/с, 0 = без ограничений):",
+    "Ограничение отдачи торрента (КБ/с, 0 = без ограничений):",
+    "Использовать прокси",
+    "Сохранить",
+    "После завершения этой загрузки:",
+    "Ничего не делать",
+    "Выключить Windows",
+    "Выйти из Windows",
+    "Перевести Windows в гибернацию",
+    "Тема:",
+    "Язык:",
+    "Светлая",
+    "Тёмная",
+    "Ubuntu Yaru",
+    "Windows 11 Fluent",
+    "Nord",
+    "Dracula",
+    "Активные соединения (увеличить до 16):",
+    "Увеличить число соединений"
+  ],
+  "tr": [
+    "Dosya",
+    "İndirme",
+    "Görünüm",
+    "Araçlar",
+    "Ayarlar",
+    "Yardım",
+    "İndirme ekle",
+    "Çıkış",
+    "Kuyruğu başlat",
+    "Seçileni duraklat",
+    "Seçileni sürdür",
+    "Seçileni iptal et",
+    "Seçileni yeniden dene",
+    "Listeden kaldır",
+    "Dosyayı diskten sil",
+    "Göster",
+    "Tüm indirmeler",
+    "Devam ediyor",
+    "Kuyruk",
+    "Tamamlandı",
+    "Başarısız",
+    "Torrent dosyası ekle…",
+    "Web sitesi indiricisi…",
+    "Tarayıcı eklentilerini yükle…",
+    "URL'yi panodan oku",
+    "Raporu dışa aktar (CSV / JSON)…",
+    "SHA-256 doğrula…",
+    "Tercihler…",
+    "Güncellemeleri denetle…",
+    "GNS Downloader hakkında",
+    "İndirmeler",
+    "Zamanlama",
+    "Web sitesi taraması",
+    "Akıllı yakalayıcı",
+    "Analiz",
+    "Duraklat",
+    "Sürdür",
+    "İptal",
+    "Yeniden dene",
+    "Başlat",
+    "Aç",
+    "Kapat",
+    "Dosyanın bulunduğu klasörü aç",
+    "Maksimum eşzamanlı indirme:",
+    "Dosya başına parça sayısı (1–16):",
+    "Dosya başına hız sınırı (KB/s, 0 = sınırsız):",
+    "Torrent yükleme sınırı (KB/s, 0 = sınırsız):",
+    "Proxy kullan",
+    "Kaydet",
+    "Bu indirme tamamlandıktan sonra:",
+    "Hiçbir şey yapma",
+    "Windows'u kapat",
+    "Windows oturumunu kapat",
+    "Windows'u hazırda beklet",
+    "Tema:",
+    "Dil:",
+    "Açık",
+    "Koyu",
+    "Ubuntu Yaru",
+    "Windows 11 Fluent",
+    "Nord",
+    "Dracula",
+    "Etkin bağlantılar (16'ya kadar artır):",
+    "Bağlantıları artır"
+  ]
+}
+UI_TRANSLATIONS = {language: dict(zip(_UI_TRANSLATION_KEYS, values)) for language, values in _UI_TRANSLATION_ROWS.items()}
+
 APP_NAME = "GNS Downloader"
-APP_VERSION = "6.53"
+APP_VERSION = "6.57"
 CONNECTIONS = 8
 MAX_PARTS = 16
 CHUNK_SIZE = 64 * 1024
@@ -295,6 +961,59 @@ class PersistentTempDirectory:
         return False
 
 
+DOWNLOAD_LIST_FIELDS = (
+    "name", "url", "kind", "media_type", "status", "category",
+    "downloaded", "total", "speed", "eta", "path", "folder", "content_type",
+)
+
+
+def download_list_records(tasks):
+    """Return a stable, portable representation of task records for CSV/JSON."""
+    return [
+        {key: task.get(key, "") for key in DOWNLOAD_LIST_FIELDS}
+        for task in tasks
+    ]
+
+
+def read_download_list(path):
+    """Read CSV/JSON download records and accept common wrapper object shapes."""
+    if str(path).lower().endswith(".json"):
+        with open(path, "r", encoding="utf-8-sig") as handle:
+            rows = json.load(handle)
+    else:
+        with open(path, "r", newline="", encoding="utf-8-sig") as handle:
+            rows = list(csv.DictReader(handle))
+    if isinstance(rows, dict):
+        if "downloads" in rows:
+            rows = rows["downloads"]
+        elif "tasks" in rows:
+            rows = rows["tasks"]
+        else:
+            raise ValueError("The selected JSON object must contain a 'downloads' or 'tasks' list.")
+    if not isinstance(rows, list):
+        raise ValueError("The selected file must contain a list of download records.")
+    return rows
+
+
+def write_download_list(path, rows, selected_filter=""):
+    """Write download records as UTF-8 CSV or JSON and return the final path."""
+    path = str(path)
+    use_json = path.lower().endswith(".json") or "JSON" in str(selected_filter)
+    if use_json:
+        if not path.lower().endswith(".json"):
+            path += ".json"
+        with open(path, "w", encoding="utf-8") as handle:
+            json.dump(rows, handle, ensure_ascii=False, indent=2)
+    else:
+        if not path.lower().endswith(".csv"):
+            path += ".csv"
+        with open(path, "w", newline="", encoding="utf-8-sig") as handle:
+            writer = csv.DictWriter(handle, fieldnames=DOWNLOAD_LIST_FIELDS)
+            writer.writeheader()
+            writer.writerows(rows)
+    return path
+
+
 def category_for_filename(filename):
     ext = os.path.splitext(filename.lower())[1]
     groups = {
@@ -481,6 +1200,10 @@ class RangeNotSupportedError(RuntimeError):
     """Raised when a server rejects or misreports an HTTP byte-range request."""
 
 
+class ReconfigureRequested(RuntimeError):
+    """Internal signal used to stop current ranges and safely repartition remaining bytes."""
+
+
 class DownloadWorker(QThread):
     progress = Signal(int, int, float, float)
     parts_configured = Signal(int)
@@ -515,6 +1238,25 @@ class DownloadWorker(QThread):
         self.temp_path = None
         self.part_count = CONNECTIONS
         self.configured_part_count = max(1, min(MAX_PARTS, int(parts_count or CONNECTIONS)))
+        self.requested_part_count = self.configured_part_count
+        self._reconfigure_event = threading.Event()
+        self._segmented_download_active = False
+
+    def set_connection_count(self, count):
+        """Increase active HTTP connections by safely repartitioning unfinished byte ranges."""
+        count = max(1, min(MAX_PARTS, int(count)))
+        with self.lock:
+            current = int(self.part_count or self.configured_part_count)
+            if (
+                not self._segmented_download_active
+                or self._reconfigure_event.is_set()
+                or count <= current
+            ):
+                return False
+            self.requested_part_count = count
+            self._reconfigure_event.set()
+        self._interrupt_active_sockets()
+        return True
 
     def _interrupt_active_sockets(self):
         with self._socket_lock:
@@ -580,8 +1322,12 @@ class DownloadWorker(QThread):
         while not self.pause_event.wait(0.2):
             if self.cancel_event.is_set():
                 raise InterruptedError("Download canceled")
+            if self._reconfigure_event.is_set():
+                raise ReconfigureRequested("Connection count changed")
         if self.cancel_event.is_set():
             raise InterruptedError("Download canceled")
+        if self._reconfigure_event.is_set():
+            raise ReconfigureRequested("Connection count changed")
 
     def reset_progress(self, total=0):
         with self.lock:
@@ -781,11 +1527,15 @@ class DownloadWorker(QThread):
                         output.flush()
                         os.fsync(output.fileno())
                 failures = 0
+            except ReconfigureRequested:
+                raise
             except InterruptedError:
                 raise
             except RangeNotSupportedError:
                 raise
             except urllib.error.HTTPError as exc:
+                if self._reconfigure_event.is_set():
+                    raise ReconfigureRequested("Connection count changed") from exc
                 if exc.code in (400, 403, 405, 416, 501):
                     status = exc.code
                     exc.close()
@@ -802,6 +1552,10 @@ class DownloadWorker(QThread):
                     raise
                 time.sleep(min(1.0 * failures, 3.0))
             except Exception:
+                # A connection-count change closes active sockets; preserve the
+                # durable prefix and restart with the new byte-range partition.
+                if self._reconfigure_event.is_set():
+                    raise ReconfigureRequested("Connection count changed")
                 # Closing the socket is the mechanism that interrupts a blocked
                 # urllib read. A pause is not a failed download: wait, then Range-resume.
                 if self.cancel_event.is_set():
@@ -891,9 +1645,182 @@ class DownloadWorker(QThread):
             os.fsync(file.fileno())
         os.replace(temp_path, manifest_path)
 
+    def _recover_interrupted_repartition(self, temp_folder):
+        """Recover the previous partition map if the process stopped mid-migration."""
+        marker_path = os.path.join(temp_folder, "repartition.json")
+        if not os.path.isfile(marker_path):
+            return
+        try:
+            with open(marker_path, "r", encoding="utf-8") as file:
+                marker = json.load(file)
+            total = int(marker["total"])
+            old_count = int(marker["old_count"])
+            new_count = int(marker["new_count"])
+            old_existing = {int(value) for value in marker["old_existing"]}
+            if not (1 <= old_count <= MAX_PARTS and old_count < new_count <= MAX_PARTS):
+                raise ValueError("Invalid repartition marker counts.")
+        except (OSError, ValueError, TypeError, KeyError) as exc:
+            raise RuntimeError("Interrupted download repartition data is invalid; temporary files were preserved.") from exc
+
+        manifest_path = os.path.join(temp_folder, "parts.json")
+        try:
+            with open(manifest_path, "r", encoding="utf-8") as file:
+                manifest = json.load(file)
+        except (OSError, ValueError, TypeError):
+            manifest = None
+        backup = os.path.join(temp_folder, ".repartition-old")
+
+        # A new manifest is the commit point: all new segments were written first.
+        manifest_is_new = False
+        if isinstance(manifest, dict):
+            try:
+                manifest_is_new = (
+                    int(manifest.get("total", 0) or 0) == total
+                    and int(manifest.get("count", 0) or 0) == new_count
+                )
+            except (TypeError, ValueError, OverflowError):
+                manifest_is_new = False
+        if manifest_is_new:
+            shutil.rmtree(backup, ignore_errors=True)
+            os.remove(marker_path)
+            return
+
+        for index in range(new_count):
+            current_path = os.path.join(temp_folder, f"part_{index:02d}.tmp")
+            backup_path = os.path.join(backup, f"part_{index:02d}.tmp")
+            if index in old_existing:
+                if os.path.isfile(backup_path):
+                    if os.path.isfile(current_path):
+                        os.remove(current_path)
+                    os.replace(backup_path, current_path)
+                # If no backup exists, the original file had not yet been moved.
+            elif os.path.isfile(current_path):
+                os.remove(current_path)
+
+        for index in range(new_count, old_count):
+            backup_path = os.path.join(backup, f"part_{index:02d}.tmp")
+            current_path = os.path.join(temp_folder, f"part_{index:02d}.tmp")
+            if os.path.isfile(backup_path) and not os.path.isfile(current_path):
+                os.replace(backup_path, current_path)
+
+        shutil.rmtree(backup, ignore_errors=True)
+        os.remove(marker_path)
+
+    def _repartition_parts(self, temp_folder, total, old_count, new_count):
+        """Move durable prefixes from the old partition map into a new one without gaps."""
+        backup = os.path.join(temp_folder, ".repartition-old")
+        shutil.rmtree(backup, ignore_errors=True)
+        os.makedirs(backup, exist_ok=True)
+        moved_indices = set()
+        created_indices = set()
+        marker_path = os.path.join(temp_folder, "repartition.json")
+        marker_temp = marker_path + ".tmp"
+        old_existing = [
+            index for index in range(old_count)
+            if os.path.isfile(os.path.join(temp_folder, f"part_{index:02d}.tmp"))
+        ]
+        with open(marker_temp, "w", encoding="utf-8") as marker_file:
+            json.dump({
+                "total": int(total),
+                "old_count": int(old_count),
+                "new_count": int(new_count),
+                "old_existing": old_existing,
+            }, marker_file)
+            marker_file.flush()
+            os.fsync(marker_file.fileno())
+        os.replace(marker_temp, marker_path)
+        try:
+            old_paths = []
+            for index in range(old_count):
+                old_path = os.path.join(temp_folder, f"part_{index:02d}.tmp")
+                backup_path = os.path.join(backup, f"part_{index:02d}.tmp")
+                if os.path.isfile(old_path):
+                    os.replace(old_path, backup_path)
+                    moved_indices.add(index)
+                old_paths.append(backup_path)
+
+            old_ranges = []
+            for index in range(old_count):
+                start = (total * index) // old_count
+                end = (total * (index + 1)) // old_count - 1
+                path = old_paths[index]
+                received = min(os.path.getsize(path), end - start + 1) if os.path.isfile(path) else 0
+                old_ranges.append((start, start + received - 1, path))
+
+            existing_bytes = 0
+            for new_index in range(new_count):
+                new_start = (total * new_index) // new_count
+                new_end = (total * (new_index + 1)) // new_count - 1
+                new_path = os.path.join(temp_folder, f"part_{new_index:02d}.tmp")
+                cursor = new_start
+                created_indices.add(new_index)
+                with open(new_path, "wb") as output:
+                    for old_start, old_available_end, old_path in old_ranges:
+                        if not os.path.isfile(old_path) or old_available_end < cursor:
+                            continue
+                        if old_start > cursor:
+                            break
+                        copy_end = min(new_end, old_available_end)
+                        remaining = copy_end - cursor + 1
+                        with open(old_path, "rb") as source:
+                            source.seek(cursor - old_start)
+                            while remaining:
+                                chunk = source.read(min(CHUNK_SIZE, remaining))
+                                if not chunk:
+                                    raise RuntimeError("Could not preserve a downloaded byte range during repartition.")
+                                output.write(chunk)
+                                remaining -= len(chunk)
+                        cursor = copy_end + 1
+                        if cursor > new_end:
+                            break
+                    output.flush()
+                    os.fsync(output.fileno())
+                if cursor == new_start:
+                    os.remove(new_path)
+                else:
+                    existing_bytes += cursor - new_start
+
+            self._write_parts_manifest(temp_folder, total, new_count)
+        except Exception:
+            # Keep the previous manifest/partition usable if migration is interrupted.
+            cleanup_indices = moved_indices | created_indices
+            for index in cleanup_indices:
+                new_path = os.path.join(temp_folder, f"part_{index:02d}.tmp")
+                if os.path.isfile(new_path):
+                    try:
+                        os.remove(new_path)
+                    except OSError:
+                        pass
+            for index in range(old_count):
+                backup_path = os.path.join(backup, f"part_{index:02d}.tmp")
+                old_path = os.path.join(temp_folder, f"part_{index:02d}.tmp")
+                if os.path.isfile(backup_path):
+                    os.replace(backup_path, old_path)
+            shutil.rmtree(backup, ignore_errors=True)
+            try:
+                os.remove(marker_path)
+            except OSError:
+                pass
+            raise
+
+        try:
+            os.remove(marker_path)
+        except OSError:
+            pass
+        shutil.rmtree(backup, ignore_errors=True)
+        with self.lock:
+            self.downloaded = existing_bytes
+            self.last_bytes = existing_bytes
+            self.last_emit = time.monotonic()
+            self.part_count = new_count
+            self.configured_part_count = new_count
+        self.progress.emit(existing_bytes, total, 0.0, -1.0)
+        self.parts_configured.emit(new_count)
+
     def download_multi(self, destination, total):
         self.reset_progress(total)
         with PersistentTempDirectory(os.path.join(self.folder, f".fdmx_{self.task_id}.parts")) as temp_folder:
+            self._recover_interrupted_repartition(temp_folder)
             manifest_path = os.path.join(temp_folder, "parts.json")
             manifest = None
             try:
@@ -905,8 +1832,6 @@ class DownloadWorker(QThread):
             except (OSError, ValueError, TypeError, AttributeError):
                 manifest = None
 
-            # If a manifest exists but is invalid or belongs to a different file size,
-            # discard its fragments instead of guessing their byte-range layout.
             if os.path.exists(manifest_path) and manifest is None:
                 for filename in os.listdir(temp_folder):
                     if filename.startswith("part_") and filename.endswith(".tmp"):
@@ -924,50 +1849,70 @@ class DownloadWorker(QThread):
                 for index in range(MAX_PARTS)
             )
             if manifest:
-                # Keep the original partition map so resume never mixes byte ranges.
                 parts_count = int(manifest["count"])
             elif existing_parts:
-                # Legacy fixed-eight fragments must keep their original byte-range map.
+                # Legacy fragments keep their original byte-range map on first resume.
                 parts_count = min(CONNECTIONS, total)
                 self._write_parts_manifest(temp_folder, total, parts_count)
             else:
-                # New downloads always use the configured fixed connection count.
                 parts_count = min(self.configured_part_count, total)
                 self._write_parts_manifest(temp_folder, total, parts_count)
 
             self.part_count = parts_count
+            self._segmented_download_active = True
             self.parts_configured.emit(parts_count)
-            ranges = []
-            for index in range(parts_count):
-                start = (total * index) // parts_count
-                end = (total * (index + 1)) // parts_count - 1
-                ranges.append((index, start, end))
+            try:
+                while True:
+                    ranges = []
+                    for index in range(parts_count):
+                        start = (total * index) // parts_count
+                        end = (total * (index + 1)) // parts_count - 1
+                        ranges.append((index, start, end))
 
-            existing_bytes = 0
-            for index, start, end in ranges:
-                part_path = os.path.join(temp_folder, f"part_{index:02d}.tmp")
-                expected = end - start + 1
-                if not os.path.isfile(part_path):
-                    continue
-                try:
-                    received = os.path.getsize(part_path)
-                    if received > expected:
-                        os.remove(part_path)
-                        received = 0
-                    existing_bytes += received
-                except OSError:
-                    continue
-            with self.lock:
-                self.downloaded = existing_bytes
-                self.last_bytes = existing_bytes
-                self.last_emit = time.monotonic()
-            self.progress.emit(existing_bytes, total, 0.0, -1.0)
-            with ThreadPoolExecutor(max_workers=parts_count) as executor:
-                futures = [
-                    executor.submit(self.download_part, i, start, end, temp_folder)
-                    for i, start, end in ranges
-                ]
-                part_paths = [future.result() for future in futures]
+                    existing_bytes = 0
+                    for index, start, end in ranges:
+                        part_path = os.path.join(temp_folder, f"part_{index:02d}.tmp")
+                        expected = end - start + 1
+                        if not os.path.isfile(part_path):
+                            continue
+                        received = os.path.getsize(part_path)
+                        if received > expected:
+                            os.remove(part_path)
+                            received = 0
+                        existing_bytes += received
+                    with self.lock:
+                        self.downloaded = existing_bytes
+                        self.last_bytes = existing_bytes
+                        self.last_emit = time.monotonic()
+                    self.progress.emit(existing_bytes, total, 0.0, -1.0)
+
+                    try:
+                        with ThreadPoolExecutor(max_workers=parts_count) as executor:
+                            futures = [
+                                executor.submit(self.download_part, index, start, end, temp_folder)
+                                for index, start, end in ranges
+                            ]
+                            part_paths = [future.result() for future in futures]
+                    except ReconfigureRequested:
+                        new_count = min(max(parts_count + 1, self.requested_part_count), MAX_PARTS, total)
+                        if new_count <= parts_count:
+                            self._reconfigure_event.clear()
+                            continue
+                        self._repartition_parts(temp_folder, total, parts_count, new_count)
+                        parts_count = new_count
+                        self._reconfigure_event.clear()
+                        continue
+
+                    if self._reconfigure_event.is_set():
+                        new_count = min(max(parts_count + 1, self.requested_part_count), MAX_PARTS, total)
+                        if new_count > parts_count:
+                            self._repartition_parts(temp_folder, total, parts_count, new_count)
+                            parts_count = new_count
+                        self._reconfigure_event.clear()
+                        continue
+                    break
+            finally:
+                self._segmented_download_active = False
 
             self.wait_if_paused()
             temp_output = destination + ".fdmx.tmp"
@@ -1008,6 +1953,7 @@ class DownloadWorker(QThread):
                         try:
                             self.download_multi(destination, total)
                         except RangeNotSupportedError:
+                            self._reconfigure_event.clear()
                             # The initial probe can succeed while later byte ranges
                             # are blocked by a CDN/proxy. Fall back to a clean stream.
                             self.state.emit("Range unavailable; using single connection")
@@ -1301,6 +2247,18 @@ class DownloadDetailsDialog(QDialog):
         self.progress_bar.setMinimumHeight(22)
         layout.addWidget(self.progress_bar)
 
+        connection_row = QHBoxLayout()
+        connection_row.addWidget(QLabel("Active connections (increase up to 16):"))
+        self.connection_count = QSpinBox()
+        self.connection_count.setRange(1, MAX_PARTS)
+        self.connection_count.setValue(max(1, int(task.get("parts_count") or connections)))
+        self.increase_connections_btn = QPushButton("Increase connections")
+        self.increase_connections_btn.clicked.connect(self.increase_connections)
+        connection_row.addWidget(self.connection_count)
+        connection_row.addWidget(self.increase_connections_btn)
+        connection_row.addStretch(1)
+        layout.addLayout(connection_row)
+
         actions = QHBoxLayout()
         self.pause_btn = QPushButton("Pause")
         self.resume_btn = QPushButton("Resume")
@@ -1308,6 +2266,7 @@ class DownloadDetailsDialog(QDialog):
         self.retry_btn = QPushButton("Retry")
         self.start_btn = QPushButton("Start")
         self.open_btn = QPushButton("Open")
+        self.open_folder_btn = QPushButton("Show in Folder")
         self.close_btn = QPushButton("Close")
         self.start_btn.clicked.connect(self.start_download)
         self.pause_btn.clicked.connect(self.pause_download)
@@ -1315,11 +2274,13 @@ class DownloadDetailsDialog(QDialog):
         self.cancel_btn.clicked.connect(self.cancel_download)
         self.retry_btn.clicked.connect(self.retry_download)
         self.open_btn.clicked.connect(self.open_downloaded_file)
+        self.open_folder_btn.clicked.connect(lambda: self.parent_window.open_folder(self.task.get("id")))
         self.close_btn.clicked.connect(self.close)
-        for button in (self.start_btn, self.pause_btn, self.resume_btn, self.cancel_btn, self.retry_btn, self.open_btn, self.close_btn):
-            button.setMinimumHeight(36)
+        for button in (self.start_btn, self.pause_btn, self.resume_btn, self.cancel_btn, self.retry_btn, self.open_btn, self.open_folder_btn, self.close_btn):
+            button.setMinimumHeight(28)
             actions.addWidget(button)
         self.open_btn.setVisible(False)
+        self.open_folder_btn.setVisible(False)
         layout.addLayout(actions)
 
         # Each download owns its own post-completion action.
@@ -1384,6 +2345,12 @@ class DownloadDetailsDialog(QDialog):
         if not QDesktopServices.openUrl(QUrl.fromLocalFile(os.path.abspath(path))):
             QMessageBox.warning(self, "Open failed", "Windows could not open this file.")
 
+    def open_downloaded_folder(self):
+        """Open the containing folder and select this dialog's completed file."""
+        if self.task.get("status") != "Completed":
+            return
+        self.parent_window.open_folder(self.task.get("id"))
+
     def start_download(self):
         if self.task.get("status") != "Ready":
             return
@@ -1393,6 +2360,19 @@ class DownloadDetailsDialog(QDialog):
         self.parent_window.refresh_table()
         self.parent_window.start_queue()
         self.refresh_data()
+
+    def increase_connections(self):
+        task = self.task
+        worker = task.get("worker")
+        requested = int(self.connection_count.value())
+        current = int(task.get("parts_count") or self.connections)
+        if not worker or requested <= current:
+            return
+        if worker.set_connection_count(requested):
+            self.increase_connections_btn.setEnabled(False)
+            self.parent_window.status.setText(
+                f"Reconfiguring download from {current} to {requested} connections…"
+            )
 
     def pause_download(self):
         task = self.task
@@ -1438,9 +2418,35 @@ class DownloadDetailsDialog(QDialog):
         for button in (self.start_btn, self.pause_btn, self.resume_btn, self.cancel_btn, self.retry_btn):
             button.setVisible(not completed)
         self.open_btn.setVisible(completed)
+        self.open_folder_btn.setVisible(completed)
         self.close_btn.setVisible(True)
         self.post_action_enabled.setEnabled(not completed)
         self.post_action.setEnabled(not completed and self.post_action_enabled.isChecked())
+        current_connections = max(1, int(task.get("parts_count") or self.connections))
+        max_connections = min(MAX_PARTS, max(1, int(task.get("total") or MAX_PARTS)))
+        worker = task.get("worker")
+        is_reconfiguring = bool(
+            worker is not None
+            and hasattr(worker, "_reconfigure_event")
+            and worker._reconfigure_event.is_set()
+        )
+        self.connection_count.blockSignals(True)
+        self.connection_count.setMinimum(current_connections)
+        self.connection_count.setMaximum(max_connections)
+        if not self.connection_count.hasFocus() and not is_reconfiguring:
+            self.connection_count.setValue(min(current_connections, max_connections))
+        self.connection_count.blockSignals(False)
+        can_increase = (
+            task.get("kind") != "torrent"
+            and status == "Downloading"
+            and int(task.get("total") or 0) > 1
+            and current_connections < max_connections
+            and task.get("worker") is not None
+            and hasattr(task.get("worker"), "set_connection_count")
+            and not is_reconfiguring
+        )
+        self.connection_count.setEnabled(can_increase)
+        self.increase_connections_btn.setEnabled(can_increase and self.connection_count.value() > current_connections)
         self.start_btn.setVisible(not completed and status in ("Ready", "Checking metadata"))
         self.start_btn.setEnabled(status == "Ready")
         self.pause_btn.setEnabled(status in ("Downloading", "Checking server", "Seeding"))
@@ -1448,7 +2454,9 @@ class DownloadDetailsDialog(QDialog):
         self.cancel_btn.setEnabled(status in active_states or status in ("Checking metadata", "Paused", "Queued", "Ready"))
         self.retry_btn.setEnabled(status in ("Failed", "Canceled"))
         final_path_for_open = task.get("path", "")
-        self.open_btn.setEnabled(completed and bool(final_path_for_open) and os.path.isfile(final_path_for_open))
+        completed_file_exists = completed and bool(final_path_for_open) and os.path.isfile(final_path_for_open)
+        self.open_btn.setEnabled(completed_file_exists)
+        self.open_folder_btn.setEnabled(completed_file_exists)
         downloaded = int(task.get("downloaded") or 0)
         total = int(task.get("total") or 0)
         speed = float(task.get("speed") or 0)
@@ -1461,15 +2469,19 @@ class DownloadDetailsDialog(QDialog):
         self.title_label.setText(name)
         metadata_size = format_bytes(total) if total > 0 else "Unknown"
         content_type = task.get("content_type", "Unknown") or "Unknown"
+        if status == "Downloading":
+            # Keep the live transfer panel focused on progress; the byte counter
+            # is already shown inside the progress bar.
+            summary = f"Status: {status}    |    Type: {content_type}"
+        else:
+            summary = f"Status: {status}    |    File size: {metadata_size}\nType: {content_type}"
         self.summary_label.setText(
-            f"Status: {status}    |    File size: {metadata_size}\n"
-            f"Progress: {percent}%    |    Downloaded: {size_text}\n"
-            f"Type: {content_type}    |    Speed: {speed_text}    |    ETA: {eta_text}"
+            summary + f"    |    Speed: {speed_text}    |    ETA: {eta_text}"
         )
         self.url_label.setText("URL: " + str(task.get("url", "")))
         self.folder_label.setText("Save folder: " + str(task.get("folder", "")))
         self.progress_bar.setValue(percent)
-        self.progress_bar.setFormat(f"{percent}%  —  {size_text}")
+        self.progress_bar.setFormat(size_text)
         if completed:
             self.summary_label.setText(self.summary_label.text() + "\nDownload finished — Open the file or Close this window.")
         elif task.get("kind") != "torrent":
@@ -1477,10 +2489,10 @@ class DownloadDetailsDialog(QDialog):
             if selected_parts:
                 self.summary_label.setText(
                     self.summary_label.text()
-                    + f"\nFixed connection mode: {selected_parts} part(s) from user settings"
+                    + f"\nActive connections: {selected_parts} (increase up to {MAX_PARTS} while downloading)"
                 )
             elif status in ("Downloading", "Checking server", "Retrying"):
-                self.summary_label.setText(self.summary_label.text() + "\nFixed connection mode: waiting to start configured parts…")
+                self.summary_label.setText(self.summary_label.text() + "\nWaiting for server response before connection controls become available…")
 
         if task.get("kind") == "torrent":
             self.parts_table.setRowCount(1)
@@ -3750,7 +4762,7 @@ class FDMX(QWidget):
         self.setStyleSheet("""
             QWidget { font-family: "Segoe UI", Arial, sans-serif; font-size: 11pt; }
             QLineEdit, QSpinBox, QDateTimeEdit, QComboBox { padding: 7px 9px; min-height: 30px; font-size: 11pt; }
-            QPushButton { padding: 7px 13px; min-height: 32px; font-size: 10.5pt; font-weight: 600; }
+            QPushButton { padding: 5px 10px; min-height: 25px; font-size: 10pt; font-weight: 600; }
             QPushButton:hover { background: #dff4e7; }
             QTableWidget { gridline-color: #d9d9d9; }
             QHeaderView::section { padding: 8px 10px; font-size: 10.5pt; font-weight: 600; }
@@ -3768,7 +4780,7 @@ class FDMX(QWidget):
             ("Start queue", self.start_queue), ("Pause selected", self.pause_selected),
             ("Resume selected", self.resume_selected), ("Cancel selected", self.cancel_selected),
             ("Retry selected", self.retry_selected), ("Remove from list", self.remove_selected),
-            ("Delete file from disk", self.delete_file_selected),
+            ("Clear List", self.clear_list), ("Delete file from disk", self.delete_file_selected),
         ):
             download_menu.addAction(label, callback)
 
@@ -3787,11 +4799,13 @@ class FDMX(QWidget):
         tools_menu.addAction("Install browser extensions…", self.show_browser_extension_help)
         tools_menu.addAction("Read URL from clipboard", self.paste_clipboard_url)
         tools_menu.addAction("Export report (CSV / JSON)…", self.export_analytics_report)
+        tools_menu.addAction("Import downloads (CSV / JSON)…", self.import_downloads)
         tools_menu.addAction("Verify SHA-256…", self.calculate_hash)
         tools_menu.addSeparator()
         settings_menu = self.menu_bar.addMenu("Settings")
         settings_menu.addAction("Preferences…", self.open_settings_dialog)
         help_menu = self.menu_bar.addMenu("Help")
+        help_menu.addAction("GitHub Project", lambda: QDesktopServices.openUrl(QUrl("https://github.com/meicamghe/FDMX")))
         help_menu.addAction("Check for updates…", self.check_for_updates)
         help_menu.addAction(f"About {APP_NAME}", self.show_about)
         root.setMenuBar(self.menu_bar)
@@ -3877,7 +4891,7 @@ class FDMX(QWidget):
         self.parts_count = QSpinBox()
         self.parts_count.setRange(1, MAX_PARTS)
         self.parts_count.setValue(CONNECTIONS)
-        self.parts_count.setToolTip("Fixed number of parallel connections for each file; default is 8.")
+        self.parts_count.setToolTip("Initial connections per file (1–16); increase active connections from the download details window.")
         settings_grid.addWidget(self.parts_count, 1, 1)
         settings_grid.addWidget(QLabel("Speed limit per file (KB/s, 0 = unlimited):"), 2, 0)
         self.speed_limit = QSpinBox()
@@ -4086,14 +5100,25 @@ class FDMX(QWidget):
         analytics_layout.addLayout(export_row)
         self.tabs.addTab(analytics_page, "Analytics")
 
-        # Select the visual preset automatically for the current desktop OS.
-        # No theme-selection tab is exposed in the product UI.
+        # Lightweight user-selectable appearance presets; no preview panel.
         self.theme_combo = QComboBox()
-        if sys.platform.startswith("linux"):
-            self.theme_combo.addItem("Ubuntu Yaru", "ubuntu_yaru")
-        else:
-            self.theme_combo.addItem("Windows 11 Fluent", "fluent")
-        self.theme_preview = QLabel()
+        for label, key in (
+            ("Light", "light"), ("Dark", "dark"), ("Ubuntu Yaru", "ubuntu_yaru"),
+            ("Windows 11 Fluent", "fluent"), ("Nord", "nord"), ("Dracula", "dracula")
+        ):
+            self.theme_combo.addItem(label, key)
+        self.language_combo = QComboBox()
+        for label, key in (
+            ("English", "en"), ("فارسی", "fa"), ("العربية", "ar"),
+            ("Français", "fr"), ("Deutsch", "de"), ("简体中文", "zh_CN"),
+            ("日本語", "ja"), ("Español", "es"), ("Русский", "ru"),
+            ("Türkçe", "tr")
+        ):
+            self.language_combo.addItem(label, key)
+        settings_grid.addWidget(QLabel("Theme:"), 8, 0)
+        settings_grid.addWidget(self.theme_combo, 8, 1)
+        settings_grid.addWidget(QLabel("Language:"), 9, 0)
+        settings_grid.addWidget(self.language_combo, 9, 1)
 
         self.status = QLabel("Ready — add a URL to begin.")
         self.status.setTextInteractionFlags(Qt.TextSelectableByMouse)
@@ -4452,7 +5477,7 @@ class FDMX(QWidget):
             }}
             QPushButton {{
                 background: {raised}; color: {fg}; border: 1px solid {border};
-                border-radius: 8px; padding: 8px 15px; min-height: 20px;
+                border-radius: 7px; padding: 5px 10px; min-height: 18px;
             }}
             QPushButton:enabled {{ color: #1d2635; background: {raised}; border: 1px solid #aebbd0; font-weight: 600; }}
             QPushButton:hover:enabled {{ background: {accent}; color: {accent_text}; border-color: {accent}; }}
@@ -4571,9 +5596,9 @@ class FDMX(QWidget):
                 QPushButton, QToolButton {{
                     background: qlineargradient(x1:0,y1:0,x2:0,y2:1,
                         stop:0 #ffffff, stop:0.48 {surface_a}, stop:1 {surface_b});
-                    border: 1px solid {edge}; border-top: 2px solid #ffffff;
-                    border-bottom: 2px solid {glow}; border-radius: 11px;
-                    padding: 8px 16px; font-weight: 600;
+                    border: 1px solid {edge}; border-top: 1px solid #ffffff;
+                    border-bottom: 1px solid {glow}; border-radius: 8px;
+                    padding: 5px 10px; min-height: 18px; font-weight: 600;
                 }}
                 QPushButton:hover, QToolButton:hover {{
                     background: qlineargradient(x1:0,y1:0,x2:0,y2:1,
@@ -4639,39 +5664,77 @@ class FDMX(QWidget):
         if hasattr(self, "settings"):
             self.settings.setValue("theme", theme)
             self.settings.sync()
-        if hasattr(self, "theme_preview"):
-            self.theme_preview.setText(
-                f"●  {self.theme_combo.currentText()}    Accent: {accent}    "
-                "Theme applied to the entire GNS Downloader interface"
-            )
-            preview_background = (
-                f"qlineargradient(x1:0,y1:0,x2:1,y2:1, stop:0 {panel}, stop:1 {raised})"
-                if theme.startswith("aero_") or theme in ("crystal", "emerald_glass", "aurora_spectrum", "crystal_aqua_glass") else panel
-            )
-            self.theme_preview.setStyleSheet(
-                f"background:{preview_background}; color:{fg}; border:2px solid {accent}; "
-                "border-top:2px solid white; border-radius:16px; padding:22px; "
-                "font-size:12pt; font-weight:600;"
-            )
+    def import_downloads(self):
+        path, _ = QFileDialog.getOpenFileName(
+            self, "Import downloads", "", "Download lists (*.csv *.json);;CSV files (*.csv);;JSON files (*.json)"
+        )
+        if not path:
+            return
+        try:
+            rows = read_download_list(path)
+        except (OSError, ValueError, TypeError) as exc:
+            QMessageBox.warning(self, "Import failed", f"Could not read the selected file:\\n{exc}")
+            return
+
+        imported = 0
+        skipped = 0
+        default_folder = self.folder.text().strip() or os.path.join(os.path.expanduser("~"), "Downloads")
+        for row in rows:
+            if not isinstance(row, dict):
+                skipped += 1
+                continue
+            url = str(row.get("url") or "").strip()
+            folder = str(row.get("folder") or default_folder).strip()
+            try:
+                parsed = urllib.parse.urlsplit(url)
+            except ValueError:
+                skipped += 1
+                continue
+            if parsed.scheme not in ("http", "https") or not parsed.netloc or not folder:
+                skipped += 1
+                continue
+            detected_kind = "youtube" if is_youtube_url(url) else "http"
+            kind = str(row.get("kind") or detected_kind).strip().lower()
+            if kind not in ("http", "youtube"):
+                kind = detected_kind
+            media_type = str(row.get("media_type") or "video").strip().lower()
+            if media_type not in ("video", "audio"):
+                media_type = "video"
+            if any(_is_duplicate_download(existing, url, kind, media_type if kind == "youtube" else None)
+                   for existing in self.tasks.values()):
+                skipped += 1
+                continue
+            task_id = uuid.uuid4().hex
+            name = str(row.get("name") or os.path.basename(urllib.parse.unquote(parsed.path)) or "Download")
+            name = re.sub(r'[\\\\/:*?"<>|]+', "_", name).strip(" .") or "Download"
+            task = {
+                "id": task_id, "url": url, "folder": folder, "name": name,
+                "status": "Queued", "downloaded": 0, "total": 0,
+                "speed": 0.0, "eta": -1.0, "path": "",
+                "worker": None, "metadata_worker": None, "history": False,
+                "kind": kind if kind in ("http", "youtube") else "http",
+                "media_type": media_type, "scheduled_at": "",
+                "category": str(row.get("category") or category_for_filename(name)),
+                "content_type": str(row.get("content_type") or "Unknown"),
+                "post_action_enabled": False, "post_action": "none", "post_action_done": False,
+            }
+            self.tasks[task_id] = task
+            imported += 1
+        self.save_tasks()
+        self.refresh_table()
+        self.status.setText(f"Imported {imported} download(s); skipped {skipped} invalid or duplicate row(s).")
+        if imported:
+            self.start_queue()
 
     def export_analytics_report(self):
         path, selected = QFileDialog.getSaveFileName(self, "Export download report", "GNS-Downloader-report.csv", "CSV files (*.csv);;JSON files (*.json)")
         if not path:
             return
-        fields = ("name", "url", "status", "category", "downloaded", "total", "speed", "eta", "path", "folder", "content_type")
-        rows = [{key: task.get(key, "") for key in fields} for task in self.tasks.values()]
+        # Include source type and YouTube media selection so Import can round-trip
+        # audio/video tasks without silently changing them to video downloads.
+        rows = download_list_records(self.tasks.values())
         try:
-            use_json = path.lower().endswith(".json") or "JSON" in selected
-            if use_json:
-                if not path.lower().endswith(".json"): path += ".json"
-                with open(path, "w", encoding="utf-8") as handle:
-                    json.dump(rows, handle, ensure_ascii=False, indent=2)
-            else:
-                if not path.lower().endswith(".csv"): path += ".csv"
-                with open(path, "w", newline="", encoding="utf-8-sig") as handle:
-                    writer = csv.DictWriter(handle, fieldnames=fields)
-                    writer.writeheader()
-                    writer.writerows(rows)
+            path = write_download_list(path, rows, selected)
             self.status.setText("Report exported: " + path)
         except OSError as exc:
             QMessageBox.warning(self, "Export failed", str(exc))
@@ -4707,6 +5770,81 @@ class FDMX(QWidget):
         for row, (category, count) in enumerate(sorted(counts.items(), key=lambda item: (-item[1], item[0]))):
             self.analytics_table.setItem(row, 0, QTableWidgetItem(category))
             self.analytics_table.setItem(row, 1, QTableWidgetItem(str(count)))
+
+    def apply_ui_language(self):
+        """Translate static UI controls and apply RTL layout for Persian and Arabic."""
+        language = self.language_combo.currentData() if hasattr(self, "language_combo") else "en"
+        translations = UI_TRANSLATIONS.get(language, {})
+        translate = lambda value: translations.get(value, value)
+
+        for widget in self.findChildren(QWidget):
+            if widget is self.language_combo:
+                continue
+            class_name = widget.metaObject().className()
+            if class_name in ("QLabel", "QPushButton", "QCheckBox", "QRadioButton", "QGroupBox", "QToolButton"):
+                original = widget.property("_gns_original_text")
+                if original is None:
+                    original = widget.text()
+                    widget.setProperty("_gns_original_text", original)
+                widget.setText(translate(original))
+            if class_name in ("QDialog", "QMainWindow"):
+                original_title = widget.property("_gns_original_title")
+                if original_title is None:
+                    original_title = widget.windowTitle()
+                    widget.setProperty("_gns_original_title", original_title)
+                widget.setWindowTitle(translate(original_title))
+            if class_name == "QLineEdit":
+                original_placeholder = widget.property("_gns_original_placeholder")
+                if original_placeholder is None:
+                    original_placeholder = widget.placeholderText()
+                    widget.setProperty("_gns_original_placeholder", original_placeholder)
+                widget.setPlaceholderText(translate(original_placeholder))
+            if class_name == "QComboBox":
+                original_items = widget.property("_gns_original_items")
+                if original_items is None:
+                    original_items = [widget.itemText(index) for index in range(widget.count())]
+                    widget.setProperty("_gns_original_items", original_items)
+                for index, original_item in enumerate(original_items):
+                    if index < widget.count():
+                        widget.setItemText(index, translate(original_item))
+            if class_name == "QTabWidget":
+                original_tabs = widget.property("_gns_original_tabs")
+                if original_tabs is None:
+                    original_tabs = [widget.tabText(index) for index in range(widget.count())]
+                    widget.setProperty("_gns_original_tabs", original_tabs)
+                for index, original_tab in enumerate(original_tabs):
+                    if index < widget.count():
+                        widget.setTabText(index, translate(original_tab))
+            if class_name == "QTableWidget":
+                for index in range(widget.columnCount()):
+                    item = widget.horizontalHeaderItem(index)
+                    if item is not None:
+                        key = f"_gns_original_header_{index}"
+                        original_header = widget.property(key)
+                        if original_header is None:
+                            original_header = item.text()
+                            widget.setProperty(key, original_header)
+                        item.setText(translate(original_header))
+
+        def translate_menu_actions(actions):
+            for action in actions:
+                original = action.property("_gns_original_text")
+                if original is None:
+                    original = action.text()
+                    action.setProperty("_gns_original_text", original)
+                action.setText(translate(original))
+                if action.menu() is not None:
+                    translate_menu_actions(action.menu().actions())
+
+        if hasattr(self, "menu_bar"):
+            translate_menu_actions(self.menu_bar.actions())
+
+        direction = Qt.RightToLeft if language in ("fa", "ar") else Qt.LeftToRight
+        self.setLayoutDirection(direction)
+        app = QApplication.instance()
+        if app is not None:
+            app.setLayoutDirection(direction)
+        self._ui_language = language
 
     def open_settings_dialog(self):
         self.settings_dialog.exec()
@@ -4971,7 +6109,7 @@ class FDMX(QWidget):
         delete_file_action.triggered.connect(self.delete_file_selected)
 
         menu.addSeparator()
-        folder_action = menu.addAction("Open containing folder")
+        folder_action = menu.addAction("Show in Folder")
         folder_action.triggered.connect(self.open_folder)
 
         copy_url_action = menu.addAction("Copy download URL")
@@ -5698,6 +6836,34 @@ class FDMX(QWidget):
         self.schedule_downloads()
         self.refresh_table()
 
+    def clear_list(self):
+        active_states = {
+            "Queued", "Ready", "Checking metadata", "Checking server", "Downloading",
+            "Paused", "Retrying", "Canceling", "Seeding", "Connecting", "Starting",
+            "Preparing", "Waiting",
+        }
+        if any(task.get("status") in active_states for task in self.tasks.values()):
+            QMessageBox.information(
+                self, "Downloads still active",
+                "Pause, cancel, or finish active downloads before clearing the list. No files will be deleted."
+            )
+            return
+        if not self.tasks:
+            return
+        answer = QMessageBox.question(
+            self, "Clear download list",
+            "Remove all download entries from the application list?\\n\\n"
+            "Downloaded files and files on your drive will not be deleted.",
+            QMessageBox.Yes | QMessageBox.No, QMessageBox.No
+        )
+        if answer != QMessageBox.Yes:
+            return
+        self.tasks.clear()
+        self.save_tasks()
+        self.refresh_table()
+        self.refresh_analytics()
+        self.status.setText("Download list cleared. Files on disk were not changed.")
+
     def remove_selected(self):
         task_id = self.selected_task()
         if not task_id:
@@ -6117,9 +7283,16 @@ class FDMX(QWidget):
         self.folder.editingFinished.connect(self.save_preferences)
         self.clipboard_monitor.setChecked(self.settings.value("clipboard_monitor", False, type=bool))
         default_theme = "ubuntu_yaru" if sys.platform.startswith("linux") else "fluent"
-        self.theme_combo.setCurrentIndex(max(0, self.theme_combo.findData(default_theme)))
-        self.settings.setValue("theme", default_theme)
+        saved_theme = self.settings.value("theme", default_theme, type=str)
+        if self.theme_combo.findData(saved_theme) < 0:
+            saved_theme = default_theme
+        self.theme_combo.setCurrentIndex(max(0, self.theme_combo.findData(saved_theme)))
+        saved_language = self.settings.value("language", "en", type=str)
+        if self.language_combo.findData(saved_language) < 0:
+            saved_language = "en"
+        self.language_combo.setCurrentIndex(max(0, self.language_combo.findData(saved_language)))
         self.apply_selected_theme()
+        self.apply_ui_language()
         self.proxy_enabled.setChecked(self.settings.value("proxy_enabled", False, type=bool))
         self.proxy_url.setText(self.settings.value("proxy_url", "", type=str))
         self.proxy_enabled.toggled.connect(self.save_preferences)
@@ -6136,9 +7309,13 @@ class FDMX(QWidget):
         self.settings.setValue("torrent_upload_limit", self.torrent_upload_limit.value())
         self.settings.setValue("download_folder", self.folder.text().strip())
         self.settings.setValue("clipboard_monitor", self.clipboard_monitor.isChecked())
+        self.settings.setValue("theme", self.theme_combo.currentData() or "light")
+        self.settings.setValue("language", self.language_combo.currentData() or "en")
         self.settings.setValue("proxy_enabled", self.proxy_enabled.isChecked())
         self.settings.setValue("proxy_url", self.proxy_url.text().strip())
         self.settings.sync()
+        self.apply_selected_theme()
+        self.apply_ui_language()
         if hasattr(self, "_browser_proxy_lock"):
             with self._browser_proxy_lock:
                 self._browser_proxy_url = self.proxy_url.text().strip() if self.proxy_enabled.isChecked() else ""
@@ -6219,9 +7396,9 @@ class FDMX(QWidget):
         except OSError as exc:
             QMessageBox.warning(self, "SHA-256", str(exc))
 
-    def open_folder(self):
+    def open_folder(self, task_id=None):
         """Reveal the selected download in its file manager, selecting the file."""
-        task_id = self.selected_task()
+        task_id = task_id or self.selected_task()
         task = self.tasks.get(task_id)
         if not task:
             return
@@ -6244,27 +7421,54 @@ class FDMX(QWidget):
                     subprocess.Popen(["open", "-R", target])
                 else:
                     subprocess.Popen(["open", target])
-            elif is_file and shutil.which("gdbus"):
-                # FileManager1.ShowItems asks GNOME, KDE and compatible managers
-                # to reveal the exact file rather than merely opening its parent.
-                file_uri = QUrl.fromLocalFile(target).toString()
-                subprocess.Popen([
-                    "gdbus", "call", "--session", "--dest", "org.freedesktop.FileManager1",
-                    "--object-path", "/org/freedesktop/FileManager1",
-                    "--method", "org.freedesktop.FileManager1.ShowItems",
-                    "['" + file_uri.replace("'", "%27") + "']", ""
-                ], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-            elif is_file:
-                manager = next((name for name in ("nautilus", "dolphin", "thunar", "nemo")
-                                if shutil.which(name)), "")
-                if manager:
-                    subprocess.Popen([manager, "--select", target], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-                else:
-                    subprocess.Popen(["xdg-open", os.path.dirname(target)])
             else:
-                subprocess.Popen(["xdg-open", target])
+                # Linux file managers differ in their support for selecting a file.
+                # Try the freedesktop FileManager1 D-Bus API first, then native
+                # --select options, and finally open the containing directory.
+                folder = os.path.dirname(target) if is_file else target
+                revealed = False
+                if is_file and shutil.which("gdbus"):
+                    file_uri = QUrl.fromLocalFile(target).toString()
+                    try:
+                        result = subprocess.run(
+                            [
+                                "gdbus", "call", "--session", "--dest",
+                                "org.freedesktop.FileManager1",
+                                "--object-path", "/org/freedesktop/FileManager1",
+                                "--method", "org.freedesktop.FileManager1.ShowItems",
+                                "[" + repr(file_uri) + "]", ""
+                            ],
+                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                            timeout=8, check=False
+                        )
+                        revealed = result.returncode == 0
+                    except (OSError, subprocess.TimeoutExpired):
+                        revealed = False
+                if not revealed and is_file:
+                    for manager in ("nautilus", "dolphin", "thunar", "nemo"):
+                        executable = shutil.which(manager)
+                        if not executable:
+                            continue
+                        try:
+                            result = subprocess.run(
+                                [executable, "--select", target],
+                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                                timeout=8, check=False
+                            )
+                            if result.returncode == 0:
+                                revealed = True
+                                break
+                        except (OSError, subprocess.TimeoutExpired):
+                            continue
+                if not revealed:
+                    folder_url = QUrl.fromLocalFile(os.path.abspath(folder))
+                    if not QDesktopServices.openUrl(folder_url):
+                        subprocess.Popen(
+                            ["xdg-open", folder],
+                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
+                        )
         except OSError as exc:
-            QMessageBox.warning(self, "Open containing folder", str(exc))
+            QMessageBox.warning(self, "Show in Folder", str(exc))
 
     def timerEvent(self, event):
         self.schedule_downloads()

@@ -1,8 +1,8 @@
 """Compatibility launcher for the current GNS Downloader Linux build.
 
-The maintained application source is FDMX_v6_50.py. It selects the Ubuntu Yaru
-appearance automatically on Linux; this wrapper prevents a duplicate legacy
-application from drifting away from the current version.
+The maintained application source is FDMX_v6_50.py. Appearance and language
+are selected from the Preferences dialog; this wrapper prevents a duplicate
+legacy application from drifting away from the current version.
 """
 from pathlib import Path
 import runpy
