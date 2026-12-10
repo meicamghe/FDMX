@@ -185,5 +185,8 @@ jobs:
         uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ github.ref_name }}
+          name: GNS Downloader 6.57
+          body_path: docs/releases/6.57.md
           files: dist/GNS-Downloader-6.57-amd64.deb
+          make_latest: true
           fail_on_unmatched_files: true
