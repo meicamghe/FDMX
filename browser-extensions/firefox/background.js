@@ -165,6 +165,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         if (!response.ok || !response.headers.get("content-length")) {
           response = await fetch(url.href, {method:"GET", headers:{"Range":"bytes=0-0"}, redirect:"follow", credentials:"omit", cache:"no-store"});
         }
+        if (!response.ok) throw new Error("Media server did not provide metadata");
         const headers = response.headers;
         const disposition = headers.get("content-disposition") || "";
         const utf = disposition.match(/filename\*=UTF-8''([^;]+)/i);
