@@ -2424,9 +2424,16 @@ class DownloadDetailsDialog(QDialog):
         self.post_action.setEnabled(not completed and self.post_action_enabled.isChecked())
         current_connections = max(1, int(task.get("parts_count") or self.connections))
         max_connections = min(MAX_PARTS, max(1, int(task.get("total") or MAX_PARTS)))
+        worker = task.get("worker")
+        is_reconfiguring = bool(
+            worker is not None
+            and hasattr(worker, "_reconfigure_event")
+            and worker._reconfigure_event.is_set()
+        )
         self.connection_count.blockSignals(True)
         self.connection_count.setMaximum(max_connections)
-        self.connection_count.setValue(min(current_connections, max_connections))
+        if not self.connection_count.hasFocus() and not is_reconfiguring:
+            self.connection_count.setValue(min(current_connections, max_connections))
         self.connection_count.blockSignals(False)
         can_increase = (
             task.get("kind") != "torrent"
@@ -2435,7 +2442,7 @@ class DownloadDetailsDialog(QDialog):
             and current_connections < max_connections
             and task.get("worker") is not None
             and hasattr(task.get("worker"), "set_connection_count")
-            and not task.get("worker")._reconfigure_event.is_set()
+            and not is_reconfiguring
         )
         self.connection_count.setEnabled(can_increase)
         self.increase_connections_btn.setEnabled(can_increase and self.connection_count.value() > current_connections)
