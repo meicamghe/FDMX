@@ -2119,9 +2119,14 @@ class DownloadDetailsDialog(QDialog):
         self.title_label.setText(name)
         metadata_size = format_bytes(total) if total > 0 else "Unknown"
         content_type = task.get("content_type", "Unknown") or "Unknown"
+        if status == "Downloading":
+            # Keep the live transfer panel focused on progress; the byte counter
+            # is already shown inside the progress bar.
+            summary = f"Status: {status}    |    Type: {content_type}"
+        else:
+            summary = f"Status: {status}    |    File size: {metadata_size}\nType: {content_type}"
         self.summary_label.setText(
-            f"Status: {status}    |    File size: {metadata_size}\n"
-            f"Type: {content_type}    |    Speed: {speed_text}    |    ETA: {eta_text}"
+            summary + f"    |    Speed: {speed_text}    |    ETA: {eta_text}"
         )
         self.url_label.setText("URL: " + str(task.get("url", "")))
         self.folder_label.setText("Save folder: " + str(task.get("folder", "")))
