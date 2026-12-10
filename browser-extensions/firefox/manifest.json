@@ -1,71 +1,13 @@
 {
   "manifest_version": 2,
   "name": "GNS Downloader",
-  "version": "1.4.0",
-  "description": "Automatically hands browser downloads to GNS Downloader and offers user-controlled media detection.",
-  "permissions": [
-    "contextMenus",
-    "activeTab",
-    "tabs",
-    "downloads",
-    "notifications",
-    "http://127.0.0.1:38471/*",
-    "https://github.com/*",
-    "https://api.github.com/*",
-    "https://*.githubusercontent.com/*",
-    "https://*.blob.core.windows.net/*",
-    "https://*.amazonaws.com/*",
-    "<all_urls>",
-    "storage"
-  ],
-  "background": {
-    "scripts": [
-      "github-auth.js",
-      "background.js"
-    ],
-    "persistent": true
-  },
-  "content_scripts": [
-    {
-      "matches": [
-        "http://*/*",
-        "https://*/*"
-      ],
-      "js": [
-        "media-detect.js"
-      ],
-      "run_at": "document_idle"
-    }
-  ],
-  "browser_action": {
-    "default_title": "GNS Downloader",
-    "default_popup": "popup.html",
-    "default_icon": {
-      "16": "icons/gns-downloader-16.png",
-      "32": "icons/gns-downloader-32.png",
-      "48": "icons/gns-downloader-48.png",
-      "128": "icons/gns-downloader-128.png"
-    }
-  },
-  "icons": {
-    "16": "icons/gns-downloader-16.png",
-    "32": "icons/gns-downloader-32.png",
-    "48": "icons/gns-downloader-48.png",
-    "128": "icons/gns-downloader-128.png"
-  },
-  "browser_specific_settings": {
-    "gecko": {
-      "id": "fdmx-browser@gns.local",
-      "strict_min_version": "140.0",
-      "data_collection_permissions": {
-        "required": [
-          "websiteActivity"
-        ]
-      }
-    }
-  },
-  "options_ui": {
-    "page": "options.html",
-    "open_in_tab": true
-  }
+  "version": "1.4.1",
+  "description": "Automatically hands browser downloads to GNS Downloader and lists downloadable files and media found on the current page.",
+  "permissions": ["contextMenus","activeTab","tabs","downloads","notifications","http://127.0.0.1:38471/*","https://github.com/*","https://api.github.com/*","https://*.githubusercontent.com/*","https://*.blob.core.windows.net/*","https://*.amazonaws.com/*","<all_urls>","storage"],
+  "background": {"scripts":["github-auth.js","background.js"],"persistent":true},
+  "content_scripts": [{"matches":["http://*/*","https://*/*"],"js":["media-detect.js"],"run_at":"document_idle"}],
+  "browser_action": {"default_title":"GNS Downloader","default_popup":"popup.html","default_icon":{"16":"icons/gns-downloader-16.png","32":"icons/gns-downloader-32.png","48":"icons/gns-downloader-48.png","128":"icons/gns-downloader-128.png"}},
+  "icons": {"16":"icons/gns-downloader-16.png","32":"icons/gns-downloader-32.png","48":"icons/gns-downloader-48.png","128":"icons/gns-downloader-128.png"},
+  "browser_specific_settings": {"gecko":{"id":"fdmx-browser@gns.local","strict_min_version":"140.0","data_collection_permissions":{"required":["websiteActivity"]}}},
+  "options_ui":{"page":"options.html","open_in_tab":true}
 }
