@@ -16,7 +16,7 @@ The current browser companion package is version **1.4.4**:
 - **[Firefox add-on listing](https://addons.mozilla.org/en-US/firefox/addon/gns-download-manager/)** — use the existing Mozilla Add-ons listing for installation and updates.
 - **Chrome installation guide** — extract the Chrome package, open `chrome://extensions`, enable Developer mode, then choose **Load unpacked**.
 
-The legacy browser-extension CI workflow in this branch still builds the 1.3.0 source snapshot; it is not the 1.4.4 package.
+The archived 1.3.0 source snapshot in this repository is not the source of the approved 1.4.4 package and is not used for release builds.
 
 </details>
 
