@@ -64,4 +64,4 @@ The browser bridge binds only to loopback. Do not expose port 38471 to the LAN o
 
 ## Packaging
 
-The approved 1.4.4 archive is linked above. The legacy workflow in this branch continues to validate and package the 1.3.0 source snapshot only.
+The approved 1.4.4 archive is linked above. The readable source in this directory is a historical 1.3.0 snapshot and is not used to build or publish the current 1.4.4 package.
