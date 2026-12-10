@@ -156,7 +156,7 @@
     });
     document.querySelectorAll("a[href]").forEach(anchor => add(anchor.href, ""));
     try {
-      performance.getEntriesByType("resource").forEach(entry => add(entry.name, ""));
+      performance.getEntriesByType("resource").forEach(entry => add(entry.name, entry.initiatorType === "audio" || entry.initiatorType === "video" ? entry.initiatorType : ""));
     } catch (_) {}
     return [...found.values()];
   }
