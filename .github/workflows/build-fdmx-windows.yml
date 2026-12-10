@@ -202,10 +202,11 @@ jobs:
           make_latest: true
 
       - name: Publish permanent GitHub Release
-        if: startsWith(github.ref, 'refs/tags/')
+        if: startsWith(github.ref, 'refs/tags/') || github.ref == 'refs/heads/publish/6.57'
         uses: softprops/action-gh-release@v3
         with:
-          tag_name: ${{ github.ref_name }}
+          tag_name: 6.57
+          target_commitish: main
           name: GNS Downloader 6.57
           generate_release_notes: false
           body_path: docs/releases/6.57.md
