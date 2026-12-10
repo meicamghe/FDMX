@@ -1,4 +1,4 @@
-# GNS Downloader 6.53
+# GNS Downloader 6.56
 
 GNS Downloader is a cross-platform Python desktop download manager built with PySide6.
 
@@ -23,7 +23,7 @@ Firefox users can install or update directly from the AMO listing. For local dev
 
 ## Current version
 
-- Application version: **6.53**
+- Application version: **6.56**
 - Main source: `FDMX_v6_50.py`
 - Python version: **3.12**
 - Windows packages: Windows 10/11, x64
@@ -40,7 +40,7 @@ Firefox users can install or update directly from the AMO listing. For local dev
 - Preserved authenticated GitHub artifact handoff without exporting browser cookies or persisting short-lived signed URLs.
 - Kept Windows Setup, Windows Portable and Ubuntu/Debian DEB packages below the 50 MiB limit; CI builds and smoke-tests all three.
 
-GNS Downloader **v6.53** is the latest official release. The maintained application source is `FDMX_v6_50.py`.
+GNS Downloader **v6.53** is the current application baseline. The maintained application source is `FDMX_v6_50.py`.
 
 ## Browser integration — 6.53
 
