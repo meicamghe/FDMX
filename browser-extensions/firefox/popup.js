@@ -68,19 +68,22 @@ async function checkDownloaderVersion(){
  }
 }
 checkDownloaderVersion();
-document.getElementById("settings").addEventListener("click",()=>extensionApi.runtime.openOptionsPage());
-async function send(url){
- if(!url || !/^https?:\/\//i.test(url)){status.textContent="No supported HTTP/HTTPS URL found.";return false;}
+
+async function openGrabber(url){
+ if(!url || !/^https?:\\/\\//i.test(url)){status.textContent="No supported HTTP/HTTPS page URL found.";return;}
+ status.textContent="Opening Grabber for this page…";
  try{
-  const result=await new Promise(resolve=>extensionApi.runtime.sendMessage({type:"GNS_SEND_URL",url},response=>{
+  const result=await new Promise(resolve=>extensionApi.runtime.sendMessage({type:"GNS_OPEN_WEBSITE",url},response=>{
    if(extensionApi.runtime.lastError)resolve({ok:false,error:extensionApi.runtime.lastError.message});
    else resolve(response||{ok:false,error:"No response from GNS Downloader"});
   }));
-  status.textContent=result.ok?"✓ Sent to GNS Downloader.":(result.error||"Could not start GNS Downloader.");
-  return !!result.ok;
- }catch(e){status.textContent=e.message;return false;}
+  status.textContent=result.ok?"✓ Grabber opened for this page.":(result.error||"Could not open Grabber.");
+ }catch(e){status.textContent=e.message;}
 }
-document.getElementById("current").addEventListener("click",async()=>{const [tab]=await extensionApi.tabs.query({active:true,currentWindow:true});send(tab&&tab.url);});
+document.getElementById("current").addEventListener("click",async()=>{
+ const [tab]=await extensionApi.tabs.query({active:true,currentWindow:true});
+ openGrabber(tab&&tab.url);
+});
 document.getElementById("video").addEventListener("click",async()=>{
  const [tab]=await extensionApi.tabs.query({active:true,currentWindow:true});
  if(!tab||!tab.id){status.textContent="No active tab.";return;}
