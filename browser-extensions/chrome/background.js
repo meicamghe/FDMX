@@ -168,15 +168,17 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         }
         const headers = response.headers;
         const disposition = headers.get("content-disposition") || "";
-        const utf = disposition.match(/filename\\*=UTF-8''([^;]+)/i);
+        const utf = disposition.match(/filename\*=UTF-8''([^;]+)/i);
         const plain = disposition.match(/filename="?([^";]+)"?/i);
         let name = "";
         try { name = utf ? decodeURIComponent(utf[1]) : (plain ? plain[1] : ""); } catch (_) {}
         const finalUrl = response.url || url.href;
         const pathname = new URL(finalUrl).pathname;
-        const extension = (pathname.match(/\\.([a-z0-9]+)$/i) || [])[1] || "";
+        const extension = (pathname.match(/\.([a-z0-9]+)$/i) || [])[1] || "";
         const mime = (headers.get("content-type") || "").split(";")[0];
-        sendResponse({ok:true,name:name || decodeURIComponent(pathname.split("/").pop() || "media"),format:(mime || extension || "Unknown").toUpperCase(),size:Number(headers.get("content-length") || 0) || null});
+        const range = (headers.get("content-range") || "").match(/\\/(\\d+)$/);
+        const size = range ? Number(range[1]) : (Number(headers.get("content-length") || 0) || null);
+        sendResponse({ok:true,name:name || decodeURIComponent(pathname.split("/").pop() || "media"),format:(mime || extension || "Unknown").toUpperCase(),size});
       } catch (error) {
         sendResponse({ok:false,error:error.message || "Media metadata unavailable"});
       }
