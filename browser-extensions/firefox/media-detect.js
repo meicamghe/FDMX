@@ -136,23 +136,33 @@
       const url = directUrl(raw);
       if (!url) return;
       const path = new URL(url).pathname;
-      const segmented = /\.(?:m3u8|mpd)$/i.test(path);
+      const segmented = hint === "stream" || /\.(?:m3u8|mpd)$/i.test(path);
       const mediaExt = /\.(?:aac|flac|m4a|mp3|oga|ogg|opus|wav|avi|m4v|mkv|mov|mp4|mpeg|mpg|webm)$/i.test(path);
       if (!segmented && !mediaExt && !hint) return;
       if (!found.has(url)) {
         const audio = hint === "audio" || /\.(?:aac|flac|m4a|mp3|oga|ogg|opus|wav)$/i.test(path);
         found.set(url, {
-          url, type: segmented ? "Stream" : (audio ? "Audio" : "Video"),
+          url, type: segmented ? (audio ? "Audio stream" : "Video stream") : (audio ? "Audio" : "Video"),
           name: decodeURIComponent(path.split("/").pop() || "media"),
           format: (path.match(/\.([a-z0-9]+)$/i) || [])[1]?.toUpperCase() || "Unknown",
           size: "Checking…", segmented
         });
       }
     };
-    document.querySelectorAll("video,audio").forEach(element => {
+    document.querySelectorAll("video,audio").forEach((element, index) => {
       const kind = element.tagName.toLowerCase();
+      const sources = Array.from(element.querySelectorAll("source"));
+      const candidates = [element.currentSrc, element.src, ...sources.map(source => source.src || source.getAttribute("src"))];
+      const directCandidates = candidates.map(directUrl).filter(Boolean);
       add(element.currentSrc, kind); add(element.src, kind);
-      element.querySelectorAll("source").forEach(source => add(source.src || source.getAttribute("src"), kind));
+      sources.forEach(source => {
+        const streamHint = /mpegurl|dash\\+xml/i.test(source.type || "") ? "stream" : kind;
+        add(source.src || source.getAttribute("src"), streamHint);
+      });
+      if (!directCandidates.length) {
+        const key = "hidden:" + kind + ":" + index;
+        found.set(key, {url:"",type:kind === "audio" ? "Audio stream" : "Video stream",name:"Hidden media stream",format:"MSE / Blob",size:"Unknown size",segmented:true});
+      }
     });
     document.querySelectorAll("a[href]").forEach(anchor => add(anchor.href, ""));
     try {
@@ -178,8 +188,8 @@
       meta.textContent = item.type + " · " + item.format + " · " + item.size;
       const url = document.createElement("small");
       url.className = "media-url";
-      url.textContent = item.url;
-      url.title = item.url;
+      url.textContent = item.url || "The browser does not expose a direct stream URL.";
+      url.title = item.url || url.textContent;
       details.append(name, meta, url);
       const download = document.createElement("button");
       download.textContent = item.segmented ? "Inspect" : "Download";
@@ -196,7 +206,7 @@
       });
       row.append(details, download);
       choices.appendChild(row);
-      request({type:"GNS_MEDIA_DETAILS",url:item.url}).then(result => {
+      if (item.url) request({type:"GNS_MEDIA_DETAILS",url:item.url}).then(result => {
         if (!row.isConnected) return;
         if (result && result.ok) {
           item.name = result.name || item.name;
