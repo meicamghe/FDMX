@@ -290,6 +290,8 @@ python -m unittest discover -s tests -p "test_download_list_roundtrip.py" -v
 ```bash
 python -m py_compile FDMX_v6_50.py ubuntu.py
 python -m unittest discover -s tests -p "test_youtube_integration_regressions.py" -v
+python -m unittest discover -s tests -p "test_gns_downloader_regressions.py" -v
+python -m unittest discover -s tests -p "test_download_list_roundtrip.py" -v
 ```
 
 فایل اصلی و مرجع برنامه فعلی `FDMX_v6_50.py` است؛ فایل‌های نسخه ۵ از شاخه اصلی مخزن حذف شده‌اند. فایل `ubuntu.py` نقطه شروع اجرای نسخه لینوکس است.
