@@ -2431,6 +2431,7 @@ class DownloadDetailsDialog(QDialog):
             and worker._reconfigure_event.is_set()
         )
         self.connection_count.blockSignals(True)
+        self.connection_count.setMinimum(current_connections)
         self.connection_count.setMaximum(max_connections)
         if not self.connection_count.hasFocus() and not is_reconfiguring:
             self.connection_count.setValue(min(current_connections, max_connections))
