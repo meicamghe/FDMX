@@ -3,6 +3,7 @@
   window.__gnsDownloaderMediaUI = true;
   let dismissedHref = "";
   let enabled = true;
+  let observer = null;
   const api = (typeof browser !== "undefined" ? browser : chrome);
 
   const runtime = chrome.runtime;
@@ -252,21 +253,23 @@
     });
   }, true);
 
+  observer = new MutationObserver(() => detect());
+  const observePage = () => observer.observe(document.documentElement, {childList:true,subtree:true,attributes:true,attributeFilter:["src","href"]});
   api.storage.sync.get("gnsMediaDetectionEnabled").then(value => {
     enabled = value.gnsMediaDetectionEnabled !== false;
-    if (enabled) detect();
-  }).catch(() => detect());
-  const observer = new MutationObserver(() => detect());
-  observer.observe(document.documentElement, {childList:true,subtree:true,attributes:true,attributeFilter:["src","href"]});
+    if (enabled) { detect(); observePage(); }
+  }).catch(() => { detect(); observePage(); });
   api.storage.onChanged.addListener((changes, area) => {
     if (area !== "sync" || !changes.gnsMediaDetectionEnabled) return;
     enabled = changes.gnsMediaDetectionEnabled.newValue !== false;
     if (!enabled) {
+      observer.disconnect();
       const panel = document.getElementById("gns-downloader-media-panel");
       if (panel) panel.remove();
     } else {
       dismissedHref = "";
       detect();
+      observePage();
     }
   });
   window.addEventListener("yt-navigate-finish", () => {
