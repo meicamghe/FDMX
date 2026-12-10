@@ -156,7 +156,7 @@
       const directCandidates = candidates.map(directUrl).filter(Boolean);
       add(element.currentSrc, kind); add(element.src, kind);
       sources.forEach(source => {
-        const streamHint = /mpegurl|dash\\+xml/i.test(source.type || "") ? "stream" : kind;
+        const streamHint = /mpegurl|dash\+xml/i.test(source.type || "") ? "stream" : kind;
         add(source.src || source.getAttribute("src"), streamHint);
       });
       if (!directCandidates.length) {
