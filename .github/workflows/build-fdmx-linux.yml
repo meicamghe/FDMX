@@ -11,6 +11,8 @@ on:
     paths:
       - "FDMX_v6_50.py"
       - "tests/test_youtube_integration_regressions.py"
+      - "tests/test_browser_media_handoff.py"
+      - "tests/test_6_55_ui.py"
       - "tests/test_github_artifact_auth_and_sort.py"
       - "tests/test_auto_start_and_package_size.py"
       - "ubuntu.py"
@@ -22,6 +24,9 @@ on:
       - release/6.55-ui-localization
     paths:
       - "FDMX_v6_50.py"
+      - "tests/test_youtube_integration_regressions.py"
+      - "tests/test_browser_media_handoff.py"
+      - "tests/test_6_55_ui.py"
       - "ubuntu.py"
       - "installer/linux/**"
       - ".github/workflows/build-fdmx-linux.yml"
