@@ -107,7 +107,7 @@ class BrowserMediaHandoffTests(unittest.TestCase):
             self.assertEqual(manifest["options_ui"]["page"], "options.html")
             self.assertIn("downloads", manifest["permissions"])
             self.assertIn("media-detect.js", str(manifest["content_scripts"]))
-        self.assertEqual(chrome["version"], "1.4.0")
+        self.assertEqual(chrome["version"], "1.4.4")
         self.assertEqual(firefox["version"], "1.4.4")
         self.assertEqual(
             firefox["browser_specific_settings"]["gecko"]["id"],
