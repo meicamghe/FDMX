@@ -93,6 +93,40 @@ class DownloadListRoundTripTests(unittest.TestCase):
             self.assertEqual(manifest["count"], 4)
             self.assertEqual(manifest["total"], 100)
 
+    def test_interrupted_repartition_rolls_back_to_previous_manifest(self):
+        with tempfile.TemporaryDirectory() as directory:
+            worker = DownloadWorker(
+                "recovery-test", "https://example.test/file.bin", directory, parts_count=2
+            )
+            parts_dir = Path(directory) / ".fdmx_recovery-test.parts"
+            backup = parts_dir / ".repartition-old"
+            backup.mkdir(parents=True)
+            (backup / "part_00.tmp").write_bytes(b"old-part-zero")
+            (parts_dir / "part_00.tmp").write_bytes(b"new-part-zero")
+            (parts_dir / "part_01.tmp").write_bytes(b"old-part-one-not-moved")
+            (parts_dir / "part_02.tmp").write_bytes(b"new-part-two")
+            (parts_dir / "parts.json").write_text(
+                json.dumps({"total": 100, "count": 2, "version": 1}),
+                encoding="utf-8",
+            )
+            (parts_dir / "repartition.json").write_text(
+                json.dumps({
+                    "total": 100,
+                    "old_count": 2,
+                    "new_count": 4,
+                    "old_existing": [0, 1],
+                }),
+                encoding="utf-8",
+            )
+
+            worker._recover_interrupted_repartition(str(parts_dir))
+
+            self.assertEqual((parts_dir / "part_00.tmp").read_bytes(), b"old-part-zero")
+            self.assertEqual((parts_dir / "part_01.tmp").read_bytes(), b"old-part-one-not-moved")
+            self.assertFalse((parts_dir / "part_02.tmp").exists())
+            self.assertFalse((parts_dir / "repartition.json").exists())
+            self.assertFalse(backup.exists())
+
     def test_invalid_json_shape_is_rejected(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "invalid.json"
