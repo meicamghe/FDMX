@@ -102,9 +102,13 @@ class BrowserMediaHandoffTests(unittest.TestCase):
         firefox = json.loads((FIREFOX / "manifest.json").read_text(encoding="utf-8"))
         for manifest in (chrome, firefox):
             self.assertEqual(manifest["name"], "GNS Downloader")
-            self.assertEqual(manifest["version"], "1.3.0")
+            
+            self.assertIn("storage", manifest["permissions"])
+            self.assertEqual(manifest["options_ui"]["page"], "options.html")
             self.assertIn("downloads", manifest["permissions"])
             self.assertIn("media-detect.js", str(manifest["content_scripts"]))
+        self.assertEqual(chrome["version"], "1.4.4")
+        self.assertEqual(firefox["version"], "1.4.4")
         self.assertEqual(
             firefox["browser_specific_settings"]["gecko"]["id"],
             "fdmx-browser@gns.local",
@@ -133,5 +137,77 @@ class BrowserMediaHandoffTests(unittest.TestCase):
             self.assertIn("GNS_OPEN_WEBSITE", source)
 
 
+    def test_media_inventory_grabber_and_detection_controls_exist_in_both_browsers(self):
+        for browser in (CHROME, FIREFOX):
+            media = (browser / "media-detect.js").read_text(encoding="utf-8")
+            background = (browser / "background.js").read_text(encoding="utf-8")
+            manifest = json.loads((browser / "manifest.json").read_text(encoding="utf-8"))
+            options = (browser / "options.js").read_text(encoding="utf-8")
+            self.assertIn("function findDirectMedia()", media)
+            self.assertIn("media-item", media)
+            self.assertIn("GNS_MEDIA_DETAILS", media)
+            self.assertIn("dismissedHref = location.href", media)
+            self.assertIn("Download entire site with Grabber", media)
+            self.assertIn("gnsMediaDetectionEnabled", media)
+            self.assertIn("content-disposition", background)
+            self.assertIn("content-range", background)
+            self.assertIn("gnsMediaDetectionEnabled", options)
+            self.assertIn("storage", manifest["permissions"])
+            self.assertEqual(manifest["options_ui"]["page"], "options.html")
+
+    def test_firefox_inventory_includes_general_files_and_download_attribute(self):
+        media = (FIREFOX / "media-detect.js").read_text(encoding="utf-8")
+        for extension in ("pdf", "zip", "exe", "docx", "xlsx", "pptx", "7z"):
+            self.assertIn(extension, media.lower())
+        self.assertIn('a.hasAttribute("download")', media)
+        self.assertIn('application\\/', media)
+        self.assertIn('function findDirectMedia()', media)
+        self.assertIn('new MutationObserver', media)
+
+
+    def test_firefox_popup_shows_extension_and_desktop_versions_with_update_link(self):
+        popup = (FIREFOX / "popup.html").read_text(encoding="utf-8")
+        script = (FIREFOX / "popup.js").read_text(encoding="utf-8")
+        self.assertIn('id="extensionVersion"', popup)
+        self.assertIn('id="desktopVersion"', popup)
+        self.assertIn('id="updateOffer"', popup)
+        self.assertIn("runtime.getManifest()", script)
+        self.assertIn("manifest.version", script)
+        self.assertIn('127.0.0.1:38471/health', script)
+        self.assertIn('api.github.com/repos/meicamghe/FDMX/releases', script)
+        self.assertIn('compareVersions', script)
+
+    def test_firefox_inventory_has_format_filter(self):
+        media = (FIREFOX / "media-detect.js").read_text(encoding="utf-8")
+        self.assertIn("format-filter", media)
+        self.assertIn("All formats", media)
+        self.assertIn("item.extension", media)
+
+
+    def test_firefox_popup_routes_current_page_to_grabber_and_has_no_settings_shortcut(self):
+        popup = (FIREFOX / "popup.html").read_text(encoding="utf-8")
+        script = (FIREFOX / "popup.js").read_text(encoding="utf-8")
+        self.assertIn("Open Grabber for current page", popup)
+        self.assertNotIn('id="settings"', popup)
+        self.assertNotIn("openOptionsPage", script)
+        self.assertIn('type:"GNS_OPEN_WEBSITE"', script)
+        self.assertNotIn('type:"GNS_SEND_URL",url', script)
+
+    def test_firefox_youtube_picker_separates_video_and_audio_quality_choices(self):
+        media = (FIREFOX / "media-detect.js").read_text(encoding="utf-8")
+        self.assertIn('videoGroup.label="Video downloads"', media)
+        self.assertIn('audioGroup.label="Audio-only downloads"', media)
+        self.assertIn("MP4 preferred", media)
+        self.assertIn("M4A preferred", media)
+        self.assertIn("GNS_YOUTUBE_FORMATS", media)
+        self.assertIn("GNS_YOUTUBE_DOWNLOAD", media)
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+
+    def test_firefox_media_panel_close_button_is_large_and_accessible(self):
+        media = (FIREFOX / "media-detect.js").read_text(encoding="utf-8")
+        self.assertIn("width:42px;height:42px;min-width:42px", media)
+        self.assertIn("font-size:30px", media)
+        self.assertIn("focus-visible", media)
+        self.assertIn("aria-label=\'Close GNS Downloader panel\'", media)
