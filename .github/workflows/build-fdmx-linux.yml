@@ -30,6 +30,10 @@ on:
       - release/6.56-show-in-folder
     paths:
       - "FDMX_v6_50.py"
+      - "README.md"
+      - "docs/README_FA.md"
+      - "tests/test_auto_start_and_package_size.py"
+      - "tests/test_gns_downloader_regressions.py"
       - "tests/test_youtube_integration_regressions.py"
       - "tests/test_browser_media_handoff.py"
       - "tests/test_6_55_ui.py"
