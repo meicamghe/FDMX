@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "GNS Downloader",
-  "version": "1.4.3",
+  "version": "1.4.4",
   "description": "Automatically hands browser downloads to GNS Downloader and lists downloadable files and media found on the current page.",
   "permissions": ["contextMenus","activeTab","tabs","downloads","notifications","http://127.0.0.1:38471/*","https://github.com/*","https://api.github.com/*","https://*.githubusercontent.com/*","https://*.blob.core.windows.net/*","https://*.amazonaws.com/*","<all_urls>","storage"],
   "background": {"scripts":["github-auth.js","background.js"],"persistent":true},
