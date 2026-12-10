@@ -5,20 +5,16 @@ GNS Downloader is a cross-platform Python desktop download manager built with Py
 **فارسی:** [راهنمای فارسی نصب و استفاده](docs/README_FA.md)
 
 
-## Browser extension — GNS Downloader 1.4.4
+## Browser extensions — Chrome and Firefox 1.4.4
 
-<details>
-<summary><strong>Download Firefox / Chrome extensions</strong></summary>
+Both browser extensions are version **1.4.4** and are intended for GNS Downloader **6.57**.
 
-The current browser companion package is version **1.4.4**:
-
-- **[Download browser extensions 1.4.4 (ZIP)](https://github.com/meicamghe/FDMX/blob/main/browser-extensions/GNS-Downloader-browser-extensions-1.4.4-final.zip)** — approved archive on the repository's main branch.
-- **[Firefox add-on listing](https://addons.mozilla.org/en-US/firefox/addon/gns-download-manager/)** — use the existing Mozilla Add-ons listing for installation and updates.
-- **Chrome installation guide** — extract the Chrome package, open `chrome://extensions`, enable Developer mode, then choose **Load unpacked**.
-
-The archived 1.3.0 source snapshot in this repository is not the source of the approved 1.4.4 package and is not used for release builds.
-
-</details>
+- [Browser extension installation and release guide](browser-extensions/README.md)
+- [Privacy notice](browser-extensions/PRIVACY.md)
+- [Reproducible source-build instructions](browser-extensions/SOURCE-BUILD.md)
+- [Latest browser extension CI artifacts](https://github.com/meicamghe/FDMX/actions/workflows/build-browser-extensions.yml)
+- [Approved 1.4.4 archive ZIP](https://github.com/meicamghe/FDMX/blob/main/browser-extensions/GNS-Downloader-browser-extensions-1.4.4-final.zip)
+- Firefox updates use the existing [Mozilla Add-ons listing](https://addons.mozilla.org/en-US/firefox/addon/gns-download-manager/); Chrome can be loaded unpacked until Chrome Web Store review is complete.
 
 
 ## Current version
@@ -38,7 +34,7 @@ The archived 1.3.0 source snapshot in this repository is not the source of the a
 - Added **Show in Folder** for completed files, including file selection in the platform file manager where supported.
 - Added user-configurable multi-part HTTP downloads (1–16 connections), with the ability to increase connections during an active transfer. Remaining byte ranges are safely repartitioned while retaining completed bytes, with a recovery marker to roll back interrupted migrations; pause/resume manifests remain supported.
 - Improved the download list, task ordering, per-download post-completion actions, and GitHub artifact authentication handling.
-- The current companion browser package is **1.4.4** and remains separate from the legacy 1.3.0 source snapshot in this branch.
+- The current companion browser package and maintained source/build workflow are **1.4.4**, compatible with desktop **6.57**.
 
 Read the [GNS Downloader 6.57 release notes](docs/releases/6.57.md). Historical notes for earlier versions remain in [`docs/releases/`](docs/releases/). The maintained application source is `FDMX_v6_50.py`.
 
@@ -52,7 +48,7 @@ The current browser package is **1.4.4**, intended to work with desktop **6.57**
 - **Tools → Install browser extensions…** in the desktop app explains Firefox AMO installation and Chrome Developer mode / Load unpacked installation.
 - The existing Firefox AMO listing and Gecko ID (`fdmx-browser@gns.local`) are retained for an in-place update.
 
-Download the approved [browser extension 1.4.4 archive](https://github.com/meicamghe/FDMX/blob/main/browser-extensions/GNS-Downloader-browser-extensions-1.4.4-final.zip). The readable 1.3.0 source files in this repository are archived historical material and do not produce the 1.4.4 package.
+Use the maintained source and [browser extension build workflow](https://github.com/meicamghe/FDMX/actions/workflows/build-browser-extensions.yml) for reproducible 1.4.4 builds, or download the [approved 1.4.4 archive](https://github.com/meicamghe/FDMX/blob/main/browser-extensions/GNS-Downloader-browser-extensions-1.4.4-final.zip).
 
 ### Install Chrome extension
 
