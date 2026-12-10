@@ -135,5 +135,24 @@ class BrowserMediaHandoffTests(unittest.TestCase):
             self.assertIn("GNS_OPEN_WEBSITE", source)
 
 
+    def test_media_inventory_grabber_and_detection_controls_exist_in_both_browsers(self):
+        for browser in (CHROME, FIREFOX):
+            media = (browser / "media-detect.js").read_text(encoding="utf-8")
+            background = (browser / "background.js").read_text(encoding="utf-8")
+            manifest = json.loads((browser / "manifest.json").read_text(encoding="utf-8"))
+            options = (browser / "options.js").read_text(encoding="utf-8")
+            self.assertIn("function findDirectMedia()", media)
+            self.assertIn("media-item", media)
+            self.assertIn("GNS_MEDIA_DETAILS", media)
+            self.assertIn("dismissedHref = location.href", media)
+            self.assertIn("Download entire site with Grabber", media)
+            self.assertIn("gnsMediaDetectionEnabled", media)
+            self.assertIn("content-disposition", background)
+            self.assertIn("content-range", background)
+            self.assertIn("gnsMediaDetectionEnabled", options)
+            self.assertIn("storage", manifest["permissions"])
+            self.assertEqual(manifest["options_ui"]["page"], "options.html")
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
