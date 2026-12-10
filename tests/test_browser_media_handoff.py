@@ -149,15 +149,21 @@ class BrowserMediaHandoffTests(unittest.TestCase):
             self.assertIn("dismissedHref = location.href", media)
             self.assertIn("Download entire site with Grabber", media)
             self.assertIn("gnsMediaDetectionEnabled", media)
-        firefox_media = (FIREFOX / "media-detect.js").read_text(encoding="utf-8")
-        self.assertIn("const files=", firefox_media)
-        self.assertIn("a.hasAttribute(\"download\")", firefox_media)
-        self.assertIn("application\\/", firefox_media)
             self.assertIn("content-disposition", background)
             self.assertIn("content-range", background)
             self.assertIn("gnsMediaDetectionEnabled", options)
             self.assertIn("storage", manifest["permissions"])
             self.assertEqual(manifest["options_ui"]["page"], "options.html")
+
+    def test_firefox_inventory_includes_general_files_and_download_attribute(self):
+        media = (FIREFOX / "media-detect.js").read_text(encoding="utf-8")
+        for extension in ("pdf", "zip", "exe", "docx", "xlsx", "pptx", "7z"):
+            self.assertIn(extension, media.lower())
+        self.assertIn('a.hasAttribute("download")', media)
+        self.assertIn('application\\/', media)
+        self.assertIn('function findDirectMedia()', media)
+        self.assertIn('new MutationObserver', media)
+
 
 
 if __name__ == "__main__":
