@@ -4,7 +4,7 @@ on:
   push:
     branches:
       - main
-      - release/6.56-finalization
+      - release/6.56-show-in-folder
     tags:
       - "v*"
     paths:
