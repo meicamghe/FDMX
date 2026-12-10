@@ -29,6 +29,7 @@ on:
       - main
       - release/6.55-ui-localization
       - release/6.56-show-in-folder
+      - release/6.57-download-management
     paths:
       - "FDMX_v6_50.py"
       - "README.md"
