@@ -1625,6 +1625,62 @@ class DownloadWorker(QThread):
             os.fsync(file.fileno())
         os.replace(temp_path, manifest_path)
 
+    def _recover_interrupted_repartition(self, temp_folder):
+        """Recover the previous partition map if the process stopped mid-migration."""
+        marker_path = os.path.join(temp_folder, "repartition.json")
+        if not os.path.isfile(marker_path):
+            return
+        try:
+            with open(marker_path, "r", encoding="utf-8") as file:
+                marker = json.load(file)
+            total = int(marker["total"])
+            old_count = int(marker["old_count"])
+            new_count = int(marker["new_count"])
+            old_existing = {int(value) for value in marker["old_existing"]}
+            if not (1 <= old_count <= MAX_PARTS and old_count < new_count <= MAX_PARTS):
+                raise ValueError("Invalid repartition marker counts.")
+        except (OSError, ValueError, TypeError, KeyError) as exc:
+            raise RuntimeError("Interrupted download repartition data is invalid; temporary files were preserved.") from exc
+
+        manifest_path = os.path.join(temp_folder, "parts.json")
+        try:
+            with open(manifest_path, "r", encoding="utf-8") as file:
+                manifest = json.load(file)
+        except (OSError, ValueError, TypeError):
+            manifest = None
+        backup = os.path.join(temp_folder, ".repartition-old")
+
+        # A new manifest is the commit point: all new segments were written first.
+        if (
+            isinstance(manifest, dict)
+            and int(manifest.get("total", 0) or 0) == total
+            and int(manifest.get("count", 0) or 0) == new_count
+        ):
+            shutil.rmtree(backup, ignore_errors=True)
+            os.remove(marker_path)
+            return
+
+        for index in range(new_count):
+            current_path = os.path.join(temp_folder, f"part_{index:02d}.tmp")
+            backup_path = os.path.join(backup, f"part_{index:02d}.tmp")
+            if index in old_existing:
+                if os.path.isfile(backup_path):
+                    if os.path.isfile(current_path):
+                        os.remove(current_path)
+                    os.replace(backup_path, current_path)
+                # If no backup exists, the original file had not yet been moved.
+            elif os.path.isfile(current_path):
+                os.remove(current_path)
+
+        for index in range(new_count, old_count):
+            backup_path = os.path.join(backup, f"part_{index:02d}.tmp")
+            current_path = os.path.join(temp_folder, f"part_{index:02d}.tmp")
+            if os.path.isfile(backup_path) and not os.path.isfile(current_path):
+                os.replace(backup_path, current_path)
+
+        shutil.rmtree(backup, ignore_errors=True)
+        os.remove(marker_path)
+
     def _repartition_parts(self, temp_folder, total, old_count, new_count):
         """Move durable prefixes from the old partition map into a new one without gaps."""
         backup = os.path.join(temp_folder, ".repartition-old")
@@ -1632,6 +1688,22 @@ class DownloadWorker(QThread):
         os.makedirs(backup, exist_ok=True)
         moved_indices = set()
         created_indices = set()
+        marker_path = os.path.join(temp_folder, "repartition.json")
+        marker_temp = marker_path + ".tmp"
+        old_existing = [
+            index for index in range(old_count)
+            if os.path.isfile(os.path.join(temp_folder, f"part_{index:02d}.tmp"))
+        ]
+        with open(marker_temp, "w", encoding="utf-8") as marker_file:
+            json.dump({
+                "total": int(total),
+                "old_count": int(old_count),
+                "new_count": int(new_count),
+                "old_existing": old_existing,
+            }, marker_file)
+            marker_file.flush()
+            os.fsync(marker_file.fileno())
+        os.replace(marker_temp, marker_path)
         try:
             old_paths = []
             for index in range(old_count):
@@ -1700,8 +1772,16 @@ class DownloadWorker(QThread):
                 if os.path.isfile(backup_path):
                     os.replace(backup_path, old_path)
             shutil.rmtree(backup, ignore_errors=True)
+            try:
+                os.remove(marker_path)
+            except OSError:
+                pass
             raise
 
+        try:
+            os.remove(marker_path)
+        except OSError:
+            pass
         shutil.rmtree(backup, ignore_errors=True)
         with self.lock:
             self.downloaded = existing_bytes
@@ -1715,6 +1795,7 @@ class DownloadWorker(QThread):
     def download_multi(self, destination, total):
         self.reset_progress(total)
         with PersistentTempDirectory(os.path.join(self.folder, f".fdmx_{self.task_id}.parts")) as temp_folder:
+            self._recover_interrupted_repartition(temp_folder)
             manifest_path = os.path.join(temp_folder, "parts.json")
             manifest = None
             try:
