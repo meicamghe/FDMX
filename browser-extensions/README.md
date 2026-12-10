@@ -2,7 +2,7 @@
 
 Official browser package **1.4.4** for use with **GNS Downloader 6.57**. [Download the approved 1.4.4 ZIP archive](https://github.com/meicamghe/FDMX/blob/main/browser-extensions/GNS-Downloader-browser-extensions-1.4.4-final.zip).
 
-> Source note: the source files and CI workflow currently present in this branch are the older 1.3.0 snapshot. They are not the source of the 1.4.4 archive and must not be repackaged or labelled as 1.4.4.
+> Source note: the readable source files in this folder are an archived 1.3.0 snapshot. They are not the source of the approved 1.4.4 archive and must not be repackaged or labelled as 1.4.4.
 
 ## Version 1.4.4 package
 
