@@ -39,27 +39,27 @@ CI packaging is not equivalent to store approval or manual browser acceptance te
 
 GNS Downloader **v6.53** is the latest official release. The maintained application source is `FDMX_v6_50.py`.
 
-## Browser integration — 6.53
+## Browser integration — extension 1.4.4
 
-Version 6.53 includes browser companion extension 1.3.0 and the matching desktop bridge:
+The current Chrome and Firefox browser extensions are both version **1.4.4**. The original 1.3.0 integration shipped with desktop 6.53; the current browser extension has since received the media inventory, management controls, YouTube format picker and Website Grabber improvements.
 
-- Direct file links and browser downloads are automatically handed to GNS Downloader. If the desktop app is closed, the registered `gnsdownloader://` protocol launches it and queues the URL.
-- Right-click links in Chrome or Firefox and choose **Download with GDM**; the extension icon is included.
-- Pages exposing direct audio/video URLs show a media prompt. YouTube pages ask the desktop `yt-dlp` engine for available video resolutions and audio bitrates, including audio-only.
-- **Tools → Install browser extensions…** in the desktop app explains Firefox AMO installation and Chrome Developer mode / Load unpacked installation.
-- The existing Firefox AMO listing and Gecko ID (`fdmx-browser@gns.local`) are retained for an in-place update.
+- Direct browser downloads are handed to GNS Downloader; if the desktop app is closed, the registered `gnsdownloader://` protocol can launch it.
+- Right-click links, images, audio or video and choose **Download with GDM**.
+- The page panel lists supported downloadable files and direct media sources, with user-controlled detection, filters and page-level dismissal.
+- The current-page action opens the desktop Website Grabber for a reviewable site scan.
+- YouTube pages offer separate video-quality and audio-only choices through the desktop `yt-dlp` engine.
+- The popup displays the extension version and checks the installed desktop version.
+- GitHub artifact authentication uses the browser's own session; extension code does not read or export cookies.
 
-Version 6.53 is published as the official GitHub Release. The 1.3.0 browser package is built by the [browser-extension CI workflow](https://github.com/meicamghe/FDMX/actions/workflows/build-browser-extensions.yml).
+### Install Chrome 1.4.4
 
-### Install Chrome extension
+1. Download the `GNS-Downloader-browser-extensions-1.4.4` artifact from the [browser-extension Actions workflow](https://github.com/meicamghe/FDMX/actions/workflows/build-browser-extensions.yml).
+2. Extract `GNS-Downloader-Chrome-1.4.4.zip`.
+3. Open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked**, and select the extracted folder containing `manifest.json`.
 
-1. Open the [browser-extension Actions workflow](https://github.com/meicamghe/FDMX/actions/workflows/build-browser-extensions.yml) and download the latest successful `GNS-Downloader-browser-extensions-1.3.0` artifact.
-2. Extract the artifact ZIP, then extract `GNS-Downloader-Chrome-1.3.0.zip`.
-3. Open `chrome://extensions`, enable **Developer mode**, click **Load unpacked**, and select the extracted Chrome extension folder containing `manifest.json`.
+### Install or update Firefox 1.4.4
 
-### Install or update Firefox
-
-Use the [GNS Download Manager AMO listing](https://addons.mozilla.org/en-US/firefox/addon/gns-download-manager/). The 1.3.0 XPI is intended as an update to that same listing; temporary Developer Edition testing is available through `about:debugging#/runtime/this-firefox` → **Load Temporary Add-on**.
+Use the existing [GNS Download Manager AMO listing](https://addons.mozilla.org/en-US/firefox/addon/gns-download-manager/). Version 1.4.4 must be submitted as an update to that listing; Mozilla review/signing is required. For temporary testing, open `about:debugging#/runtime/this-firefox` and load `GNS-Downloader-Firefox-1.4.4.xpi`.
 
 
 - YouTube video and audio downloads use the optional `yt-dlp` runtime. Best-quality video merging requires FFmpeg; audio-only downloads do not.
