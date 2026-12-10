@@ -688,7 +688,7 @@ _UI_TRANSLATION_ROWS = {
 UI_TRANSLATIONS = {language: dict(zip(_UI_TRANSLATION_KEYS, values)) for language, values in _UI_TRANSLATION_ROWS.items()}
 
 APP_NAME = "GNS Downloader"
-APP_VERSION = "6.56"
+APP_VERSION = "6.57"
 CONNECTIONS = 8
 MAX_PARTS = 16
 CHUNK_SIZE = 64 * 1024
@@ -2121,13 +2121,12 @@ class DownloadDetailsDialog(QDialog):
         content_type = task.get("content_type", "Unknown") or "Unknown"
         self.summary_label.setText(
             f"Status: {status}    |    File size: {metadata_size}\n"
-            f"Progress: {percent}%    |    Downloaded: {size_text}\n"
             f"Type: {content_type}    |    Speed: {speed_text}    |    ETA: {eta_text}"
         )
         self.url_label.setText("URL: " + str(task.get("url", "")))
         self.folder_label.setText("Save folder: " + str(task.get("folder", "")))
         self.progress_bar.setValue(percent)
-        self.progress_bar.setFormat(f"{percent}%  —  {size_text}")
+        self.progress_bar.setFormat(size_text)
         if completed:
             self.summary_label.setText(self.summary_label.text() + "\nDownload finished — Open the file or Close this window.")
         elif task.get("kind") != "torrent":
@@ -4426,7 +4425,7 @@ class FDMX(QWidget):
             ("Start queue", self.start_queue), ("Pause selected", self.pause_selected),
             ("Resume selected", self.resume_selected), ("Cancel selected", self.cancel_selected),
             ("Retry selected", self.retry_selected), ("Remove from list", self.remove_selected),
-            ("Delete file from disk", self.delete_file_selected),
+            ("Clear List", self.clear_list), ("Delete file from disk", self.delete_file_selected),
         ):
             download_menu.addAction(label, callback)
 
@@ -4445,11 +4444,13 @@ class FDMX(QWidget):
         tools_menu.addAction("Install browser extensions…", self.show_browser_extension_help)
         tools_menu.addAction("Read URL from clipboard", self.paste_clipboard_url)
         tools_menu.addAction("Export report (CSV / JSON)…", self.export_analytics_report)
+        tools_menu.addAction("Import downloads (CSV / JSON)…", self.import_downloads)
         tools_menu.addAction("Verify SHA-256…", self.calculate_hash)
         tools_menu.addSeparator()
         settings_menu = self.menu_bar.addMenu("Settings")
         settings_menu.addAction("Preferences…", self.open_settings_dialog)
         help_menu = self.menu_bar.addMenu("Help")
+        help_menu.addAction("GitHub Project", lambda: QDesktopServices.openUrl(QUrl("https://github.com/meicamghe/FDMX")))
         help_menu.addAction("Check for updates…", self.check_for_updates)
         help_menu.addAction(f"About {APP_NAME}", self.show_about)
         root.setMenuBar(self.menu_bar)
@@ -5308,6 +5309,68 @@ class FDMX(QWidget):
         if hasattr(self, "settings"):
             self.settings.setValue("theme", theme)
             self.settings.sync()
+    def import_downloads(self):
+        path, _ = QFileDialog.getOpenFileName(
+            self, "Import downloads", "", "Download lists (*.csv *.json);;CSV files (*.csv);;JSON files (*.json)"
+        )
+        if not path:
+            return
+        try:
+            if path.lower().endswith(".json"):
+                with open(path, "r", encoding="utf-8-sig") as handle:
+                    rows = json.load(handle)
+            else:
+                with open(path, "r", newline="", encoding="utf-8-sig") as handle:
+                    rows = list(csv.DictReader(handle))
+            if isinstance(rows, dict):
+                rows = rows.get("downloads", rows.get("tasks", []))
+            if not isinstance(rows, list):
+                raise ValueError("The selected file must contain a list of download records.")
+        except (OSError, ValueError, TypeError) as exc:
+            QMessageBox.warning(self, "Import failed", f"Could not read the selected file:\\n{exc}")
+            return
+
+        imported = 0
+        skipped = 0
+        default_folder = self.folder.text().strip() or os.path.join(os.path.expanduser("~"), "Downloads")
+        for row in rows:
+            if not isinstance(row, dict):
+                skipped += 1
+                continue
+            url = str(row.get("url") or "").strip()
+            folder = str(row.get("folder") or default_folder).strip()
+            parsed = urllib.parse.urlsplit(url)
+            if parsed.scheme not in ("http", "https") or not parsed.netloc or not folder:
+                skipped += 1
+                continue
+            kind = str(row.get("kind") or ("youtube" if is_youtube_url(url) else "http"))
+            media_type = str(row.get("media_type") or "video")
+            if any(_is_duplicate_download(existing, url, kind, media_type if kind == "youtube" else None)
+                   for existing in self.tasks.values()):
+                skipped += 1
+                continue
+            task_id = uuid.uuid4().hex
+            name = str(row.get("name") or os.path.basename(urllib.parse.unquote(parsed.path)) or "Download")
+            name = re.sub(r'[\\\\/:*?"<>|]+', "_", name).strip(" .") or "Download"
+            task = {
+                "id": task_id, "url": url, "folder": folder, "name": name,
+                "status": "Queued", "downloaded": 0, "total": 0,
+                "speed": 0.0, "eta": -1.0, "path": "",
+                "worker": None, "metadata_worker": None, "history": False,
+                "kind": kind if kind in ("http", "youtube") else "http",
+                "media_type": media_type, "scheduled_at": "",
+                "category": str(row.get("category") or category_for_filename(name)),
+                "content_type": str(row.get("content_type") or "Unknown"),
+                "post_action_enabled": False, "post_action": "none", "post_action_done": False,
+            }
+            self.tasks[task_id] = task
+            imported += 1
+        self.save_tasks()
+        self.refresh_table()
+        self.status.setText(f"Imported {imported} download(s); skipped {skipped} invalid or duplicate row(s).")
+        if imported:
+            self.start_queue()
+
     def export_analytics_report(self):
         path, selected = QFileDialog.getSaveFileName(self, "Export download report", "GNS-Downloader-report.csv", "CSV files (*.csv);;JSON files (*.json)")
         if not path:
@@ -5451,7 +5514,6 @@ class FDMX(QWidget):
             "Created by MeysamGNS\n"
             "Developed with assistance from ChatGPT\n\n"
             "A lightweight download manager with configurable multi-part downloads (up to 16 connections), pause and resume, speed limits, and download queue management."
-            "<p><a href='https://github.com/meicamghe/FDMX'>GitHub project</a></p>"
         )
 
     def check_for_updates(self):
@@ -6427,6 +6489,34 @@ class FDMX(QWidget):
         })
         self.schedule_downloads()
         self.refresh_table()
+
+    def clear_list(self):
+        active_states = {
+            "Queued", "Ready", "Checking metadata", "Checking server", "Downloading",
+            "Paused", "Retrying", "Canceling", "Seeding", "Connecting", "Starting",
+            "Preparing", "Waiting",
+        }
+        if any(task.get("status") in active_states for task in self.tasks.values()):
+            QMessageBox.information(
+                self, "Downloads still active",
+                "Pause, cancel, or finish active downloads before clearing the list. No files will be deleted."
+            )
+            return
+        if not self.tasks:
+            return
+        answer = QMessageBox.question(
+            self, "Clear download list",
+            "Remove all download entries from the application list?\\n\\n"
+            "Downloaded files and files on your drive will not be deleted.",
+            QMessageBox.Yes | QMessageBox.No, QMessageBox.No
+        )
+        if answer != QMessageBox.Yes:
+            return
+        self.tasks.clear()
+        self.save_tasks()
+        self.refresh_table()
+        self.refresh_analytics()
+        self.status.setText("Download list cleared. Files on disk were not changed.")
 
     def remove_selected(self):
         task_id = self.selected_task()
