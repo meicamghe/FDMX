@@ -40,7 +40,7 @@ The legacy browser-extension CI workflow in this branch still builds the 1.3.0 s
 - Improved the download list, task ordering, per-download post-completion actions, and GitHub artifact authentication handling.
 - The current companion browser package is **1.4.4** and remains separate from the legacy 1.3.0 source snapshot in this branch.
 
-Historical notes for earlier versions remain in [`docs/releases/`](docs/releases/). The maintained application source is `FDMX_v6_50.py`.
+Read the [GNS Downloader 6.57 release notes](docs/releases/6.57.md). Historical notes for earlier versions remain in [`docs/releases/`](docs/releases/). The maintained application source is `FDMX_v6_50.py`.
 
 ## Browser integration — current extension 1.4.4
 
