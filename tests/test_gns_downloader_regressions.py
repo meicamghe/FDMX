@@ -241,6 +241,9 @@ class AppRegressionTests(unittest.TestCase):
         self.assertIn("def import_downloads(self):", SOURCE)
         self.assertIn("def export_analytics_report(self):", SOURCE)
         self.assertIn("Download lists (*.csv *.json)", SOURCE)
+        self.assertIn("def download_list_records(tasks):", SOURCE)
+        self.assertIn("def read_download_list(path):", SOURCE)
+        self.assertIn("def write_download_list(path, rows, selected_filter=\"\"):", SOURCE)
 
     def test_updater_uses_one_pre_download_confirmation(self):
         tree = ast.parse(SOURCE)
