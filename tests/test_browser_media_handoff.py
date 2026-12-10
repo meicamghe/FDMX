@@ -108,7 +108,7 @@ class BrowserMediaHandoffTests(unittest.TestCase):
             self.assertIn("downloads", manifest["permissions"])
             self.assertIn("media-detect.js", str(manifest["content_scripts"]))
         self.assertEqual(chrome["version"], "1.4.0")
-        self.assertEqual(firefox["version"], "1.4.2")
+        self.assertEqual(firefox["version"], "1.4.3")
         self.assertEqual(
             firefox["browser_specific_settings"]["gecko"]["id"],
             "fdmx-browser@gns.local",
@@ -182,6 +182,25 @@ class BrowserMediaHandoffTests(unittest.TestCase):
         self.assertIn("format-filter", media)
         self.assertIn("All formats", media)
         self.assertIn("item.extension", media)
+
+
+    def test_firefox_popup_routes_current_page_to_grabber_and_has_no_settings_shortcut(self):
+        popup = (FIREFOX / "popup.html").read_text(encoding="utf-8")
+        script = (FIREFOX / "popup.js").read_text(encoding="utf-8")
+        self.assertIn("Open Grabber for current page", popup)
+        self.assertNotIn('id="settings"', popup)
+        self.assertNotIn("openOptionsPage", script)
+        self.assertIn('type:"GNS_OPEN_WEBSITE"', script)
+        self.assertNotIn('type:"GNS_SEND_URL",url', script)
+
+    def test_firefox_youtube_picker_separates_video_and_audio_quality_choices(self):
+        media = (FIREFOX / "media-detect.js").read_text(encoding="utf-8")
+        self.assertIn('videoGroup.label="Video downloads"', media)
+        self.assertIn('audioGroup.label="Audio-only downloads"', media)
+        self.assertIn("MP4 preferred", media)
+        self.assertIn("M4A preferred", media)
+        self.assertIn("GNS_YOUTUBE_FORMATS", media)
+        self.assertIn("GNS_YOUTUBE_DOWNLOAD", media)
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
