@@ -93,6 +93,21 @@ class DownloadListRoundTripTests(unittest.TestCase):
             self.assertEqual(manifest["count"], 4)
             self.assertEqual(manifest["total"], 100)
 
+    def test_live_connection_request_only_increases_and_serializes_changes(self):
+        with tempfile.TemporaryDirectory() as directory:
+            worker = DownloadWorker(
+                "setter-test", "https://example.test/file.bin", directory, parts_count=4
+            )
+            worker.part_count = 4
+            self.assertFalse(worker.set_connection_count(8))
+            worker._segmented_download_active = True
+            self.assertTrue(worker.set_connection_count(8))
+            self.assertTrue(worker._reconfigure_event.is_set())
+            self.assertEqual(worker.requested_part_count, 8)
+            self.assertFalse(worker.set_connection_count(12))
+            worker._reconfigure_event.clear()
+            worker._segmented_download_active = False
+
     def test_interrupted_repartition_rolls_back_to_previous_manifest(self):
         with tempfile.TemporaryDirectory() as directory:
             worker = DownloadWorker(
