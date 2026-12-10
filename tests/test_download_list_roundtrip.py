@@ -11,6 +11,7 @@ APP = runpy.run_path(str(ROOT / "FDMX_v6_50.py"), run_name="fdmx_roundtrip_test"
 download_list_records = APP["download_list_records"]
 read_download_list = APP["read_download_list"]
 write_download_list = APP["write_download_list"]
+DownloadWorker = APP["DownloadWorker"]
 
 
 class DownloadListRoundTripTests(unittest.TestCase):
@@ -69,6 +70,28 @@ class DownloadListRoundTripTests(unittest.TestCase):
             path = Path(directory) / "wrapped.json"
             path.write_text(json.dumps({"downloads": records}), encoding="utf-8")
             self.assertEqual(read_download_list(str(path)), records)
+
+    def test_active_connection_repartition_preserves_downloaded_prefixes(self):
+        with tempfile.TemporaryDirectory() as directory:
+            worker = DownloadWorker(
+                "scale-test", "https://example.test/file.bin", directory, parts_count=2
+            )
+            parts_dir = Path(directory) / ".fdmx_scale-test.parts"
+            parts_dir.mkdir()
+            # Old map: [0..49], [50..99]. Both workers have durable prefixes.
+            (parts_dir / "part_00.tmp").write_bytes(bytes(range(30)))
+            (parts_dir / "part_01.tmp").write_bytes(bytes(range(50, 70)))
+
+            worker._repartition_parts(str(parts_dir), 100, 2, 4)
+
+            self.assertEqual((parts_dir / "part_00.tmp").read_bytes(), bytes(range(25)))
+            self.assertEqual((parts_dir / "part_01.tmp").read_bytes(), bytes(range(25, 30)))
+            self.assertEqual((parts_dir / "part_02.tmp").read_bytes(), bytes(range(50, 70)))
+            self.assertFalse((parts_dir / "part_03.tmp").exists())
+            self.assertEqual(worker.downloaded, 50)
+            manifest = json.loads((parts_dir / "parts.json").read_text(encoding="utf-8"))
+            self.assertEqual(manifest["count"], 4)
+            self.assertEqual(manifest["total"], 100)
 
     def test_invalid_json_shape_is_rejected(self):
         with tempfile.TemporaryDirectory() as directory:
