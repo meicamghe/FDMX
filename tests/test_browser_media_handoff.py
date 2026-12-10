@@ -108,7 +108,7 @@ class BrowserMediaHandoffTests(unittest.TestCase):
             self.assertIn("downloads", manifest["permissions"])
             self.assertIn("media-detect.js", str(manifest["content_scripts"]))
         self.assertEqual(chrome["version"], "1.4.0")
-        self.assertEqual(firefox["version"], "1.4.3")
+        self.assertEqual(firefox["version"], "1.4.4")
         self.assertEqual(
             firefox["browser_specific_settings"]["gecko"]["id"],
             "fdmx-browser@gns.local",
@@ -204,3 +204,10 @@ class BrowserMediaHandoffTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+
+    def test_firefox_media_panel_close_button_is_large_and_accessible(self):
+        media = (FIREFOX / "media-detect.js").read_text(encoding="utf-8")
+        self.assertIn("width:42px;height:42px;min-width:42px", media)
+        self.assertIn("font-size:30px", media)
+        self.assertIn("focus-visible", media)
+        self.assertIn("aria-label=\'Close GNS Downloader panel\'", media)
