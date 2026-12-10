@@ -124,7 +124,7 @@
     const dismiss = document.createElement("button");
     dismiss.className = "secondary";
     dismiss.textContent = "Not now";
-    dismiss.addEventListener("click", () => host.remove());
+    dismiss.addEventListener("click", () => { dismissedHref = location.href; host.remove(); });
     actions.append(download, dismiss);
     choices.appendChild(actions);
     shadow.querySelector(".status").textContent = "Select video quality or audio only.";
