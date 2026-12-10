@@ -108,7 +108,7 @@ class BrowserMediaHandoffTests(unittest.TestCase):
             self.assertIn("downloads", manifest["permissions"])
             self.assertIn("media-detect.js", str(manifest["content_scripts"]))
         self.assertEqual(chrome["version"], "1.4.0")
-        self.assertEqual(firefox["version"], "1.4.1")
+        self.assertEqual(firefox["version"], "1.4.2")
         self.assertEqual(
             firefox["browser_specific_settings"]["gecko"]["id"],
             "fdmx-browser@gns.local",
@@ -165,6 +165,22 @@ class BrowserMediaHandoffTests(unittest.TestCase):
         self.assertIn('new MutationObserver', media)
 
 
+    def test_firefox_popup_shows_extension_and_desktop_versions_with_update_link(self):
+        popup = (FIREFOX / "popup.html").read_text(encoding="utf-8")
+        script = (FIREFOX / "popup.js").read_text(encoding="utf-8")
+        self.assertIn('id="extensionVersion"', popup)
+        self.assertIn('id="desktopVersion"', popup)
+        self.assertIn('id="updateOffer"', popup)
+        self.assertIn('getManifest().version', script)
+        self.assertIn('127.0.0.1:38471/health', script)
+        self.assertIn('api.github.com/repos/meicamghe/FDMX/releases', script)
+        self.assertIn('compareVersions', script)
+
+    def test_firefox_inventory_has_format_filter(self):
+        media = (FIREFOX / "media-detect.js").read_text(encoding="utf-8")
+        self.assertIn("format-filter", media)
+        self.assertIn("All formats", media)
+        self.assertIn("item.extension", media)
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
