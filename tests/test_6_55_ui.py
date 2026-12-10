@@ -14,6 +14,22 @@ class Ui656RegressionTests(unittest.TestCase):
         for locale in ("fa", "ar", "fr", "de", "zh_CN", "ja", "es", "ru", "tr"):
             self.assertIn(f'"{locale}"', TEXT)
 
+    def test_translation_rows_match_keys_including_live_connection_controls(self):
+        tree = ast.parse(TEXT)
+        assignments = {
+            target.id: ast.literal_eval(node.value)
+            for node in tree.body
+            if isinstance(node, ast.Assign)
+            for target in node.targets
+            if isinstance(target, ast.Name) and target.id in ("_UI_TRANSLATION_KEYS", "_UI_TRANSLATION_ROWS")
+        }
+        keys = assignments["_UI_TRANSLATION_KEYS"]
+        rows = assignments["_UI_TRANSLATION_ROWS"]
+        self.assertIn("Active connections (increase up to 16):", keys)
+        self.assertIn("Increase connections", keys)
+        for locale, values in rows.items():
+            self.assertEqual(len(keys), len(values), f"Translation length mismatch: {locale}")
+
     def test_simple_theme_selector_and_no_preview(self):
         for theme in ('"light"', '"dark"', '"ubuntu_yaru"', '"fluent"', '"nord"', '"dracula"'):
             self.assertIn(theme, TEXT)

@@ -2,7 +2,7 @@
 
 Official browser package **1.4.4** for use with **GNS Downloader 6.57**. [Download the approved 1.4.4 ZIP archive](https://github.com/meicamghe/FDMX/blob/main/browser-extensions/GNS-Downloader-browser-extensions-1.4.4-final.zip).
 
-> Source note: the source files and CI workflow currently present in this branch are the older 1.3.0 snapshot. They are not the source of the 1.4.4 archive and must not be repackaged or labelled as 1.4.4.
+> Source note: the readable source files in this folder are an archived 1.3.0 snapshot. They are not the source of the approved 1.4.4 archive and must not be repackaged or labelled as 1.4.4.
 
 ## Version 1.4.4 package
 
@@ -64,4 +64,4 @@ The browser bridge binds only to loopback. Do not expose port 38471 to the LAN o
 
 ## Packaging
 
-The approved 1.4.4 archive is linked above. The legacy workflow in this branch continues to validate and package the 1.3.0 source snapshot only.
+The approved 1.4.4 archive is linked above. The readable source in this directory is a historical 1.3.0 snapshot and is not used to build or publish the current 1.4.4 package.

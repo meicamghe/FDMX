@@ -11,4 +11,4 @@ YouTube downloads perform a metadata-only preflight before starting the transfer
 
 Completed tasks no longer block re-adding the same URL. Active, queued, or paused duplicate tasks are still blocked to avoid concurrent writes to the same output.
 
-This behavior is implemented on the feature branch and is not a release/merge to the official mainline.
+This behavior is included in the GNS Downloader 6.57 release line.

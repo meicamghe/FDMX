@@ -16,7 +16,7 @@ The current browser companion package is version **1.4.4**:
 - **[Firefox add-on listing](https://addons.mozilla.org/en-US/firefox/addon/gns-download-manager/)** — use the existing Mozilla Add-ons listing for installation and updates.
 - **Chrome installation guide** — extract the Chrome package, open `chrome://extensions`, enable Developer mode, then choose **Load unpacked**.
 
-The legacy browser-extension CI workflow in this branch still builds the 1.3.0 source snapshot; it is not the 1.4.4 package.
+The archived 1.3.0 source snapshot in this repository is not the source of the approved 1.4.4 package and is not used for release builds.
 
 </details>
 
@@ -31,16 +31,16 @@ The legacy browser-extension CI workflow in this branch still builds the 1.3.0 s
 - Appearance: Windows 11 Fluent on Windows; Ubuntu Yaru automatically on Linux.
 - There is no Theme Studio or Plugin Manager in the desktop interface.
 
-## What's new in 6.53
+## What's new in 6.57
 
-- Added automatic browser-to-desktop download handoff through the `gnsdownloader://` protocol; the installed app can launch when a browser sends a download while it is closed.
-- Added Chrome and Firefox companion extension 1.3.0 with context-menu handoff, direct-media detection and YouTube quality/audio-only selection through the desktop `yt-dlp` engine.
-- Added **Tools → Install browser extensions…** guidance in the desktop application.
-- Improved YouTube format selection and fallback behavior, and fixed the offline regression tests covering media selection.
-- Preserved authenticated GitHub artifact handoff without exporting browser cookies or persisting short-lived signed URLs.
-- Kept Windows Setup, Windows Portable and Ubuntu/Debian DEB packages below the 50 MiB limit; CI builds and smoke-tests all three.
+- Added download-list import from CSV and JSON, alongside CSV/JSON export, with duplicate and invalid-row checks.
+- Added a live per-download details window with a persistent downloaded/total progress bar and clear completion actions.
+- Added **Show in Folder** for completed files, including file selection in the platform file manager where supported.
+- Added user-configurable multi-part HTTP downloads (1–16 connections), with the ability to increase connections during an active transfer. Remaining byte ranges are safely repartitioned while retaining completed bytes, with a recovery marker to roll back interrupted migrations; pause/resume manifests remain supported.
+- Improved the download list, task ordering, per-download post-completion actions, and GitHub artifact authentication handling.
+- The current companion browser package is **1.4.4** and remains separate from the legacy 1.3.0 source snapshot in this branch.
 
-The 6.53 notes below are historical. The current desktop baseline is **6.57**; the maintained application source is `FDMX_v6_50.py`.
+Read the [GNS Downloader 6.57 release notes](docs/releases/6.57.md). Historical notes for earlier versions remain in [`docs/releases/`](docs/releases/). The maintained application source is `FDMX_v6_50.py`.
 
 ## Browser integration — current extension 1.4.4
 
@@ -52,7 +52,7 @@ The current browser package is **1.4.4**, intended to work with desktop **6.57**
 - **Tools → Install browser extensions…** in the desktop app explains Firefox AMO installation and Chrome Developer mode / Load unpacked installation.
 - The existing Firefox AMO listing and Gecko ID (`fdmx-browser@gns.local`) are retained for an in-place update.
 
-Download the approved [browser extension 1.4.4 archive](https://github.com/meicamghe/FDMX/blob/main/browser-extensions/GNS-Downloader-browser-extensions-1.4.4-final.zip). The legacy CI workflow in this source branch still packages the 1.3.0 source snapshot and must not be used as the 1.4.4 download.
+Download the approved [browser extension 1.4.4 archive](https://github.com/meicamghe/FDMX/blob/main/browser-extensions/GNS-Downloader-browser-extensions-1.4.4-final.zip). The readable 1.3.0 source files in this repository are archived historical material and do not produce the 1.4.4 package.
 
 ### Install Chrome extension
 
@@ -239,6 +239,8 @@ Task state and download history are stored under the user's home directory in `.
 ```bash
 python -m py_compile FDMX_v6_50.py ubuntu.py
 python -m unittest discover -s tests -p "test_youtube_integration_regressions.py" -v
+python -m unittest discover -s tests -p "test_gns_downloader_regressions.py" -v
+python -m unittest discover -s tests -p "test_download_list_roundtrip.py" -v
 ```
 
 The maintained application entry point is `FDMX_v6_50.py`; `ubuntu.py` starts the Linux desktop build. Historical 6.x source snapshots may remain in the repository, but they are not the supported launch target.

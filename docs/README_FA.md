@@ -11,15 +11,18 @@ GNS Downloader یک دانلودمنیجر دسکتاپ مبتنی بر Python �
 - دانلود Artifactهای GitHub Actions ابتدا بدون توکن امتحان می‌شود؛ فقط اگر GitHub دسترسی را رد کند، درخواست توکن نمایش داده می‌شود.
 - توکن در فایل‌های وظایف و تاریخچه ذخیره نمی‌شود و هنگام انتقال به دامنه دیگر در هدر درخواست ارسال نخواهد شد.
 - دانلودهای تکمیل‌شده بر اساس جدیدترین زمان پایان در بالای فهرست قرار می‌گیرند و با اولین کلیک Start دانلود آغاز می‌شود.
+- ورود و خروج فهرست دانلود با CSV و JSON انجام می‌شود و اطلاعات نوع دانلود و انتخاب صوت/ویدئو در رفت‌وبرگشت حفظ می‌شود.
+- در پنجره جزئیات هر دانلود HTTP می‌توان تعداد اتصال‌های فعال را حین دانلود تا ۱۶ افزایش داد؛ پارت‌های دریافت‌شده حفظ و تغییر نقشه Resume با نشانگر بازیابی محافظت می‌شود.
+- ترجمه منوها، تب‌ها، تنظیمات و عملیات رایج برای ۹ زبان موجود است؛ متن‌های وضعیت/خطا و بعضی پنجره‌های تخصصی ممکن است همچنان انگلیسی باشند.
 
-نسخه دسکتاپ **6.57** آخرین نسخه آماده تست است. فایل‌های Windows Setup، Windows Portable و بسته Ubuntu/Debian فعلاً به‌صورت Artifact موقت GitHub Actions ارائه شده‌اند؛ هنوز Release دائمی 6.57 منتشر نشده است. فایل اصلی و مرجع برنامه `FDMX_v6_50.py` است.
+نسخه دسکتاپ **6.57** نسخه پایدار هدف این شاخه است. بسته‌های Windows Setup، Windows Portable و Ubuntu/Debian پس از تکمیل CI در صفحه رسمی Release منتشر می‌شوند. [یادداشت‌های انتشار 6.57](releases/6.57.md) جزئیات تغییرات را توضیح می‌دهد. فایل اصلی و مرجع برنامه `FDMX_v6_50.py` است.
 
 - دانلود ویدئو و صدا از YouTube با کتابخانه `yt-dlp` انجام می‌شود. برای ادغام بهترین کیفیت تصویر و صدا به FFmpeg نیاز است؛ دانلود فقط صوت به FFmpeg نیاز ندارد.
 - انواع پروکسی HTTP، HTTPS، SOCKS4، SOCKS4a، SOCKS5 و SOCKS5h پشتیبانی می‌شوند. در بسته‌های آماده، پشتیبانی SOCKS با PySocks همراه برنامه بسته‌بندی می‌شود. آدرس پروکسی باید میزبان و پورت معتبر داشته باشد؛ مسیر، Query و Fragment در آدرس پذیرفته نمی‌شوند تا اشتباهاً نادیده گرفته نشوند.
 - آپدیتر فقط انتشارهای پایدار با تگ نسخه عددی معتبر را بررسی می‌کند، بالاترین نسخه را انتخاب می‌کند و اندازه فایل و در صورت وجود SHA-256 اعلام‌شده در GitHub را اعتبارسنجی می‌کند. لغو دانلود فایل نصب‌کننده نیز پشتیبانی می‌شود.
 - نسخه‌های Portable و اجرای مستقیم از سورس، صفحه انتشار GitHub را باز می‌کنند؛ نصب خودکار Setup برای نسخه نصب‌شده ویندوز در نظر گرفته شده است.
 
-تست‌های آفلاین رگرسیون و ساخت بسته‌های ویندوز و لینوکس نسخه 6.57 در CI با موفقیت تکمیل شده‌اند؛ تست دستی و واقعی دانلود همچنان لازم است. این تست‌ها جایگزین آزمایش واقعی دانلود از YouTube، اتصال پروکسی و تست دستی رابط گرافیکی نیستند.
+ساخت‌های CI قبلی ویندوز و لینوکس برای کد نسخه 6.57 موفق بوده‌اند؛ پس از آخرین تغییرات، هر دو بسته باید دوباره ساخته و آزمون شوند. تست دستی و واقعی دانلود همچنان لازم است. این تست‌ها جایگزین آزمایش واقعی دانلود از YouTube، اتصال پروکسی و تست دستی رابط گرافیکی نیستند.
 
 ## نسخه و محیط اجرا
 
@@ -31,7 +34,7 @@ GNS Downloader یک دانلودمنیجر دسکتاپ مبتنی بر Python �
 - **ظاهر برنامه:** در ویندوز تم Windows 11 Fluent و در لینوکس تم Ubuntu Yaru به‌صورت خودکار انتخاب می‌شود.
 - تب Theme Studio و Plugin Manager در رابط برنامه وجود ندارند.
 
-## تغییرات نسخه 6.42
+## تغییرات نسخه 6.42 (تاریخچه)
 
 - نمایش شکست خط توضیحات انتشار در آپدیتر اصلاح شد؛ اگر توضیحات خالی باشد، متن جایگزین کاربردی نمایش داده می‌شود.
 - مسیر آیکون نصب‌کننده ویندوز اصلاح شد تا فایل آیکون تولیدشده هنگام ساخت Setup به‌درستی پیدا شود.
@@ -53,8 +56,6 @@ GNS Downloader یک دانلودمنیجر دسکتاپ مبتنی بر Python �
 - تم Ubuntu Yaru برای اجرای لینوکس اضافه شده است؛ ظاهر Windows 11 Fluent در ویندوز حفظ می‌شود.
 - موتور تطبیقی نسخه‌های قبلی در نسخه 6.41 با تعداد پارت ثابت و قابل تنظیم جایگزین شده است.
 - پس از پایان موفق دانلود، پنجره جزئیات به دکمه‌های **Open** و **Close** تغییر می‌کند.
-
-تعداد پارت‌ها در شروع دانلود ثابت می‌شود و نقشه بازه‌های هر دانلود برای Resume حفظ می‌شود.
 
 ## دریافت نسخه 6.57
 
@@ -211,7 +212,7 @@ python FDMX_v6_50.py
 
 ## یکپارچگی مرورگر با افزونه 1.4.4
 
-بسته فعلی افزونه همراه مرورگر نسخه 1.4.4 است و برای دسکتاپ 6.57 در نظر گرفته شده است. سورس موجود در این شاخه و Workflow قدیمی هنوز 1.3.0 هستند و نباید به‌عنوان بسته 1.4.4 استفاده شوند. دریافت بسته معتبر: [GNS-Downloader-browser-extensions-1.4.4-final.zip](https://github.com/meicamghe/FDMX/blob/main/browser-extensions/GNS-Downloader-browser-extensions-1.4.4-final.zip).
+بسته فعلی افزونه همراه مرورگر نسخه 1.4.4 است و برای دسکتاپ 6.57 در نظر گرفته شده است. فایل‌های سورس 1.3.0 در این پوشه فقط آرشیو تاریخی هستند و مبنای بسته 1.4.4 نیستند. دریافت بسته معتبر: [GNS-Downloader-browser-extensions-1.4.4-final.zip](https://github.com/meicamghe/FDMX/blob/main/browser-extensions/GNS-Downloader-browser-extensions-1.4.4-final.zip).
 
 توضیحات فنی زیر، تاریخچه قابلیت‌های یکپارچگی مرورگر از نسخه 6.53 را نشان می‌دهد؛ بسته فعلی افزونه 1.4.4 است.
 
@@ -221,13 +222,12 @@ python FDMX_v6_50.py
 - گزینه **Tools → Install browser extensions…** در برنامه دسکتاپ راهنمای نصب از طریق Firefox AMO و نصب Chrome با Developer mode و گزینه Load unpacked را نمایش می‌دهد.
 - فهرست موجود Firefox AMO و شناسه Gecko یعنی `fdmx-browser@gns.local` برای به‌روزرسانی در همان فهرست حفظ شده‌اند.
 
-برای نصب افزونه از [آرشیو رسمی نسخه 1.4.4](https://github.com/meicamghe/FDMX/blob/main/browser-extensions/GNS-Downloader-browser-extensions-1.4.4-final.zip) استفاده کنید؛ Workflow فعلی این شاخه فقط سورس قدیمی 1.3.0 را می‌سازد و بسته 1.4.4 نیست.
+برای نصب افزونه از [آرشیو رسمی نسخه 1.4.4](https://github.com/meicamghe/FDMX/blob/main/browser-extensions/GNS-Downloader-browser-extensions-1.4.4-final.zip) استفاده کنید. سورس 1.3.0 موجود در پوشه صرفاً آرشیوی است و نباید دوباره بسته‌بندی شود.
 
 ### دریافت و نصب افزونه Chrome
 
-1. [گردش‌کار ساخت افزونه مرورگر](https://github.com/meicamghe/FDMX/actions/workflows/build-browser-extensions.yml) را باز کنید و آخرین اجرای موفق را انتخاب کنید.
-2. فایل بسته [افزونه نسخه 1.4.4](https://github.com/meicamghe/FDMX/blob/main/browser-extensions/GNS-Downloader-browser-extensions-1.4.4-final.zip) را دریافت و استخراج کنید.
-3. ZIP افزونه Chrome موجود در بسته 1.4.4 را استخراج کنید.
+1. آرشیو رسمی [افزونه نسخه 1.4.4](https://github.com/meicamghe/FDMX/blob/main/browser-extensions/GNS-Downloader-browser-extensions-1.4.4-final.zip) را دریافت و استخراج کنید.
+2. ZIP افزونه Chrome موجود در بسته 1.4.4 را استخراج کنید.
 4. در نوار نشانی Chrome عبارت `chrome://extensions` را باز کنید و **Developer mode** را فعال کنید.
 5. روی **Load unpacked** کلیک کنید و پوشه استخراج‌شده افزونه Chrome را که فایل `manifest.json` در آن قرار دارد انتخاب کنید.
 
@@ -253,9 +253,8 @@ python FDMX_v6_50.py
 
 ### نصب در Chrome
 
-1. [Workflow ساخت افزونه‌ها](https://github.com/meicamghe/FDMX/actions/workflows/build-browser-extensions.yml) را باز کنید.
-2. آخرین اجرای موفق را انتخاب و بسته [1.4.4](https://github.com/meicamghe/FDMX/blob/main/browser-extensions/GNS-Downloader-browser-extensions-1.4.4-final.zip) را دانلود کنید.
-3. ZIP اصلی را استخراج کنید؛ سپس فایل ZIP مخصوص Chrome را از داخل آرشیو 1.4.4 استخراج کنید.
+1. بسته [افزونه نسخه 1.4.4](https://github.com/meicamghe/FDMX/blob/main/browser-extensions/GNS-Downloader-browser-extensions-1.4.4-final.zip) را دانلود کنید.
+2. ZIP اصلی را استخراج کنید؛ سپس فایل ZIP مخصوص Chrome را از داخل آرشیو 1.4.4 استخراج کنید.
 4. در Chrome وارد `chrome://extensions` شوید و **Developer mode** را روشن کنید.
 5. روی **Load unpacked** بزنید و پوشه‌ای را انتخاب کنید که فایل `manifest.json` افزونه داخل آن است.
 
@@ -281,6 +280,8 @@ python FDMX_v6_50.py
 ```bash
 python -m py_compile FDMX_v6_50.py ubuntu.py
 python -m unittest discover -s tests -p "test_youtube_integration_regressions.py" -v
+python -m unittest discover -s tests -p "test_gns_downloader_regressions.py" -v
+python -m unittest discover -s tests -p "test_download_list_roundtrip.py" -v
 ```
 
 این آزمون‌های آفلاین جایگزین آزمایش زنده دانلود از YouTube، بررسی اتصال واقعی پروکسی یا آزمون دستی رابط گرافیکی نیستند.
@@ -290,6 +291,8 @@ python -m unittest discover -s tests -p "test_youtube_integration_regressions.py
 ```bash
 python -m py_compile FDMX_v6_50.py ubuntu.py
 python -m unittest discover -s tests -p "test_youtube_integration_regressions.py" -v
+python -m unittest discover -s tests -p "test_gns_downloader_regressions.py" -v
+python -m unittest discover -s tests -p "test_download_list_roundtrip.py" -v
 ```
 
 فایل اصلی و مرجع برنامه فعلی `FDMX_v6_50.py` است؛ فایل‌های نسخه ۵ از شاخه اصلی مخزن حذف شده‌اند. فایل `ubuntu.py` نقطه شروع اجرای نسخه لینوکس است.

@@ -9,7 +9,7 @@ from types import SimpleNamespace
 
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE_PATH = ROOT / "FDMX_v6_36.py"
+SOURCE_PATH = ROOT / "FDMX_v6_50.py"
 SOURCE = SOURCE_PATH.read_text(encoding="utf-8")
 
 
@@ -19,7 +19,7 @@ class AppRegressionTests(unittest.TestCase):
 
     def test_product_brand_and_version(self):
         self.assertIn('APP_NAME = "GNS Downloader"', SOURCE)
-        self.assertIn('APP_VERSION = "6.56"', SOURCE)
+        self.assertIn('APP_VERSION = "6.57"', SOURCE)
 
     def test_theme_studio_and_plugin_manager_are_removed(self):
         self.assertNotIn("Theme Studio", SOURCE)
@@ -157,8 +157,8 @@ class AppRegressionTests(unittest.TestCase):
         self.assertIn("class GitHubUpdateWorker(QThread):", SOURCE)
         self.assertIn("class GitHubUpdateDownloadWorker(QThread):", SOURCE)
         self.assertIn("update_available = Signal(str, str, str, str, int, str)", SOURCE)
-        self.assertIn("https://api.github.com/repos/meicamghe/FDMX/releases/latest", SOURCE)
-        self.assertIn('self.expected_digest.startswith("sha256:")', SOURCE)
+        self.assertIn('RELEASES_API = "https://api.github.com/repos/meicamghe/FDMX/releases"', SOURCE)
+        self.assertIn('self.expected_digest.partition(":")', SOURCE)
         self.assertIn("progress = Signal(int, int, float)", SOURCE)
         self.assertIn("def start_update_download(self, version, asset_url, asset_size, asset_digest):", SOURCE)
         self.assertIn("Download and install this update now?", SOURCE)
@@ -192,7 +192,7 @@ class AppRegressionTests(unittest.TestCase):
         self.assertNotIn('QFont("Arial", 184, QFont.Bold)', SOURCE)
 
     def test_ubuntu_yaru_theme_is_selected_only_on_linux(self):
-        self.assertIn('self.theme_combo.addItem("Ubuntu Yaru", "ubuntu_yaru")', SOURCE)
+        self.assertIn('("Ubuntu Yaru", "ubuntu_yaru")', SOURCE)
         self.assertIn('"ubuntu_yaru": ("#f6f5f4", "#ffffff", "#e8e6e3"', SOURCE)
         self.assertIn('default_theme = "ubuntu_yaru" if sys.platform.startswith("linux") else "fluent"', SOURCE)
         self.assertIn('"Ubuntu", "Cantarell", "Noto Sans"', SOURCE)
@@ -224,14 +224,26 @@ class AppRegressionTests(unittest.TestCase):
     def test_paused_tasks_do_not_trigger_recovery_prompt_every_launch(self):
         self.assertIn('interrupted_states = ("Downloading", "Checking server", "Retrying", "Seeding")', SOURCE)
 
-    def test_download_parts_are_fixed_and_user_configurable(self):
+    def test_download_connections_are_user_configurable_and_can_increase_live(self):
         self.assertIn("MAX_PARTS = 16", SOURCE)
         self.assertIn('self.parts_count.setRange(1, MAX_PARTS)', SOURCE)
         self.assertIn('self.parts_count.setValue(CONNECTIONS)', SOURCE)
         self.assertIn('"parts_count", self.parts_count.value()', SOURCE)
         self.assertIn('self.parts_count.value())', SOURCE)
         self.assertIn('parts_count = min(self.configured_part_count, total)', SOURCE)
+        self.assertIn("def set_connection_count(self, count):", SOURCE)
+        self.assertIn("def _repartition_parts(self, temp_folder, total, old_count, new_count):", SOURCE)
+        self.assertIn("except ReconfigureRequested:", SOURCE)
+        self.assertIn("Active connections (increase up to 16)", SOURCE)
         self.assertNotIn("_choose_part_count", SOURCE)
+
+    def test_csv_json_import_export_entry_points_exist(self):
+        self.assertIn("def import_downloads(self):", SOURCE)
+        self.assertIn("def export_analytics_report(self):", SOURCE)
+        self.assertIn("Download lists (*.csv *.json)", SOURCE)
+        self.assertIn("def download_list_records(tasks):", SOURCE)
+        self.assertIn("def read_download_list(path):", SOURCE)
+        self.assertIn("def write_download_list(path, rows, selected_filter=\"\"):", SOURCE)
 
     def test_updater_uses_one_pre_download_confirmation(self):
         tree = ast.parse(SOURCE)
