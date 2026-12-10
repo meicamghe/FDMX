@@ -1,3 +1,4 @@
+# GNS Downloader 6.57 package workflow
 name: Build GNS Downloader Windows packages
 
 on:
