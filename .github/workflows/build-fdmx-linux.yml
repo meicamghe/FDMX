@@ -8,6 +8,7 @@ on:
       - release/6.56-show-in-folder
       - release/6.57-download-management
     tags:
+      - "6.57"
       - "v*"
     paths:
       - "FDMX_v6_50.py"
@@ -16,6 +17,9 @@ on:
       - "tests/test_6_55_ui.py"
       - "tests/test_github_artifact_auth_and_sort.py"
       - "tests/test_auto_start_and_package_size.py"
+      - "tests/test_gns_downloader_regressions.py"
+      - "README.md"
+      - "docs/README_FA.md"
       - "ubuntu.py"
       - "installer/linux/**"
       - ".github/workflows/build-fdmx-linux.yml"
@@ -23,6 +27,7 @@ on:
     branches:
       - main
       - release/6.55-ui-localization
+      - release/6.56-show-in-folder
     paths:
       - "FDMX_v6_50.py"
       - "tests/test_youtube_integration_regressions.py"
@@ -67,6 +72,7 @@ jobs:
           python -m unittest discover -s tests -p "test_youtube_integration_regressions.py" -v
           python -m unittest discover -s tests -p "test_browser_media_handoff.py" -v
           python -m unittest discover -s tests -p "test_auto_start_and_package_size.py" -v
+          python -m unittest discover -s tests -p "test_gns_downloader_regressions.py" -v
           python -m unittest discover -s tests -p "test_github_artifact_auth_and_sort.py" -v
           python -m unittest discover -s tests -p "test_6_55_ui.py" -v
 
@@ -167,9 +173,9 @@ jobs:
           retention-days: 14
 
       - name: Publish Linux package to tagged release
-        if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
+        if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v3
         with:
-          tag_name: ${{ github.ref == 'refs/heads/main' && '6.57' || github.ref_name }}
+          tag_name: ${{ github.ref_name }}
           files: dist/GNS-Downloader-6.57-amd64.deb
           fail_on_unmatched_files: true
