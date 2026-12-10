@@ -204,7 +204,7 @@ jobs:
 
   test-linux-ubuntu-theme:
     name: Test Linux source and Ubuntu Yaru appearance
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     timeout-minutes: 15
     env:
       QT_QPA_PLATFORM: offscreen
