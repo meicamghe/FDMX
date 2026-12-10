@@ -70,7 +70,7 @@ async function checkDownloaderVersion(){
 checkDownloaderVersion();
 
 async function openGrabber(url){
- if(!url || !/^https?:\\/\\//i.test(url)){status.textContent="No supported HTTP/HTTPS page URL found.";return;}
+ if(!url || !/^https?:\/\//i.test(url)){status.textContent="No supported HTTP/HTTPS page URL found.";return;}
  status.textContent="Opening Grabber for this page…";
  try{
   const result=await new Promise(resolve=>extensionApi.runtime.sendMessage({type:"GNS_OPEN_WEBSITE",url},response=>{
