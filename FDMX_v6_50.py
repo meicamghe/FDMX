@@ -105,7 +105,9 @@ _UI_TRANSLATION_KEYS = [
   "Ubuntu Yaru",
   "Windows 11 Fluent",
   "Nord",
-  "Dracula"
+  "Dracula",
+  "Active connections (increase up to 16):",
+  "Increase connections"
 ]
 _UI_TRANSLATION_ROWS = {
   "fa": [
@@ -171,6 +173,8 @@ _UI_TRANSLATION_ROWS = {
     "فلوئنت ویندوز ۱۱",
     "نورد",
     "دراکولا"
+    "اتصال‌های فعال (افزایش تا ۱۶):",
+    "افزایش اتصال‌ها"
   ],
   "ar": [
     "ملف",
@@ -235,6 +239,8 @@ _UI_TRANSLATION_ROWS = {
     "Windows 11 Fluent",
     "Nord",
     "Dracula"
+    "الاتصالات النشطة (زيادة حتى 16):",
+    "زيادة الاتصالات"
   ],
   "fr": [
     "Fichier",
@@ -299,6 +305,8 @@ _UI_TRANSLATION_ROWS = {
     "Windows 11 Fluent",
     "Nord",
     "Dracula"
+    "Connexions actives (augmenter jusqu’à 16) :",
+    "Augmenter les connexions"
   ],
   "de": [
     "Datei",
@@ -363,6 +371,8 @@ _UI_TRANSLATION_ROWS = {
     "Windows 11 Fluent",
     "Nord",
     "Dracula"
+    "Aktive Verbindungen (bis 16 erhöhen):",
+    "Verbindungen erhöhen"
   ],
   "zh_CN": [
     "文件",
@@ -427,6 +437,8 @@ _UI_TRANSLATION_ROWS = {
     "Windows 11 Fluent",
     "Nord",
     "Dracula"
+    "活动连接数（可增加至 16）：",
+    "增加连接数"
   ],
   "ja": [
     "ファイル",
@@ -491,6 +503,8 @@ _UI_TRANSLATION_ROWS = {
     "Windows 11 Fluent",
     "Nord",
     "Dracula"
+    "アクティブ接続数（最大16まで増加）：",
+    "接続数を増やす"
   ],
   "es": [
     "Archivo",
@@ -555,6 +569,8 @@ _UI_TRANSLATION_ROWS = {
     "Windows 11 Fluent",
     "Nord",
     "Dracula"
+    "Conexiones activas (aumentar hasta 16):",
+    "Aumentar conexiones"
   ],
   "ru": [
     "Файл",
@@ -619,6 +635,8 @@ _UI_TRANSLATION_ROWS = {
     "Windows 11 Fluent",
     "Nord",
     "Dracula"
+    "Активные соединения (увеличить до 16):",
+    "Увеличить число соединений"
   ],
   "tr": [
     "Dosya",
@@ -683,6 +701,8 @@ _UI_TRANSLATION_ROWS = {
     "Windows 11 Fluent",
     "Nord",
     "Dracula"
+    "Etkin bağlantılar (16'ya kadar artır):",
+    "Bağlantıları artır"
   ]
 }
 UI_TRANSLATIONS = {language: dict(zip(_UI_TRANSLATION_KEYS, values)) for language, values in _UI_TRANSLATION_ROWS.items()}
