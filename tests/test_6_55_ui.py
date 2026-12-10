@@ -31,6 +31,18 @@ class Ui656RegressionTests(unittest.TestCase):
         self.assertIn("for manager in (\"nautilus\", \"dolphin\", \"thunar\", \"nemo\")", TEXT)
         self.assertIn("[\"xdg-open\", folder]", TEXT)
 
+
+    def test_active_download_summary_hides_file_size(self):
+        self.assertIn('if status == "Downloading":', TEXT)
+        self.assertIn('summary = f"Status: {status}    |    Type: {content_type}"', TEXT)
+        self.assertIn('self.progress_bar.setFormat(size_text)', TEXT)
+
+    def test_import_export_preserves_youtube_media_selection(self):
+        self.assertIn('"kind", "media_type", "status"', TEXT)
+        self.assertIn('media_type = str(row.get("media_type") or "video").strip().lower()', TEXT)
+        self.assertIn('if media_type not in ("video", "audio"):', TEXT)
+        self.assertIn('except ValueError:', TEXT)
+
     def test_about_is_clean_and_github_is_in_help(self):
         about_start = TEXT.index("    def show_about(self):")
         about_end = TEXT.index("    def check_for_updates(self):", about_start)
