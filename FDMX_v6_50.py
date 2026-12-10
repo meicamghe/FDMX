@@ -2292,10 +2292,10 @@ class DownloadDetailsDialog(QDialog):
             if selected_parts:
                 self.summary_label.setText(
                     self.summary_label.text()
-                    + f"\nFixed connection mode: {selected_parts} part(s) from user settings"
+                    + f"\nActive connections: {selected_parts} (increase up to {MAX_PARTS} while downloading)"
                 )
             elif status in ("Downloading", "Checking server", "Retrying"):
-                self.summary_label.setText(self.summary_label.text() + "\nFixed connection mode: waiting to start configured parts…")
+                self.summary_label.setText(self.summary_label.text() + "\nWaiting for server response before connection controls become available…")
 
         if task.get("kind") == "torrent":
             self.parts_table.setRowCount(1)
