@@ -1,1 +1,23 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GNS Downloader</title><style>body{width:290px;margin:0;padding:16px;background:#101114;color:#f4f4f5;font:14px Segoe UI,Arial}h2{margin:0 0 12px;color:#e2231a}button{width:100%;padding:11px;margin:5px 0;border:0;border-radius:7px;background:#a90018;color:white;font-weight:700;cursor:pointer}button:hover{background:#d00020}#status{margin-top:10px;color:#b7c0cc;font-size:12px;line-height:1.5}.setting{display:flex;align-items:center;gap:9px;margin:12px 0;padding:10px;border:1px solid #414653;border-radius:8px;font-size:13px}.setting input{accent-color:#e2231a;width:16px;height:16px}.secondary{background:#343943}#mediaStatus{font-size:11px;color:#b7c0cc;margin:0 2px 8px}</style></head><body><h2>GNS Downloader</h2><button id="current">Download current page with GNS</button><button id="video">Find video links on this page</button><section class="setting"><input id="mediaEnabled" type="checkbox"><label for="mediaEnabled">Enable page file and media list</label></section><div id="mediaStatus" role="status">Loading detection setting…</div><button id="settings" class="secondary">Open extension settings</button><div id="status">GNS Downloader 6.53 or newer must be running. Browser downloads are sent automatically; the desktop app can be started when needed.</div><script src="github-auth.js"></script><script src="popup.js"></script></body></html>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GNS Downloader</title><style>
+body{width:300px;margin:0;padding:16px;background:#101114;color:#f4f4f5;font:14px Segoe UI,Arial}
+h2{margin:0 0 12px;color:#e2231a}button{width:100%;padding:11px;margin:5px 0;border:0;border-radius:7px;background:#a90018;color:white;font-weight:700;cursor:pointer}
+button:hover{background:#d00020}#status{margin-top:10px;color:#b7c0cc;font-size:12px;line-height:1.5}
+.setting{display:flex;align-items:center;gap:9px;margin:12px 0;padding:10px;border:1px solid #414653;border-radius:8px;font-size:13px}
+.setting input{accent-color:#e2231a;width:16px;height:16px}.secondary{background:#343943}#mediaStatus{font-size:11px;color:#b7c0cc;margin:0 2px 8px}
+.version-card{border:1px solid #414653;border-radius:8px;padding:10px;margin:10px 0;color:#cbd2dc;font-size:12px;line-height:1.6}
+.version-card strong{color:#fff}.version-card a{color:#ff858b;text-decoration:none;font-weight:700}.version-card a:hover{text-decoration:underline}
+</style></head><body><h2>GNS Downloader</h2>
+<button id="current">Download current page with GNS</button>
+<button id="video">Find video links on this page</button>
+<section class="setting"><input id="mediaEnabled" type="checkbox"><label for="mediaEnabled">Enable page file and media list</label></section>
+<div id="mediaStatus" role="status">Loading detection setting…</div>
+<section class="version-card" aria-live="polite">
+<div>Browser extension: <strong id="extensionVersion">—</strong></div>
+<div id="desktopVersion">Checking GNS Downloader version…</div>
+<div id="updateOffer"></div>
+</section>
+<button id="settings" class="secondary">Open extension settings</button>
+<div id="status">Browser downloads are sent automatically; the desktop app can be started when needed.</div>
+<script src="github-auth.js"></script><script src="popup.js"></script></body></html>
