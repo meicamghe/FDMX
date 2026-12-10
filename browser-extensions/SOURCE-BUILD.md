@@ -1,13 +1,14 @@
-# Mozilla AMO source submission — GNS Downloader Firefox 1.4.4
+# GNS Downloader browser extension source build — Chrome and Firefox 1.4.4
 
 This source bundle contains the original, readable Firefox extension source and the build procedure used to create the submitted XPI. It also includes the matching Chrome source because both browser targets share the same implementation and icon artwork.
 
 ## Reproduction target
 
-- Firefox add-on: **GNS Downloader**
-- Version: **1.4.4**
+- Browser extensions: **GNS Downloader** (Chrome and Firefox)
+- Version: **1.4.4** for both browser targets
 - Gecko add-on ID: `fdmx-browser@gns.local`
-- Output: `dist/GNS-Downloader-Firefox-1.4.4.xpi`
+- Firefox output: `dist/GNS-Downloader-Firefox-1.4.4.xpi`
+- Chrome output: `dist/GNS-Downloader-Chrome-1.4.4.zip`
 
 The XPI is made from the files under `firefox/`. The JavaScript, HTML, CSS and manifest are shipped as readable source; they are not transpiled, concatenated, minified or generated. The PNG icon sizes are build assets rendered from the supplied original SVG artwork.
 
@@ -54,7 +55,7 @@ No npm packages or third-party JavaScript dependencies are required. Node.js is 
    - renders the 16, 32, 48 and 128 pixel PNG icons from each browser target's supplied `icons/gns-downloader.svg`;
    - validates the manifests and required generated icon files;
    - runs `node --check` against each original JavaScript file;
-   - packages the Firefox source directory as a 1.4.4 XPI and the unchanged Chrome source directory as a 1.4.0 ZIP.
+   - packages the Firefox source directory as a 1.4.4 XPI and the matching Chrome source directory as a 1.4.4 ZIP.
 
 6. Find the reproduced Firefox add-on at:
 
@@ -62,7 +63,7 @@ No npm packages or third-party JavaScript dependencies are required. Node.js is 
    dist/GNS-Downloader-Firefox-1.4.4.xpi
    ```
 
-   The Chrome package is also written to `dist/GNS-Downloader-Chrome-1.4.0.zip`.
+   The Chrome package is also written to `dist/GNS-Downloader-Chrome-1.4.4.zip`.
 
 To put build outputs somewhere else, pass an output directory, for example `./build.sh /tmp/gns-output`.
 
