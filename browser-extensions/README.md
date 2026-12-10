@@ -1,6 +1,6 @@
 # GNS Downloader Browser Extensions 1.4.4
 
-Official Chrome and Firefox companion extensions for **GNS Downloader 6.53 or newer**. Both browser packages are versioned **1.4.4**.
+Official Chrome and Firefox companion extensions for **GNS Downloader 6.57 or newer**. Both browser packages are versioned **1.4.4**. [Download the approved 1.4.4 archive ZIP](https://github.com/meicamghe/FDMX/blob/main/browser-extensions/GNS-Downloader-browser-extensions-1.4.4-final.zip).
 
 ## What's included in 1.4.4
 
@@ -15,7 +15,7 @@ Official Chrome and Firefox companion extensions for **GNS Downloader 6.53 or ne
 
 ## Desktop requirement
 
-Install **GNS Downloader 6.53 or newer**. The desktop app registers the `gnsdownloader://` URL protocol and exposes a loopback-only bridge on `127.0.0.1:38471`.
+Install **GNS Downloader 6.57 or newer**. The desktop app registers the `gnsdownloader://` URL protocol and exposes a loopback-only bridge on `127.0.0.1:38471`.
 
 The first time a browser opens the external protocol, the browser or operating system may ask permission to open GNS Downloader. Approve that one-time prompt.
 
