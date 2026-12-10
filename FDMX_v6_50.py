@@ -86,7 +86,7 @@ _UI_TRANSLATION_KEYS = [
   "Start",
   "Open",
   "Close",
-  "Open containing folder",
+  "Show in Folder",
   "Maximum simultaneous downloads:",
   "Download parts per file (1–16):",
   "Speed limit per file (KB/s, 0 = unlimited):",
@@ -688,7 +688,7 @@ _UI_TRANSLATION_ROWS = {
 UI_TRANSLATIONS = {language: dict(zip(_UI_TRANSLATION_KEYS, values)) for language, values in _UI_TRANSLATION_ROWS.items()}
 
 APP_NAME = "GNS Downloader"
-APP_VERSION = "6.55"
+APP_VERSION = "6.56"
 CONNECTIONS = 8
 MAX_PARTS = 16
 CHUNK_SIZE = 64 * 1024
@@ -1954,7 +1954,7 @@ class DownloadDetailsDialog(QDialog):
         self.retry_btn = QPushButton("Retry")
         self.start_btn = QPushButton("Start")
         self.open_btn = QPushButton("Open")
-        self.open_folder_btn = QPushButton("Open containing folder")
+        self.open_folder_btn = QPushButton("Show in Folder")
         self.close_btn = QPushButton("Close")
         self.start_btn.clicked.connect(self.start_download)
         self.pause_btn.clicked.connect(self.pause_download)
@@ -5701,7 +5701,7 @@ class FDMX(QWidget):
         delete_file_action.triggered.connect(self.delete_file_selected)
 
         menu.addSeparator()
-        folder_action = menu.addAction("Open containing folder")
+        folder_action = menu.addAction("Show in Folder")
         folder_action.triggered.connect(self.open_folder)
 
         copy_url_action = menu.addAction("Copy download URL")
@@ -6985,27 +6985,54 @@ class FDMX(QWidget):
                     subprocess.Popen(["open", "-R", target])
                 else:
                     subprocess.Popen(["open", target])
-            elif is_file and shutil.which("gdbus"):
-                # FileManager1.ShowItems asks GNOME, KDE and compatible managers
-                # to reveal the exact file rather than merely opening its parent.
-                file_uri = QUrl.fromLocalFile(target).toString()
-                subprocess.Popen([
-                    "gdbus", "call", "--session", "--dest", "org.freedesktop.FileManager1",
-                    "--object-path", "/org/freedesktop/FileManager1",
-                    "--method", "org.freedesktop.FileManager1.ShowItems",
-                    "['" + file_uri.replace("'", "%27") + "']", ""
-                ], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-            elif is_file:
-                manager = next((name for name in ("nautilus", "dolphin", "thunar", "nemo")
-                                if shutil.which(name)), "")
-                if manager:
-                    subprocess.Popen([manager, "--select", target], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-                else:
-                    subprocess.Popen(["xdg-open", os.path.dirname(target)])
             else:
-                subprocess.Popen(["xdg-open", target])
+                # Linux file managers differ in their support for selecting a file.
+                # Try the freedesktop FileManager1 D-Bus API first, then native
+                # --select options, and finally open the containing directory.
+                folder = os.path.dirname(target) if is_file else target
+                revealed = False
+                if is_file and shutil.which("gdbus"):
+                    file_uri = QUrl.fromLocalFile(target).toString()
+                    try:
+                        result = subprocess.run(
+                            [
+                                "gdbus", "call", "--session", "--dest",
+                                "org.freedesktop.FileManager1",
+                                "--object-path", "/org/freedesktop/FileManager1",
+                                "--method", "org.freedesktop.FileManager1.ShowItems",
+                                "[" + repr(file_uri) + "]", ""
+                            ],
+                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                            timeout=8, check=False
+                        )
+                        revealed = result.returncode == 0
+                    except (OSError, subprocess.TimeoutExpired):
+                        revealed = False
+                if not revealed and is_file:
+                    for manager in ("nautilus", "dolphin", "thunar", "nemo"):
+                        executable = shutil.which(manager)
+                        if not executable:
+                            continue
+                        try:
+                            result = subprocess.run(
+                                [executable, "--select", target],
+                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                                timeout=8, check=False
+                            )
+                            if result.returncode == 0:
+                                revealed = True
+                                break
+                        except (OSError, subprocess.TimeoutExpired):
+                            continue
+                if not revealed:
+                    folder_url = QUrl.fromLocalFile(os.path.abspath(folder))
+                    if not QDesktopServices.openUrl(folder_url):
+                        subprocess.Popen(
+                            ["xdg-open", folder],
+                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
+                        )
         except OSError as exc:
-            QMessageBox.warning(self, "Open containing folder", str(exc))
+            QMessageBox.warning(self, "Show in Folder", str(exc))
 
     def timerEvent(self, event):
         self.schedule_downloads()
