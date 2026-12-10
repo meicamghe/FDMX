@@ -25,6 +25,8 @@ command -v python3 >/dev/null 2>&1 || {
 for browser in chrome firefox; do
   EXT="$ROOT/$browser"
   test -f "$EXT/manifest.json"
+  test -f "$EXT/options.html"
+  test -f "$EXT/options.js"
   test -f "$EXT/icons/gns-downloader.svg"
 
   # PNG icons are reproducible build outputs. The SVG is the editable source.
@@ -40,7 +42,7 @@ manifest_path = pathlib.Path(sys.argv[1])
 browser = sys.argv[2]
 manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
 assert manifest.get("name") == "GNS Downloader", "Unexpected extension name"
-assert manifest.get("version") == "1.3.0", "Unexpected extension version"
+assert manifest.get("version") == "1.4.0", "Unexpected extension version"
 for size in (16, 32, 48, 128):
     icon = manifest_path.parent / "icons" / f"gns-downloader-{size}.png"
     assert icon.is_file(), f"Missing generated icon: {icon}"
@@ -49,21 +51,21 @@ if browser == "firefox":
 PY
 
   # Syntax-check the original, readable JavaScript files; no transpilation or bundling.
-  for source in github-auth.js background.js popup.js media-detect.js; do
+  for source in github-auth.js background.js popup.js media-detect.js options.js; do
     node --check "$EXT/$source"
   done
 done
 
 mkdir -p "$OUT"
-rm -f "$OUT/GNS-Downloader-Chrome-1.3.0.zip" "$OUT/GNS-Downloader-Firefox-1.3.0.xpi"
+rm -f "$OUT/GNS-Downloader-Chrome-1.4.0.zip" "$OUT/GNS-Downloader-Firefox-1.4.0.xpi"
 (
   cd "$ROOT/chrome"
-  zip -X -r "$OUT/GNS-Downloader-Chrome-1.3.0.zip" .
+  zip -X -r "$OUT/GNS-Downloader-Chrome-1.4.0.zip" .
 )
 (
   cd "$ROOT/firefox"
-  zip -X -r "$OUT/GNS-Downloader-Firefox-1.3.0.xpi" .
+  zip -X -r "$OUT/GNS-Downloader-Firefox-1.4.0.xpi" .
 )
 
 echo "Build complete:"
-ls -lh "$OUT/GNS-Downloader-Chrome-1.3.0.zip" "$OUT/GNS-Downloader-Firefox-1.3.0.xpi"
+ls -lh "$OUT/GNS-Downloader-Chrome-1.4.0.zip" "$OUT/GNS-Downloader-Firefox-1.4.0.xpi"
