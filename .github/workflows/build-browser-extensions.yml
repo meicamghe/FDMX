@@ -54,7 +54,7 @@ jobs:
               root = Path("browser-extensions") / browser
               manifest = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
               assert manifest["name"] == "GNS Downloader"
-              expected_version = "1.4.4" if browser == "firefox" else "1.4.0"
+              expected_version = "1.4.4"
               assert manifest["version"] == expected_version
               assert "storage" in manifest["permissions"]
               assert manifest["options_ui"]["page"] == "options.html"
@@ -65,8 +65,8 @@ jobs:
               for size in (16, 32, 48, 128):
                   assert (root / "icons" / f"gns-downloader-{size}.png").is_file()
           PY
-      - name: Package Chrome extension 1.4.0
-        run: cd browser-extensions/chrome && zip -r ../../GNS-Downloader-Chrome-1.4.0.zip .
+      - name: Package Chrome extension 1.4.4
+        run: cd browser-extensions/chrome && zip -r ../../GNS-Downloader-Chrome-1.4.4.zip .
       - name: Package Firefox extension 1.4.4
         run: cd browser-extensions/firefox && zip -r ../../GNS-Downloader-Firefox-1.4.4.xpi .
       - name: Create and verify Mozilla AMO source archive
@@ -85,7 +85,7 @@ jobs:
           test -f "$source_check/chrome/manifest.json"
           bash "$source_check/build.sh" "$source_check/rebuilt"
           test -s "$source_check/rebuilt/GNS-Downloader-Firefox-1.4.4.xpi"
-          test -s "$source_check/rebuilt/GNS-Downloader-Chrome-1.4.0.zip"
+          test -s "$source_check/rebuilt/GNS-Downloader-Chrome-1.4.4.zip"
           archive_size="$(stat -c %s GNS-Downloader-AMO-Source-1.4.4.zip)"
           test "$archive_size" -lt 209715200
           echo "Verified AMO source archive: $archive_size bytes"
@@ -94,6 +94,6 @@ jobs:
         with:
           name: GNS-Downloader-browser-extensions-1.4.4
           path: |
-            GNS-Downloader-Chrome-1.4.0.zip
+            GNS-Downloader-Chrome-1.4.4.zip
             GNS-Downloader-Firefox-1.4.4.xpi
             GNS-Downloader-AMO-Source-1.4.4.zip
