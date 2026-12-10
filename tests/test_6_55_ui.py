@@ -1,4 +1,4 @@
-"""Static regression checks for the GNS Downloader 6.56 UI changes."""
+"""Static regression checks for the GNS Downloader 6.57 UI changes."""
 from pathlib import Path
 import ast
 import unittest
@@ -10,7 +10,7 @@ class Ui656RegressionTests(unittest.TestCase):
     def test_version_and_locales(self):
         tree = ast.parse(TEXT)
         version = next(node.value.value for node in tree.body if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == "APP_VERSION" for t in node.targets))
-        self.assertEqual(version, "6.56")
+        self.assertEqual(version, "6.57")
         for locale in ("fa", "ar", "fr", "de", "zh_CN", "ja", "es", "ru", "tr"):
             self.assertIn(f'"{locale}"', TEXT)
 
@@ -31,8 +31,12 @@ class Ui656RegressionTests(unittest.TestCase):
         self.assertIn("for manager in (\"nautilus\", \"dolphin\", \"thunar\", \"nemo\")", TEXT)
         self.assertIn("[\"xdg-open\", folder]", TEXT)
 
-    def test_about_contains_project_link_and_compact_buttons(self):
-        self.assertIn("https://github.com/meicamghe/FDMX", TEXT)
+    def test_about_is_clean_and_github_is_in_help(self):
+        about_start = TEXT.index("    def show_about(self):")
+        about_end = TEXT.index("    def check_for_updates(self):", about_start)
+        about = TEXT[about_start:about_end]
+        self.assertNotIn("GitHub project", about)
+        self.assertIn('help_menu.addAction("GitHub Project"', TEXT)
         self.assertIn("padding: 5px 10px", TEXT)
 
 if __name__ == "__main__":
