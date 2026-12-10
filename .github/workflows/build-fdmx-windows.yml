@@ -7,7 +7,6 @@ on:
       - main
       - release/6.56-show-in-folder
       - release/6.57-download-management
-      - release/6.57-finalization
       - feature/fdmx-6.22-advanced-fingerprinting
       - feature/fdmx-6.40-github-updater-ubuntu-theme
       - fix/http-download-compatibility
