@@ -1174,7 +1174,11 @@ class DownloadWorker(QThread):
         count = max(1, min(MAX_PARTS, int(count)))
         with self.lock:
             current = int(self.part_count or self.configured_part_count)
-            if not self._segmented_download_active or count <= current:
+            if (
+                not self._segmented_download_active
+                or self._reconfigure_event.is_set()
+                or count <= current
+            ):
                 return False
             self.requested_part_count = count
             self._reconfigure_event.set()
@@ -2272,6 +2276,7 @@ class DownloadDetailsDialog(QDialog):
             and current_connections < max_connections
             and task.get("worker") is not None
             and hasattr(task.get("worker"), "set_connection_count")
+            and not task.get("worker")._reconfigure_event.is_set()
         )
         self.connection_count.setEnabled(can_increase)
         self.increase_connections_btn.setEnabled(can_increase and self.connection_count.value() > current_connections)
