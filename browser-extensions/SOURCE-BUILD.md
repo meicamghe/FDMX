@@ -1,4 +1,6 @@
-# Mozilla AMO source submission — GNS Downloader Firefox 1.3.0
+# Archived source snapshot — GNS Downloader Firefox 1.3.0
+
+This document describes the archived 1.3.0 source snapshot only. It is not the source/build recipe for the separately maintained 1.4.4 archive. Do not label outputs from this directory as 1.4.4.
 
 This source bundle contains the original, readable Firefox extension source and the build procedure used to create the submitted XPI. It also includes the matching Chrome source because both browser targets share the same implementation and icon artwork.
 

@@ -1,6 +1,6 @@
-# Proxy support in GNS Downloader v6.46
+# Proxy support in GNS Downloader 6.57
 
-FDMX v6.46 supports the following proxy URI schemes:
+GNS Downloader 6.57 supports the following proxy URI schemes:
 
 - `http://host:port` and `https://host:port`
 - `socks4://host:port` and `socks4a://host:port`

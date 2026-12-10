@@ -6,6 +6,8 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = (ROOT / "FDMX_v6_50.py").read_text(encoding="utf-8")
 WINDOWS_WORKFLOW = (ROOT / ".github/workflows/build-fdmx-windows.yml").read_text(encoding="utf-8")
+LINUX_WORKFLOW = (ROOT / ".github/workflows/build-fdmx-linux.yml").read_text(encoding="utf-8")
+WINDOWS_INSTALLER = (ROOT / "installer/FDMX.iss").read_text(encoding="utf-8")
 
 
 class AutoStartAndPackageSizeTests(unittest.TestCase):
@@ -34,9 +36,13 @@ class AutoStartAndPackageSizeTests(unittest.TestCase):
 
     def test_windows_release_assets_are_limited_to_50_mib(self):
         self.assertIn("$limit = 50MB", WINDOWS_WORKFLOW)
-        self.assertIn("GNS-Downloader-Setup-6.55.exe", WINDOWS_WORKFLOW)
-        self.assertIn("GNS-Downloader-Portable-v6.55-Windows-x64.zip", WINDOWS_WORKFLOW)
+        self.assertIn("GNS-Downloader-Setup-6.57.exe", WINDOWS_WORKFLOW)
+        self.assertIn("GNS-Downloader-Portable-v6.57-Windows-x64.zip", WINDOWS_WORKFLOW)
         self.assertIn("if ($file.Length -gt $limit)", WINDOWS_WORKFLOW)
+        self.assertIn("Version: 6.57", LINUX_WORKFLOW)
+        self.assertIn("GNS-Downloader-6.57-amd64.deb", LINUX_WORKFLOW)
+        self.assertIn("GNS-Downloader-Linux-DEB-v6.57", LINUX_WORKFLOW)
+        self.assertIn('#define AppVersion "6.57"', WINDOWS_INSTALLER)
 
 
 if __name__ == "__main__":
