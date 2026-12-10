@@ -172,7 +172,7 @@ _UI_TRANSLATION_ROWS = {
     "اوبونتو یارو",
     "فلوئنت ویندوز ۱۱",
     "نورد",
-    "دراکولا"
+    "دراکولا",
     "اتصال‌های فعال (افزایش تا ۱۶):",
     "افزایش اتصال‌ها"
   ],
@@ -238,7 +238,7 @@ _UI_TRANSLATION_ROWS = {
     "Ubuntu Yaru",
     "Windows 11 Fluent",
     "Nord",
-    "Dracula"
+    "Dracula",
     "الاتصالات النشطة (زيادة حتى 16):",
     "زيادة الاتصالات"
   ],
@@ -304,7 +304,7 @@ _UI_TRANSLATION_ROWS = {
     "Ubuntu Yaru",
     "Windows 11 Fluent",
     "Nord",
-    "Dracula"
+    "Dracula",
     "Connexions actives (augmenter jusqu’à 16) :",
     "Augmenter les connexions"
   ],
@@ -370,7 +370,7 @@ _UI_TRANSLATION_ROWS = {
     "Ubuntu Yaru",
     "Windows 11 Fluent",
     "Nord",
-    "Dracula"
+    "Dracula",
     "Aktive Verbindungen (bis 16 erhöhen):",
     "Verbindungen erhöhen"
   ],
@@ -436,7 +436,7 @@ _UI_TRANSLATION_ROWS = {
     "Ubuntu Yaru",
     "Windows 11 Fluent",
     "Nord",
-    "Dracula"
+    "Dracula",
     "活动连接数（可增加至 16）：",
     "增加连接数"
   ],
@@ -502,7 +502,7 @@ _UI_TRANSLATION_ROWS = {
     "Ubuntu Yaru",
     "Windows 11 Fluent",
     "Nord",
-    "Dracula"
+    "Dracula",
     "アクティブ接続数（最大16まで増加）：",
     "接続数を増やす"
   ],
@@ -568,7 +568,7 @@ _UI_TRANSLATION_ROWS = {
     "Ubuntu Yaru",
     "Windows 11 Fluent",
     "Nord",
-    "Dracula"
+    "Dracula",
     "Conexiones activas (aumentar hasta 16):",
     "Aumentar conexiones"
   ],
@@ -634,7 +634,7 @@ _UI_TRANSLATION_ROWS = {
     "Ubuntu Yaru",
     "Windows 11 Fluent",
     "Nord",
-    "Dracula"
+    "Dracula",
     "Активные соединения (увеличить до 16):",
     "Увеличить число соединений"
   ],
@@ -700,7 +700,7 @@ _UI_TRANSLATION_ROWS = {
     "Ubuntu Yaru",
     "Windows 11 Fluent",
     "Nord",
-    "Dracula"
+    "Dracula",
     "Etkin bağlantılar (16'ya kadar artır):",
     "Bağlantıları artır"
   ]
