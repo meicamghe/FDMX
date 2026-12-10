@@ -252,9 +252,8 @@ python FDMX_v6_50.py
 
 ### نصب در Chrome
 
-1. [Workflow ساخت افزونه‌ها](https://github.com/meicamghe/FDMX/actions/workflows/build-browser-extensions.yml) را باز کنید.
-2. آخرین اجرای موفق را انتخاب و بسته [1.4.4](https://github.com/meicamghe/FDMX/blob/main/browser-extensions/GNS-Downloader-browser-extensions-1.4.4-final.zip) را دانلود کنید.
-3. ZIP اصلی را استخراج کنید؛ سپس فایل ZIP مخصوص Chrome را از داخل آرشیو 1.4.4 استخراج کنید.
+1. بسته [افزونه نسخه 1.4.4](https://github.com/meicamghe/FDMX/blob/main/browser-extensions/GNS-Downloader-browser-extensions-1.4.4-final.zip) را دانلود کنید.
+2. ZIP اصلی را استخراج کنید؛ سپس فایل ZIP مخصوص Chrome را از داخل آرشیو 1.4.4 استخراج کنید.
 4. در Chrome وارد `chrome://extensions` شوید و **Developer mode** را روشن کنید.
 5. روی **Load unpacked** بزنید و پوشه‌ای را انتخاب کنید که فایل `manifest.json` افزونه داخل آن است.
 
