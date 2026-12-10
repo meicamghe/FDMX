@@ -56,7 +56,7 @@
   }
   function detect(){
     if(!enabled||dismissedHref===location.href)return;
-    if(isYouTube&&(/(?:^|\/)(watch|shorts|live|embed)(?:\/|$)/.test(location.pathname)||/(^|\.)youtu\.be$/i.test(location.hostname)){if(!document.getElementById("gns-downloader-media-panel"))youtubePanel();return;}
+    if(isYouTube&&(/(?:^|\/)(watch|shorts|live|embed)(?:\/|$)/.test(location.pathname)||/(^|\.)youtu\.be$/i.test(location.hostname))){if(!document.getElementById("gns-downloader-media-panel"))youtubePanel();return;}
     const items=inventory();if(!items.length)return;const signature=items.map(x=>x.url||x.name).sort().join("|");if(signature!==renderedSignature)showItems(items,signature);
   }
   document.addEventListener("click",event=>{if(!enabled||event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;const a=event.target&&event.target.closest?event.target.closest("a[href]"):null;if(!a)return;const url=direct(a.href);if(!url)return;const path=new URL(url).pathname;if(!a.hasAttribute("download")&&!files.test(path))return;event.preventDefault();event.stopImmediatePropagation();request({type:"GNS_SEND_URL",url}).then(r=>{if(!r||!r.ok){console.warn("GNS Downloader handoff failed; returning to browser.",r&&r.error);location.assign(url);}});},true);
