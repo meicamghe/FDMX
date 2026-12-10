@@ -225,9 +225,8 @@ python FDMX_v6_50.py
 
 ### دریافت و نصب افزونه Chrome
 
-1. [گردش‌کار ساخت افزونه مرورگر](https://github.com/meicamghe/FDMX/actions/workflows/build-browser-extensions.yml) را باز کنید و آخرین اجرای موفق را انتخاب کنید.
-2. فایل بسته [افزونه نسخه 1.4.4](https://github.com/meicamghe/FDMX/blob/main/browser-extensions/GNS-Downloader-browser-extensions-1.4.4-final.zip) را دریافت و استخراج کنید.
-3. ZIP افزونه Chrome موجود در بسته 1.4.4 را استخراج کنید.
+1. آرشیو رسمی [افزونه نسخه 1.4.4](https://github.com/meicamghe/FDMX/blob/main/browser-extensions/GNS-Downloader-browser-extensions-1.4.4-final.zip) را دریافت و استخراج کنید.
+2. ZIP افزونه Chrome موجود در بسته 1.4.4 را استخراج کنید.
 4. در نوار نشانی Chrome عبارت `chrome://extensions` را باز کنید و **Developer mode** را فعال کنید.
 5. روی **Load unpacked** کلیک کنید و پوشه استخراج‌شده افزونه Chrome را که فایل `manifest.json` در آن قرار دارد انتخاب کنید.
 
