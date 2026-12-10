@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "GNS Downloader",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "Automatically hands browser downloads to GNS Downloader and offers user-controlled media detection.",
   "permissions": [
     "contextMenus",
