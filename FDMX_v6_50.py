@@ -1767,6 +1767,7 @@ class DownloadWorker(QThread):
                         try:
                             self.download_multi(destination, total)
                         except RangeNotSupportedError:
+                            self._reconfigure_event.clear()
                             # The initial probe can succeed while later byte ranges
                             # are blocked by a CDN/proxy. Fall back to a clean stream.
                             self.state.emit("Range unavailable; using single connection")
@@ -2060,6 +2061,18 @@ class DownloadDetailsDialog(QDialog):
         self.progress_bar.setMinimumHeight(22)
         layout.addWidget(self.progress_bar)
 
+        connection_row = QHBoxLayout()
+        connection_row.addWidget(QLabel("Active connections (increase up to 16):"))
+        self.connection_count = QSpinBox()
+        self.connection_count.setRange(1, MAX_PARTS)
+        self.connection_count.setValue(max(1, int(task.get("parts_count") or connections)))
+        self.increase_connections_btn = QPushButton("Increase connections")
+        self.increase_connections_btn.clicked.connect(self.increase_connections)
+        connection_row.addWidget(self.connection_count)
+        connection_row.addWidget(self.increase_connections_btn)
+        connection_row.addStretch(1)
+        layout.addLayout(connection_row)
+
         actions = QHBoxLayout()
         self.pause_btn = QPushButton("Pause")
         self.resume_btn = QPushButton("Resume")
@@ -2162,6 +2175,19 @@ class DownloadDetailsDialog(QDialog):
         self.parent_window.start_queue()
         self.refresh_data()
 
+    def increase_connections(self):
+        task = self.task
+        worker = task.get("worker")
+        requested = int(self.connection_count.value())
+        current = int(task.get("parts_count") or self.connections)
+        if not worker or requested <= current:
+            return
+        if worker.set_connection_count(requested):
+            self.increase_connections_btn.setEnabled(False)
+            self.parent_window.status.setText(
+                f"Reconfiguring download from {current} to {requested} connections…"
+            )
+
     def pause_download(self):
         task = self.task
         worker = task.get("worker")
@@ -2210,6 +2236,20 @@ class DownloadDetailsDialog(QDialog):
         self.close_btn.setVisible(True)
         self.post_action_enabled.setEnabled(not completed)
         self.post_action.setEnabled(not completed and self.post_action_enabled.isChecked())
+        current_connections = max(1, int(task.get("parts_count") or self.connections))
+        self.connection_count.blockSignals(True)
+        self.connection_count.setValue(current_connections)
+        self.connection_count.blockSignals(False)
+        can_increase = (
+            task.get("kind") != "torrent"
+            and status == "Downloading"
+            and int(task.get("total") or 0) > 1
+            and current_connections < MAX_PARTS
+            and task.get("worker") is not None
+            and hasattr(task.get("worker"), "set_connection_count")
+        )
+        self.connection_count.setEnabled(can_increase)
+        self.increase_connections_btn.setEnabled(can_increase and self.connection_count.value() > current_connections)
         self.start_btn.setVisible(not completed and status in ("Ready", "Checking metadata"))
         self.start_btn.setEnabled(status == "Ready")
         self.pause_btn.setEnabled(status in ("Downloading", "Checking server", "Seeding"))
