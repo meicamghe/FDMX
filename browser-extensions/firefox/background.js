@@ -156,6 +156,32 @@ chrome.downloads.onCreated.addListener(async item => {
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (!message || !message.type) return false;
+  if (message.type === "GNS_MEDIA_DETAILS") {
+    (async () => {
+      try {
+        const url = new URL(message.url);
+        if (!/^https?:$/.test(url.protocol)) throw new Error("Unsupported media URL");
+        let response = await fetch(url.href, {method:"HEAD", redirect:"follow", credentials:"omit", cache:"no-store"});
+        if (!response.ok || !response.headers.get("content-length")) {
+          response = await fetch(url.href, {method:"GET", headers:{"Range":"bytes=0-0"}, redirect:"follow", credentials:"omit", cache:"no-store"});
+        }
+        const headers = response.headers;
+        const disposition = headers.get("content-disposition") || "";
+        const utf = disposition.match(/filename\\*=UTF-8''([^;]+)/i);
+        const plain = disposition.match(/filename="?([^";]+)"?/i);
+        let name = "";
+        try { name = utf ? decodeURIComponent(utf[1]) : (plain ? plain[1] : ""); } catch (_) {}
+        const finalUrl = response.url || url.href;
+        const pathname = new URL(finalUrl).pathname;
+        const extension = (pathname.match(/\\.([a-z0-9]+)$/i) || [])[1] || "";
+        const mime = (headers.get("content-type") || "").split(";")[0];
+        sendResponse({ok:true,name:name || decodeURIComponent(pathname.split("/").pop() || "media"),format:(mime || extension || "Unknown").toUpperCase(),size:Number(headers.get("content-length") || 0) || null});
+      } catch (error) {
+        sendResponse({ok:false,error:error.message || "Media metadata unavailable"});
+      }
+    })();
+    return true;
+  }
   if (message.type === "GNS_SEND_URL") {
     sendOrLaunch(message.url).then(ok => sendResponse({ok})).catch(error => sendResponse({ok: false, error: error.message}));
     return true;
