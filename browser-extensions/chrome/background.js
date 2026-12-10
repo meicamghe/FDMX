@@ -3,6 +3,7 @@ const API = "http://127.0.0.1:38471";
 const MENU_LINK = "gns-download-link";
 const MENU_PAGE = "gns-download-page";
 const MENU_SELECTION = "gns-download-selection";
+const MENU_MEDIA = "gns-media-detection-toggle";
 
 async function resolveUrl(url) {
   let resolvedUrl = "";
@@ -92,20 +93,30 @@ async function sendOrLaunch(url) {
 
 function createMenus() {
   chrome.contextMenus.removeAll(() => {
-    chrome.contextMenus.create({
-      id: MENU_LINK,
-      title: "Download with GDM",
-      contexts: ["link", "image", "video", "audio"]
-    });
-    chrome.contextMenus.create({
-      id: MENU_PAGE,
-      title: "Send page to GNS Downloader",
-      contexts: ["page"]
-    });
-    chrome.contextMenus.create({
-      id: MENU_SELECTION,
-      title: "Download selected URL with GNS Downloader",
-      contexts: ["selection"]
+    chrome.storage.sync.get("gnsMediaDetectionEnabled", value => {
+      const mediaEnabled = value.gnsMediaDetectionEnabled !== false;
+      chrome.contextMenus.create({
+        id: MENU_LINK,
+        title: "Download with GDM",
+        contexts: ["link", "image", "video", "audio"]
+      });
+      chrome.contextMenus.create({
+        id: MENU_PAGE,
+        title: "Send page to GNS Downloader",
+        contexts: ["page"]
+      });
+      chrome.contextMenus.create({
+        id: MENU_SELECTION,
+        title: "Download selected URL with GNS Downloader",
+        contexts: ["selection"]
+      });
+      chrome.contextMenus.create({
+        id: MENU_MEDIA,
+        title: "Enable media detection on websites",
+        type: "checkbox",
+        checked: mediaEnabled,
+        contexts: ["all"]
+      });
     });
   });
 }
@@ -120,6 +131,19 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
   if (info.menuItemId === MENU_LINK) sendOrLaunch(info.linkUrl || info.srcUrl);
   if (info.menuItemId === MENU_PAGE) sendOrLaunch(info.pageUrl || (tab && tab.url));
   if (info.menuItemId === MENU_SELECTION) sendOrLaunch((info.selectionText || "").trim());
+  if (info.menuItemId === MENU_MEDIA) {
+    chrome.storage.sync.set({gnsMediaDetectionEnabled: !!info.checked});
+  }
+});
+
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area !== "sync" || !changes.gnsMediaDetectionEnabled) return;
+  chrome.contextMenus.update(MENU_MEDIA, {
+    checked: changes.gnsMediaDetectionEnabled.newValue !== false
+  }, () => {
+    // The menu may not exist yet during extension startup.
+    void chrome.runtime.lastError;
+  });
 });
 
 chrome.downloads.onCreated.addListener(async item => {
@@ -157,6 +181,35 @@ chrome.downloads.onCreated.addListener(async item => {
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (!message || !message.type) return false;
+  if (message.type === "GNS_MEDIA_DETAILS") {
+    (async () => {
+      try {
+        const url = new URL(message.url);
+        if (!/^https?:$/.test(url.protocol)) throw new Error("Unsupported media URL");
+        let response = await fetch(url.href, {method:"HEAD", redirect:"follow", credentials:"omit", cache:"no-store"});
+        if (!response.ok || !response.headers.get("content-length")) {
+          response = await fetch(url.href, {method:"GET", headers:{"Range":"bytes=0-0"}, redirect:"follow", credentials:"omit", cache:"no-store"});
+        }
+        if (!response.ok) throw new Error("Media server did not provide metadata");
+        const headers = response.headers;
+        const disposition = headers.get("content-disposition") || "";
+        const utf = disposition.match(/filename\*=UTF-8''([^;]+)/i);
+        const plain = disposition.match(/filename="?([^";]+)"?/i);
+        let name = "";
+        try { name = utf ? decodeURIComponent(utf[1]) : (plain ? plain[1] : ""); } catch (_) {}
+        const finalUrl = response.url || url.href;
+        const pathname = new URL(finalUrl).pathname;
+        const extension = (pathname.match(/\.([a-z0-9]+)$/i) || [])[1] || "";
+        const mime = (headers.get("content-type") || "").split(";")[0];
+        const range = (headers.get("content-range") || "").match(/\/(\d+)$/);
+        const size = range ? Number(range[1]) : (Number(headers.get("content-length") || 0) || null);
+        sendResponse({ok:true,name:name || decodeURIComponent(pathname.split("/").pop() || "media"),format:(mime || extension || "Unknown").toUpperCase(),size});
+      } catch (error) {
+        sendResponse({ok:false,error:error.message || "Media metadata unavailable"});
+      }
+    })();
+    return true;
+  }
   if (message.type === "GNS_SEND_URL") {
     sendOrLaunch(message.url).then(ok => sendResponse({ok})).catch(error => sendResponse({ok: false, error: error.message}));
     return true;

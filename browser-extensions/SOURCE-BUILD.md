@@ -1,15 +1,16 @@
-# Mozilla AMO source submission — GNS Downloader Firefox 1.3.0
+# GNS Downloader browser extension source build — Chrome and Firefox 1.4.4
 
-This source bundle contains the original, readable Firefox extension source and the build procedure used to create the submitted XPI. It also includes the matching Chrome source because both browser targets share the same implementation and icon artwork.
+This source bundle contains the original, readable source for both browser targets and the reproducible build procedure. Chrome and Firefox use browser-specific manifests and background scripts, with matching user-facing media detection and popup behavior.
 
 ## Reproduction target
 
-- Firefox add-on: **GNS Downloader**
-- Version: **1.3.0**
+- Browser extensions: **GNS Downloader** (Chrome and Firefox)
+- Version: **1.4.4** for both browser targets
 - Gecko add-on ID: `fdmx-browser@gns.local`
-- Output: `dist/GNS-Downloader-Firefox-1.3.0.xpi`
+- Firefox output: `dist/GNS-Downloader-Firefox-1.4.4.xpi`
+- Chrome output: `dist/GNS-Downloader-Chrome-1.4.4.zip`
 
-The XPI is made from the files under `firefox/`. The JavaScript, HTML, CSS and manifest are shipped as readable source; they are not transpiled, concatenated, minified or generated. The PNG icon sizes are build assets rendered from the supplied original SVG artwork.
+The Firefox XPI is made from the files under `firefox/`, and the Chrome ZIP from `chrome/`. The JavaScript, HTML, CSS and manifests are shipped as readable source; they are not transpiled, concatenated, minified or generated. The PNG icon sizes are build assets rendered from the supplied original SVG artwork.
 
 ## Build environment
 
@@ -54,15 +55,15 @@ No npm packages or third-party JavaScript dependencies are required. Node.js is 
    - renders the 16, 32, 48 and 128 pixel PNG icons from each browser target's supplied `icons/gns-downloader.svg`;
    - validates the manifests and required generated icon files;
    - runs `node --check` against each original JavaScript file;
-   - packages the Firefox source directory as an XPI and the Chrome source directory as a ZIP.
+   - packages the Firefox source directory as a 1.4.4 XPI and the matching Chrome source directory as a 1.4.4 ZIP.
 
 6. Find the reproduced Firefox add-on at:
 
    ```
-   dist/GNS-Downloader-Firefox-1.3.0.xpi
+   dist/GNS-Downloader-Firefox-1.4.4.xpi
    ```
 
-   The Chrome package is also written to `dist/GNS-Downloader-Chrome-1.3.0.zip`.
+   The Chrome package is also written to `dist/GNS-Downloader-Chrome-1.4.4.zip`.
 
 To put build outputs somewhere else, pass an output directory, for example `./build.sh /tmp/gns-output`.
 
@@ -71,8 +72,9 @@ To put build outputs somewhere else, pass an output directory, for example `./bu
 - `firefox/manifest.json` — Firefox add-on manifest, permissions and Gecko ID.
 - `firefox/background.js` — browser events, download handoff and local desktop bridge.
 - `firefox/github-auth.js` — GitHub artifact URL resolution through the browser's authenticated session; does not read or export cookies.
-- `firefox/media-detect.js` — page media detection and user-facing media/YouTube panel.
+- `firefox/media-detect.js` — page file/media inventory (including ordinary download links), individual downloads, page-level dismissal, and user-controlled detection toggle.
 - `firefox/popup.html`, `firefox/popup.js` — toolbar popup source.
+- `firefox/options.html`, `firefox/options.js` — extension settings page.
 - `firefox/icons/gns-downloader.svg` — original vector icon source.
 - `firefox/icons/*.png` — rendered icon assets included in the extension package.
 - `chrome/` — corresponding Chrome source and assets.
