@@ -1859,8 +1859,8 @@ class DownloadWorker(QThread):
                 self._write_parts_manifest(temp_folder, total, parts_count)
 
             self.part_count = parts_count
-            self.parts_configured.emit(parts_count)
             self._segmented_download_active = True
+            self.parts_configured.emit(parts_count)
             try:
                 while True:
                     ranges = []
