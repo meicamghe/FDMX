@@ -2,7 +2,7 @@
   "manifest_version": 2,
   "name": "GNS Downloader",
   "version": "1.3.0",
-  "description": "Automatically sends browser downloads to GNS Downloader and offers media and YouTube quality choices.",
+  "description": "Automatically hands browser downloads to GNS Downloader and offers user-controlled media detection.",
   "permissions": [
     "contextMenus",
     "activeTab",
@@ -15,7 +15,8 @@
     "https://*.githubusercontent.com/*",
     "https://*.blob.core.windows.net/*",
     "https://*.amazonaws.com/*",
-    "<all_urls>"
+    "<all_urls>",
+    "storage"
   ],
   "background": {
     "scripts": [
@@ -62,5 +63,9 @@
         ]
       }
     }
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
   }
 }
