@@ -26,6 +26,14 @@ function compareVersions(a,b){
  const aa=versionParts(a),bb=versionParts(b);if(!aa||!bb)return null;
  for(let i=0;i<Math.max(aa.length,bb.length);i++){const x=aa[i]||0,y=bb[i]||0;if(x!==y)return x<y?-1:1;}return 0;
 }
+function showReleaseLink(container,label,url){
+ container.replaceChildren();
+ try{
+  const parsed=new URL(url);
+  if(parsed.origin!=="https://github.com"||!parsed.pathname.startsWith("/meicamghe/FDMX/releases"))throw new Error("Untrusted release URL");
+  const link=document.createElement("a");link.href=parsed.href;link.target="_blank";link.rel="noopener noreferrer";link.textContent=label;container.appendChild(link);
+ }catch(_){container.textContent=label;}
+}
 async function checkDownloaderVersion(){
  const current=document.getElementById("desktopVersion"),offer=document.getElementById("updateOffer");
  let installed=null,latest=null,releaseUrl="https://github.com/meicamghe/FDMX/releases";
@@ -45,7 +53,7 @@ async function checkDownloaderVersion(){
  if(installed&&latest){
   const relation=compareVersions(installed,latest);
   current.textContent="Installed GNS Downloader: v"+installed+" · Latest: v"+latest;
-  if(relation<0)offer.innerHTML='<a href="'+releaseUrl+'" target="_blank" rel="noopener">A newer version is available — view/download v'+latest+'</a>';
+  if(relation<0)showReleaseLink(offer,"A newer version is available — view/download v"+latest,releaseUrl);
   else if(relation===0)offer.textContent="GNS Downloader is up to date.";
   else offer.textContent="Installed build is newer than the latest published release.";
  }else if(installed){
@@ -53,7 +61,7 @@ async function checkDownloaderVersion(){
   offer.textContent="Could not check the latest published version.";
  }else if(latest){
   current.textContent="GNS Downloader is not running or could not be detected.";
-  offer.innerHTML='Latest published version: v'+latest+' · <a href="'+releaseUrl+'" target="_blank" rel="noopener">View download</a>';
+  showReleaseLink(offer,"Latest published version: v"+latest+" · View download",releaseUrl);
  }else{
   current.textContent="Could not detect the desktop app version.";
   offer.textContent="Start GNS Downloader and check your internet connection to compare versions.";
