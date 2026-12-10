@@ -1,6 +1,6 @@
 # GNS Downloader Browser Extension — Privacy Notice
 
-Last updated: 2026-11-26
+Last updated: 2026-12-10
 
 ## What the extension handles
 
