@@ -68,11 +68,7 @@ GNS Downloader یک دانلودمنیجر دسکتاپ مبتنی بر Python �
 
 افزونه مرورگر جداگانه و با نسخه **1.4.4** ارائه می‌شود: [دریافت بسته افزونه](https://github.com/meicamghe/FDMX/blob/main/browser-extensions/GNS-Downloader-browser-extensions-1.4.4-final.zip).
 
-- **[Windows Setup](https://github.com/meicamghe/FDMX/actions/runs/48526930082)** — در بخش Artifacts فایل `GNS-Downloader-Setup-v6.57` را دریافت کنید.
-- **[Windows Portable](https://github.com/meicamghe/FDMX/actions/runs/48526930082)** — فایل `GNS-Downloader-Portable-v6.57` را دریافت کنید.
-- **[Ubuntu/Debian DEB](https://github.com/meicamghe/FDMX/actions/runs/48526930136)** — فایل `GNS-Downloader-Linux-DEB-v6.57` را دریافت کنید.
-
-این Artifactها در تاریخ **۲۴ دسامبر ۲۰۲۶** منقضی می‌شوند. هنوز انتشار دائمی GitHub Release برای 6.57 انجام نشده است. افزونه مرورگر جداگانه است: [دریافت بسته افزونه نسخه 1.4.4](https://github.com/meicamghe/FDMX/blob/main/browser-extensions/GNS-Downloader-browser-extensions-1.4.4-final.zip). برای Firefox از [فهرست Mozilla Add-ons](https://addons.mozilla.org/en-US/firefox/addon/gns-download-manager/) استفاده کنید.
+بسته‌های رسمی دسکتاپ و لینوکس در لینک‌های مستقیم بالا قرار دارند. افزونه مرورگر جداگانه است: [دریافت بسته افزونه نسخه 1.4.4](https://github.com/meicamghe/FDMX/blob/main/browser-extensions/GNS-Downloader-browser-extensions-1.4.4-final.zip). برای Firefox از [فهرست Mozilla Add-ons](https://addons.mozilla.org/en-US/firefox/addon/gns-download-manager/) استفاده کنید.
 
 آپدیتر داخل برنامه برای نسخه نصب‌شده ویندوز طراحی شده است. نسخه Portable و اجرای مستقیم از سورس، صفحه انتشار را باز می‌کنند.
 
