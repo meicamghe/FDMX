@@ -103,11 +103,7 @@ The permanent **GNS Downloader 6.57** release is published. Download the officia
 
 The companion browser extension is distributed separately as version **1.4.4**.
 
-- **[Windows Setup artifact](https://github.com/meicamghe/FDMX/actions/runs/48526930082)** — download `GNS-Downloader-Setup-v6.57` from the run's Artifacts section.
-- **[Windows Portable artifact](https://github.com/meicamghe/FDMX/actions/runs/48526930082)** — download `GNS-Downloader-Portable-v6.57` from the same run.
-- **[Ubuntu/Debian DEB artifact](https://github.com/meicamghe/FDMX/actions/runs/48526930136)** — download `GNS-Downloader-Linux-DEB-v6.57` from the Linux run.
-
-These artifacts expire on **24 December 2026**. A permanent 6.57 GitHub Release has not yet been published. The browser package is separate: [GNS Downloader browser extension 1.4.4](https://github.com/meicamghe/FDMX/blob/main/browser-extensions/GNS-Downloader-browser-extensions-1.4.4-final.zip); Firefox installation uses the [Mozilla Add-ons listing](https://addons.mozilla.org/en-US/firefox/addon/gns-download-manager/).
+The official Windows and Linux packages are linked above. The companion browser package is separate: [GNS Downloader browser extension 1.4.4](https://github.com/meicamghe/FDMX/blob/main/browser-extensions/GNS-Downloader-browser-extensions-1.4.4-final.zip); Firefox installation uses the [Mozilla Add-ons listing](https://addons.mozilla.org/en-US/firefox/addon/gns-download-manager/).
 
 The in-app installer update is intended for the installed Windows build. Portable and source-based copies open the release page so you can replace the folder with the new Portable ZIP.
 
