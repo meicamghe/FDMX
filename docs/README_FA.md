@@ -59,7 +59,14 @@ GNS Downloader یک دانلودمنیجر دسکتاپ مبتنی بر Python �
 
 ## دریافت نسخه 6.57
 
-فایل‌های نسخه 6.57 فعلاً به‌صورت Artifact موقت CI ارائه شده‌اند:
+فایل‌های رسمی نسخه **6.57** منتشر شده‌اند و از لینک‌های مستقیم زیر قابل دریافت هستند:
+
+- **Windows Setup:** [GNS-Downloader-Setup.exe](https://github.com/meicamghe/FDMX/releases/download/6.57/GNS-Downloader-Setup.exe)
+- **Windows Portable:** [GNS-Downloader-Portable-Windows-x64.zip](https://github.com/meicamghe/FDMX/releases/download/6.57/GNS-Downloader-Portable-Windows-x64.zip)
+- **Ubuntu/Debian AMD64:** [GNS-Downloader-6.57-amd64.deb](https://github.com/meicamghe/FDMX/releases/download/6.57/GNS-Downloader-6.57-amd64.deb)
+- **صفحه انتشار و یادداشت‌ها:** [GNS Downloader 6.57 در GitHub](https://github.com/meicamghe/FDMX/releases/tag/6.57)
+
+افزونه مرورگر جداگانه و با نسخه **1.4.4** ارائه می‌شود: [دریافت بسته افزونه](https://github.com/meicamghe/FDMX/blob/main/browser-extensions/GNS-Downloader-browser-extensions-1.4.4-final.zip).
 
 - **[Windows Setup](https://github.com/meicamghe/FDMX/actions/runs/48526930082)** — در بخش Artifacts فایل `GNS-Downloader-Setup-v6.57` را دریافت کنید.
 - **[Windows Portable](https://github.com/meicamghe/FDMX/actions/runs/48526930082)** — فایل `GNS-Downloader-Portable-v6.57` را دریافت کنید.
@@ -71,11 +78,11 @@ GNS Downloader یک دانلودمنیجر دسکتاپ مبتنی بر Python �
 
 ## نصب و اجرای لینوکس (Ubuntu و Debian)
 
-بسته نصب بومی **`.deb` مخصوص Ubuntu و Debian** برای نسخه 6.57 در [Artifact ساخت لینوکس](https://github.com/meicamghe/FDMX/actions/runs/48526930136) قرار دارد. فایل `GNS-Downloader-Linux-DEB-v6.57` را از بخش Artifacts دانلود و استخراج کنید. فعلاً AppImage و Flatpak ارائه نمی‌شوند. برای اجرای برنامه به Wine نیاز ندارید؛ نسخه لینوکس از همان سورس اصلی ساخته می‌شود و تم Ubuntu Yaru را خودکار انتخاب می‌کند.
+بسته نصب بومی **`.deb` مخصوص Ubuntu و Debian** برای نسخه 6.57 از [انتشار رسمی](https://github.com/meicamghe/FDMX/releases/download/6.57/GNS-Downloader-6.57-amd64.deb) قابل دریافت است. برای اجرای برنامه به Wine نیاز ندارید؛ نسخه لینوکس از همان سورس اصلی ساخته می‌شود و تم Ubuntu Yaru را خودکار انتخاب می‌کند. فعلاً AppImage و Flatpak ارائه نمی‌شوند.
 
 ### نصب سریع: بسته آماده لینوکس
 
-بسته آماده **DEB برای معماری AMD64** از [Artifact ساخت لینوکس نسخه 6.57](https://github.com/meicamghe/FDMX/actions/runs/48526930136) قابل دریافت است. فایل را دانلود و با APT نصب کنید؛ برای این روش به Git، Python، محیط مجازی یا Wine نیازی ندارید.
+بسته آماده **DEB برای معماری AMD64** از [انتشار رسمی نسخه 6.57](https://github.com/meicamghe/FDMX/releases/download/6.57/GNS-Downloader-6.57-amd64.deb) قابل دریافت است. فایل را دانلود و با APT نصب کنید؛ برای این روش به Git، Python، محیط مجازی یا Wine نیازی ندارید.
 
 معماری سیستم را بررسی کنید؛ خروجی باید `amd64` باشد:
 
