@@ -94,7 +94,14 @@ The download engine preserves each task's original byte-range map across pause/r
 
 ## Windows and Linux downloads
 
-The current 6.57 Windows and Linux builds are available as temporary GitHub Actions artifacts (not yet permanent Release assets):
+The permanent **GNS Downloader 6.57** release is published. Download the official packages below:
+
+- **Windows Setup:** [GNS-Downloader-Setup.exe](https://github.com/meicamghe/FDMX/releases/download/6.57/GNS-Downloader-Setup.exe)
+- **Windows Portable:** [GNS-Downloader-Portable-Windows-x64.zip](https://github.com/meicamghe/FDMX/releases/download/6.57/GNS-Downloader-Portable-Windows-x64.zip)
+- **Ubuntu/Debian AMD64:** [GNS-Downloader-6.57-amd64.deb](https://github.com/meicamghe/FDMX/releases/download/6.57/GNS-Downloader-6.57-amd64.deb)
+- **All files and release notes:** [GNS Downloader 6.57 — GitHub Release](https://github.com/meicamghe/FDMX/releases/tag/6.57)
+
+The companion browser extension is distributed separately as version **1.4.4**.
 
 - **[Windows Setup artifact](https://github.com/meicamghe/FDMX/actions/runs/48526930082)** — download `GNS-Downloader-Setup-v6.57` from the run's Artifacts section.
 - **[Windows Portable artifact](https://github.com/meicamghe/FDMX/actions/runs/48526930082)** — download `GNS-Downloader-Portable-v6.57` from the same run.
@@ -106,11 +113,11 @@ The in-app installer update is intended for the installed Windows build. Portabl
 
 ## Linux installation (Ubuntu and Debian)
 
-A native **Ubuntu/Debian `.deb` package** for version 6.57 is available in the [successful Linux build](https://github.com/meicamghe/FDMX/actions/runs/48526930136). Download the `GNS-Downloader-Linux-DEB-v6.57` artifact ZIP and extract the DEB package. This is a temporary CI artifact, not a permanent Release asset. An AppImage or Flatpak is not provided yet. You do **not** need Wine. The Linux build uses the same maintained application source and selects the Ubuntu Yaru appearance automatically.
+The native **Ubuntu/Debian AMD64 `.deb` package** for version 6.57 is available directly from the [official release](https://github.com/meicamghe/FDMX/releases/download/6.57/GNS-Downloader-6.57-amd64.deb). You do **not** need Wine. The Linux build uses the same maintained application source and selects the Ubuntu Yaru appearance automatically. An AppImage or Flatpak is not provided yet.
 
 ### Quick install: official Linux package
 
-The v6.57 Linux build provides a ready-to-install **AMD64 `.deb` package** as a GitHub Actions artifact. Download the `GNS-Downloader-Linux-DEB-v6.57` artifact from the [successful Linux build](https://github.com/meicamghe/FDMX/actions/runs/48526930136), extract the ZIP, then install the `.deb` file. This does not require Git, Python, a virtual environment, or Wine.
+The ready-to-install **AMD64 `.deb` package** is published as a permanent asset: [GNS-Downloader-6.57-amd64.deb](https://github.com/meicamghe/FDMX/releases/download/6.57/GNS-Downloader-6.57-amd64.deb). Install it with APT; this does not require Git, Python, a virtual environment, or Wine.
 
 Check the system architecture (it should print `amd64`):
 
