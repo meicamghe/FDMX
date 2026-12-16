@@ -10,6 +10,7 @@ TEXT = SOURCE.read_text(encoding="utf-8")
 class StableDownloadRowTests(unittest.TestCase):
     def test_row_widget_cache_is_initialized(self):
         self.assertIn("self._row_widgets = {}", TEXT)
+        self.assertIn("self._row_widgets.clear()", TEXT)
 
     def test_progress_update_reuses_existing_widgets(self):
         tree = ast.parse(TEXT)
