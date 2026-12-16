@@ -13,7 +13,7 @@ Both browser extensions are version **1.4.5** and are intended for GNS Downloade
 - [Privacy notice](browser-extensions/PRIVACY.md)
 - [Reproducible source-build instructions](browser-extensions/SOURCE-BUILD.md)
 - [Latest browser extension CI artifacts](https://github.com/meicamghe/FDMX/actions/workflows/build-browser-extensions.yml)
-- [1.4.5 release archive (available after publication)](https://github.com/meicamghe/FDMX/releases/download/6.58/GNS-Downloader-browser-extensions-1.4.5-final.zip)
+- [1.4.5 release archive](https://github.com/meicamghe/FDMX/releases/download/6.58/GNS-Downloader-browser-extensions-1.4.5-final.zip)
 - Firefox updates use the existing [Mozilla Add-ons listing](https://addons.mozilla.org/en-US/firefox/addon/gns-download-manager/); Chrome can be loaded unpacked until Chrome Web Store review is complete.
 
 
@@ -49,7 +49,7 @@ The current browser package is **1.4.5**, intended to work with desktop **6.58**
 - **Tools → Install browser extensions…** in the desktop app explains Firefox AMO installation and Chrome Developer mode / Load unpacked installation.
 - The existing Firefox AMO listing and Gecko ID (`fdmx-browser@gns.local`) are retained for an in-place update.
 
-Use the maintained source and [browser extension build workflow](https://github.com/meicamghe/FDMX/actions/workflows/build-browser-extensions.yml) for reproducible 1.4.5 builds, or download the [1.4.5 release archive (after publication)](https://github.com/meicamghe/FDMX/releases/download/6.58/GNS-Downloader-browser-extensions-1.4.5-final.zip).
+Use the maintained source and [browser extension build workflow](https://github.com/meicamghe/FDMX/actions/workflows/build-browser-extensions.yml) for reproducible 1.4.5 builds, or download the [1.4.5 release archive](https://github.com/meicamghe/FDMX/releases/download/6.58/GNS-Downloader-browser-extensions-1.4.5-final.zip).
 
 ### Install Chrome extension
 
@@ -67,7 +67,7 @@ Use the [GNS Download Manager AMO listing](https://addons.mozilla.org/en-US/fire
 - The updater checks published stable releases, selects the highest valid numeric version tag, verifies installer size and a GitHub SHA-256 digest when available, and supports canceling an in-progress installer download.
 - Portable/source builds open the release page; automatic Setup installation is intended for the installed Windows build.
 
-The 6.58 Windows installer, portable ZIP and Ubuntu/Debian package are being built and smoke-tested by CI. They are not considered released until the package workflows pass and the 6.58 release tag is published. Offline regression tests do not replace live YouTube/proxy network tests or manual GUI testing.
+All four 6.58 release assets were built and uploaded by GitHub Actions. Windows installer/portable, Ubuntu/Debian DEB and browser extension bundle are available below. Offline regression tests do not replace live YouTube/proxy network tests or manual GUI testing.
 
 ## What's new in 6.42
 
@@ -95,7 +95,7 @@ The download engine preserves each task's original byte-range map across pause/r
 
 ## Windows and Linux downloads
 
-The **GNS Downloader 6.58 release candidate** is prepared. The official package links below will become active after CI passes and the 6.58 release is published:
+The **GNS Downloader 6.58 release** is published. Download the official packages below:
 
 - **Windows Setup:** [GNS-Downloader-Setup.exe](https://github.com/meicamghe/FDMX/releases/download/6.58/GNS-Downloader-Setup.exe)
 - **Windows Portable:** [GNS-Downloader-Portable-Windows-x64.zip](https://github.com/meicamghe/FDMX/releases/download/6.58/GNS-Downloader-Portable-Windows-x64.zip)
@@ -110,11 +110,11 @@ The in-app installer update is intended for the installed Windows build. Portabl
 
 ## Linux installation (Ubuntu and Debian)
 
-The native **Ubuntu/Debian AMD64 `.deb` package** for version 6.58 will be attached to the [official release](https://github.com/meicamghe/FDMX/releases/download/6.58/GNS-Downloader-6.58-amd64.deb). You do **not** need Wine. The Linux build uses the same maintained application source and selects the Ubuntu Yaru appearance automatically. An AppImage or Flatpak is not provided yet.
+The native **Ubuntu/Debian AMD64 `.deb` package** for version 6.58 is available from the [official release](https://github.com/meicamghe/FDMX/releases/download/6.58/GNS-Downloader-6.58-amd64.deb). You do **not** need Wine. The Linux build uses the same maintained application source and selects the Ubuntu Yaru appearance automatically. An AppImage or Flatpak is not provided yet.
 
 ### Quick install: official Linux package
 
-The ready-to-install **AMD64 `.deb` package** will be published as a permanent release asset: [GNS-Downloader-6.58-amd64.deb](https://github.com/meicamghe/FDMX/releases/download/6.58/GNS-Downloader-6.58-amd64.deb). Install it with APT; this does not require Git, Python, a virtual environment, or Wine.
+The ready-to-install **AMD64 `.deb` package** is published as a permanent release asset: [GNS-Downloader-6.58-amd64.deb](https://github.com/meicamghe/FDMX/releases/download/6.58/GNS-Downloader-6.58-amd64.deb). Install it with APT; this does not require Git, Python, a virtual environment, or Wine.
 
 Check the system architecture (it should print `amd64`):
 
