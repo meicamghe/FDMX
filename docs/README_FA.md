@@ -49,7 +49,7 @@ GNS Downloader یک دانلودمنیجر دسکتاپ مبتنی بر Python �
 
 ## دریافت نسخه 6.58
 
-نام و مسیر بسته‌های رسمی نسخه **6.58** آماده شده است؛ لینک‌های زیر پس از موفقیت CI و انتشار تگ 6.58 فعال خواهند شد:
+نسخهٔ **6.58** منتشر شده و هر چهار بستهٔ رسمی در GitHub Releases قرار دارند. لینک‌های زیر مستقیم هستند:
 
 - **Windows Setup:** [GNS-Downloader-Setup.exe](https://github.com/meicamghe/FDMX/releases/download/6.58/GNS-Downloader-Setup.exe)
 - **Windows Portable:** [GNS-Downloader-Portable-Windows-x64.zip](https://github.com/meicamghe/FDMX/releases/download/6.58/GNS-Downloader-Portable-Windows-x64.zip)
@@ -64,7 +64,7 @@ GNS Downloader یک دانلودمنیجر دسکتاپ مبتنی بر Python �
 
 ## نصب و اجرای لینوکس (Ubuntu و Debian)
 
-بسته نصب بومی **`.deb` مخصوص Ubuntu و Debian** برای نسخه 6.58 پس از موفقیت CI به [انتشار رسمی](https://github.com/meicamghe/FDMX/releases/download/6.58/GNS-Downloader-6.58-amd64.deb) پیوست خواهد شد. برای اجرای برنامه به Wine نیاز ندارید؛ نسخه لینوکس از همان سورس اصلی ساخته می‌شود و تم Ubuntu Yaru را خودکار انتخاب می‌کند. فعلاً AppImage و Flatpak ارائه نمی‌شوند.
+بسته نصب بومی **`.deb` مخصوص Ubuntu و Debian** برای نسخه 6.58 از [انتشار رسمی](https://github.com/meicamghe/FDMX/releases/download/6.58/GNS-Downloader-6.58-amd64.deb) پیوست خواهد شد. برای اجرای برنامه به Wine نیاز ندارید؛ نسخه لینوکس از همان سورس اصلی ساخته می‌شود و تم Ubuntu Yaru را خودکار انتخاب می‌کند. فعلاً AppImage و Flatpak ارائه نمی‌شوند.
 
 ### نصب سریع: بسته آماده لینوکس
 
