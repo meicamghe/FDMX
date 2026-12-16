@@ -1,8 +1,8 @@
-# GNS Downloader Browser Extensions 1.4.4
+# GNS Downloader Browser Extensions 1.4.5
 
-Official Chrome and Firefox companion extensions for **GNS Downloader 6.57 or newer**. Both browser packages are versioned **1.4.4**. [Download the approved 1.4.4 archive ZIP](https://github.com/meicamghe/FDMX/blob/main/browser-extensions/GNS-Downloader-browser-extensions-1.4.4-final.zip).
+Official Chrome and Firefox companion extensions for **GNS Downloader 6.58 or newer**. Both browser packages are versioned **1.4.5**. [Download the approved 1.4.5 archive ZIP](https://github.com/meicamghe/FDMX/blob/main/browser-extensions/GNS-Downloader-browser-extensions-1.4.5-final.zip).
 
-## What's included in 1.4.4
+## What's included in 1.4.5
 
 - Matching Chrome and Firefox page-media inventory, including direct audio/video sources and downloadable file links.
 - User-controlled page detection, persistent enable/disable setting, page-level dismiss control and format filtering.
@@ -15,7 +15,7 @@ Official Chrome and Firefox companion extensions for **GNS Downloader 6.57 or ne
 
 ## Desktop requirement
 
-Install **GNS Downloader 6.57 or newer**. The desktop app registers the `gnsdownloader://` URL protocol and exposes a loopback-only bridge on `127.0.0.1:38471`.
+Install **GNS Downloader 6.58 or newer**. The desktop app registers the `gnsdownloader://` URL protocol and exposes a loopback-only bridge on `127.0.0.1:38471`.
 
 The first time a browser opens the external protocol, the browser or operating system may ask permission to open GNS Downloader. Approve that one-time prompt.
 
@@ -25,20 +25,20 @@ Existing Mozilla listing:
 
 https://addons.mozilla.org/en-US/firefox/addon/gns-download-manager/
 
-The Gecko ID remains `fdmx-browser@gns.local`. Submit version **1.4.4** as an update to this existing AMO listing, not as a new add-on. Upload `GNS-Downloader-Firefox-1.4.4.xpi` and the matching `GNS-Downloader-AMO-Source-1.4.4.zip`, then complete Mozilla's review/signing process. A successful CI build does not mean Mozilla has approved or published the update.
+The Gecko ID remains `fdmx-browser@gns.local`. Submit version **1.4.5** as an update to this existing AMO listing, not as a new add-on. Upload `GNS-Downloader-Firefox-1.4.5.xpi` and the matching `GNS-Downloader-AMO-Source-1.4.5.zip`, then complete Mozilla's review/signing process. A successful CI build does not mean Mozilla has approved or published the update.
 
 For temporary testing in Firefox Developer Edition:
 1. Open `about:debugging#/runtime/this-firefox`.
 2. Choose **Load Temporary Add-on**.
-3. Select `GNS-Downloader-Firefox-1.4.4.xpi`.
+3. Select `GNS-Downloader-Firefox-1.4.5.xpi`.
 
 Temporary add-ons are removed when Firefox closes.
 
 ## Chrome — load unpacked
 
 1. Open the [GNS Downloader browser-extension build workflow](https://github.com/meicamghe/FDMX/actions/workflows/build-browser-extensions.yml).
-2. Open the latest successful run and download `GNS-Downloader-browser-extensions-1.4.4`.
-3. Extract the artifact ZIP, then extract `GNS-Downloader-Chrome-1.4.4.zip`.
+2. Open the latest successful run and download `GNS-Downloader-browser-extensions-1.4.5`.
+3. Extract the artifact ZIP, then extract `GNS-Downloader-Chrome-1.4.5.zip`.
 4. Open `chrome://extensions`.
 5. Enable **Developer mode**, click **Load unpacked**, and select the extracted Chrome extension folder containing `manifest.json`.
 
