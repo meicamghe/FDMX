@@ -1,13 +1,43 @@
 """Regression checks for stable download-row widgets in 6.58."""
 from pathlib import Path
 import ast
+import os
+import tempfile
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 
 SOURCE = Path(__file__).resolve().parents[1] / "FDMX_v6_50.py"
 TEXT = SOURCE.read_text(encoding="utf-8")
 
 
 class StableDownloadRowTests(unittest.TestCase):
+    def test_unique_path_reserves_names_atomically(self):
+        tree = ast.parse(TEXT)
+        function = next(node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == "unique_path")
+        namespace = {"os": os}
+        exec(compile(ast.Module(body=[function], type_ignores=[]), "<unique_path>", "exec"), namespace)
+        reserve = namespace["unique_path"]
+        with tempfile.TemporaryDirectory() as folder:
+            with ThreadPoolExecutor(max_workers=8) as pool:
+                paths = list(pool.map(lambda _: reserve(folder, "video.mp4"), range(8)))
+            self.assertEqual(len(set(paths)), 8)
+            self.assertEqual({os.path.basename(path) for path in paths},
+                             {"video.mp4"} | {f"video ({i}).mp4" for i in range(1, 8)})
+            self.assertTrue(all(os.path.isfile(path) and os.path.getsize(path) == 0 for path in paths))
+
+    def test_unique_path_preserves_compound_and_extensionless_names(self):
+        tree = ast.parse(TEXT)
+        function = next(node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == "unique_path")
+        namespace = {"os": os}
+        exec(compile(ast.Module(body=[function], type_ignores=[]), "<unique_path>", "exec"), namespace)
+        with tempfile.TemporaryDirectory() as folder:
+            first = namespace["unique_path"](folder, "archive.tar.gz")
+            second = namespace["unique_path"](folder, "archive.tar.gz")
+            extensionless = namespace["unique_path"](folder, "README")
+            self.assertEqual(os.path.basename(first), "archive.tar.gz")
+            self.assertEqual(os.path.basename(second), "archive (1).tar.gz")
+            self.assertEqual(os.path.basename(extensionless), "README")
+
     def test_row_widget_cache_is_initialized(self):
         self.assertIn("self._row_widgets = {}", TEXT)
         self.assertIn("self._row_widgets.clear()", TEXT)
