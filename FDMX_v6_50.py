@@ -1148,6 +1148,17 @@ def get_filename(response):
     return filename
 
 
+def release_reserved_path(path, reserved):
+    """Remove only an owned zero-byte destination placeholder."""
+    if not reserved or not path:
+        return
+    try:
+        if os.path.isfile(path) and os.path.getsize(path) == 0:
+            os.remove(path)
+    except OSError:
+        pass
+
+
 def unique_path(folder, filename):
     """Atomically reserve a non-existing destination and return its path.
 
@@ -1347,6 +1358,10 @@ class DownloadWorker(QThread):
         self.cancel_event.set()
         self.pause_event.set()
         self._interrupt_active_sockets()
+
+    def _release_destination_reservation(self):
+        release_reserved_path(self.destination_path, self.destination_reserved)
+        self.destination_reserved = False
 
     def wait_if_paused(self):
         while not self.pause_event.wait(0.2):
@@ -2012,6 +2027,7 @@ class DownloadWorker(QThread):
                     else:
                         self.download_single(destination)
                     self.progress.emit(100, self.total, self.current_speed, 0.0)
+                    self.destination_reserved = False
                     self.state.emit("Completed")
                     parts_dir = os.path.join(self.folder, f".fdmx_{self.task_id}.parts")
                     if os.path.isdir(parts_dir):
@@ -2030,6 +2046,7 @@ class DownloadWorker(QThread):
             if self._preserve_partial_on_exit:
                 self.state.emit("Paused")
                 return
+            self._release_destination_reservation()
             parts_dir = os.path.join(self.folder, f".fdmx_{self.task_id}.parts")
             if os.path.isdir(parts_dir):
                 shutil.rmtree(parts_dir, ignore_errors=True)
@@ -7094,6 +7111,9 @@ class FDMX(QWidget):
             self.status.setText(f"Network error. Automatic retry {attempts}/3 in {delay}s…")
             QTimer.singleShot(delay * 1000, lambda tid=task_id: self._auto_retry_task(tid))
         else:
+            if task:
+                release_reserved_path(task.get("destination_path"), task.get("destination_reserved", False))
+                task["destination_reserved"] = False
             self.status.setText(f"Download failed: {message}")
         if QSystemTrayIcon.isSystemTrayAvailable():
             self.tray.showMessage(f"{APP_NAME} — Download failed", task.get("name", "Download") if task else message, QSystemTrayIcon.Warning, 5000)
@@ -7115,6 +7135,8 @@ class FDMX(QWidget):
         task_id = worker.task_id
         task = self.tasks.get(task_id)
         if task:
+            release_reserved_path(task.get("destination_path"), task.get("destination_reserved", False))
+            task["destination_reserved"] = False
             task.update({"status": "Canceled", "speed": 0.0, "eta": -1.0, "worker": None})
             self._cleanup_task_artifacts(task_id, task)
             self.save_history_entry(task)
@@ -7654,6 +7676,8 @@ class FDMX(QWidget):
                 if worker:
                     worker.wait(5000)
                 if task.get("status") not in ("Canceled", "Completed"):
+                    release_reserved_path(task.get("destination_path"), task.get("destination_reserved", False))
+                    task["destination_reserved"] = False
                     task.update({"status": "Canceled", "worker": None, "speed": 0.0, "eta": -1.0})
                     self._cleanup_task_artifacts(task.get("id"), task)
                     self.save_history_entry(task)
