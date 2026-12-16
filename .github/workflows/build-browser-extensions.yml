@@ -9,12 +9,15 @@ on:
       - "tests/test_browser_media_handoff.py"
       - ".github/workflows/build-browser-extensions.yml"
   push:
+    branches:
+      - release/6.58
     tags:
       - "6.58"
     paths:
       - "browser-extensions/**"
       - "FDMX_v6_50.py"
       - "tests/test_browser_media_handoff.py"
+      - "docs/releases/6.58.md"
       - ".github/workflows/build-browser-extensions.yml"
 permissions:
   contents: write
@@ -114,9 +117,10 @@ jobs:
             GNS-Downloader-AMO-Source-1.4.5.zip
             GNS-Downloader-browser-extensions-1.4.5-final.zip
       - name: Attach browser bundle to the 6.58 release
-        if: startsWith(github.ref, 'refs/tags/')
+        if: github.ref == 'refs/heads/release/6.58' || startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v3
         with:
-          tag_name: ${{ github.ref_name }}
+          tag_name: 6.58
+          target_commitish: ${{ github.sha }}
           files: GNS-Downloader-browser-extensions-1.4.5-final.zip
           fail_on_unmatched_files: true
