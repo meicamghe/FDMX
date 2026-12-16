@@ -5,13 +5,13 @@ on:
   push:
     branches:
       - main
+      - release/6.58
       - release/6.56-show-in-folder
       - release/6.57-download-management
       - feature/fdmx-6.22-advanced-fingerprinting
       - feature/fdmx-6.40-github-updater-ubuntu-theme
       - fix/http-download-compatibility
     tags:
-      - "6.58"
       - "v*"
     paths:
       - "FDMX_v6_50.py"
@@ -19,6 +19,7 @@ on:
       - "ubuntu.py"
       - "README.md"
       - "docs/README_FA.md"
+      - "docs/releases/6.58.md"
       - "fdmx_plugin_*.py"
       - "installer/**"
       - "tests/**"
@@ -190,10 +191,11 @@ jobs:
           retention-days: 14
 
       - name: Publish permanent GitHub Release
-        if: startsWith(github.ref, 'refs/tags/')
+        if: github.ref == 'refs/heads/release/6.58'
         uses: softprops/action-gh-release@v3
         with:
-          tag_name: ${{ github.ref_name }}
+          tag_name: 6.58
+          target_commitish: ${{ github.sha }}
           name: GNS Downloader 6.58
           generate_release_notes: false
           body_path: docs/releases/6.58.md
