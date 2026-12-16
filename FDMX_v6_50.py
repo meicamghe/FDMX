@@ -4666,6 +4666,8 @@ class FDMX(QWidget):
         self.setMinimumSize(820, 520)
         self.tasks = {}
         self.workers = {}
+        # Keep per-task table widgets stable during high-frequency progress updates.
+        self._row_widgets = {}
         self.detail_windows = {}
         self.history = []
         self._loading = False
@@ -7046,17 +7048,40 @@ class FDMX(QWidget):
             format_duration(task['eta'])
         ]
         hover_text = self.parts_tooltip(task)
-        # Column 0 is a custom widget; do not create a table item underneath it.
-        # This prevents the filename from being painted twice by Qt.
+        # Progress callbacks update existing Qt objects instead of replacing the
+        # complete row. Rebuilding cell widgets at network-event frequency caused
+        # visible flashing and unnecessary layout/paint work.
+        file_cell = self.table.cellWidget(row, 0)
+        stable = self._row_widgets.get(task["id"])
+        if stable and file_cell is stable["file_cell"]:
+            status_colors = {"Downloading":"#16803c","Completed":"#16803c","Paused":"#b7791f","Queued":"#2563eb","Ready":"#2563eb","Failed":"#dc2626","Canceled":"#6b7280","Retrying":"#d97706","Checking metadata":"#0ea5e9","Checking server":"#0ea5e9","Seeding":"#7c3aed"}
+            for col in range(1, len(values)):
+                item = stable["items"][col]
+                item.setText(values[col])
+                item.setToolTip(hover_text)
+                if col == 1:
+                    item.setForeground(QColor(status_colors.get(task.get("status"), "#64748b")))
+            percent = int(task['downloaded'] * 100 / task['total']) if task['total'] else 0
+            stable["bar"].setValue(min(100, percent))
+            stable["bar"].setFormat(f'{min(100, percent)}%')
+            stable["bar"].setToolTip(hover_text)
+            stable["name_label"].setText(task['name'])
+            stable["name_label"].setToolTip(hover_text)
+            return
+
+        # A structural refresh may reuse a row index for a different task. In
+        # that case create widgets once for the new task identity.
+        items = {}
+        status_colors = {"Downloading":"#16803c","Completed":"#16803c","Paused":"#b7791f","Queued":"#2563eb","Ready":"#2563eb","Failed":"#dc2626","Canceled":"#6b7280","Retrying":"#d97706","Checking metadata":"#0ea5e9","Checking server":"#0ea5e9","Seeding":"#7c3aed"}
         for col in range(1, len(values)):
             item = QTableWidgetItem(values[col])
             item.setToolTip(hover_text)
             if col == 1:
-                status_colors = {"Downloading":"#16803c","Completed":"#16803c","Paused":"#b7791f","Queued":"#2563eb","Ready":"#2563eb","Failed":"#dc2626","Canceled":"#6b7280","Retrying":"#d97706","Checking metadata":"#0ea5e9","Checking server":"#0ea5e9","Seeding":"#7c3aed"}
                 item.setForeground(QColor(status_colors.get(task.get("status"), "#64748b")))
             if col in (2, 3, 4):
                 item.setTextAlignment(Qt.AlignCenter)
             self.table.setItem(row, col, item)
+            items[col] = item
 
         category = task.get('category') or category_for_filename(task['name'])
         type_icons = {'Video': '🎬', 'Audio': '🎵', 'Documents': '📄', 'Programs': '💿', 'Images': '🖼️', 'Spreadsheets': '📊', 'Code': '</>', 'Other': '📁'}
@@ -7094,6 +7119,12 @@ class FDMX(QWidget):
         file_layout.addWidget(bar)
         self.table.setCellWidget(row, 0, file_cell)
         self.table.setRowHeight(row, 58)
+        self._row_widgets[task["id"]] = {
+            "file_cell": file_cell,
+            "items": items,
+            "bar": bar,
+            "name_label": name_label,
+        }
 
     def update_details(self):
         task_id = self.selected_task()
