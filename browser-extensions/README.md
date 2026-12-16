@@ -1,6 +1,6 @@
 # GNS Downloader Browser Extensions 1.4.5
 
-Official Chrome and Firefox companion extensions for **GNS Downloader 6.58 or newer**. Both browser packages are versioned **1.4.5**. [Download the approved 1.4.5 archive ZIP](https://github.com/meicamghe/FDMX/blob/main/browser-extensions/GNS-Downloader-browser-extensions-1.4.5-final.zip).
+Official Chrome and Firefox companion extensions for **GNS Downloader 6.58 or newer**. Both browser packages are versioned **1.4.5**. [Download the approved 1.4.5 archive ZIP](https://github.com/meicamghe/FDMX/releases/download/6.58/GNS-Downloader-browser-extensions-1.4.5-final.zip).
 
 ## What's included in 1.4.5
 
