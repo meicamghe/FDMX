@@ -2259,10 +2259,17 @@ class DownloadDetailsDialog(QDialog):
         self.summary_label.setWordWrap(True)
         layout.addWidget(self.summary_label)
 
-        self.url_label = QLabel()
-        self.url_label.setTextInteractionFlags(Qt.TextSelectableByMouse)
-        self.url_label.setWordWrap(True)
-        layout.addWidget(self.url_label)
+        url_row = QHBoxLayout()
+        url_row.addWidget(QLabel("URL:"))
+        self.url_label = QLineEdit()
+        self.url_label.setReadOnly(True)
+        self.url_label.setClearButtonEnabled(False)
+        self.url_label.setToolTip(str(task.get("url", "")))
+        url_row.addWidget(self.url_label, 1)
+        self.copy_url_btn = QPushButton("Copy URL")
+        self.copy_url_btn.clicked.connect(self.copy_url)
+        url_row.addWidget(self.copy_url_btn)
+        layout.addLayout(url_row)
 
         self.folder_label = QLabel()
         self.folder_label.setTextInteractionFlags(Qt.TextSelectableByMouse)
@@ -2435,6 +2442,10 @@ class DownloadDetailsDialog(QDialog):
         self.parent_window.refresh_table()
         self.refresh_data()
 
+    def copy_url(self):
+        """Copy the complete original download URL, never a shortened display value."""
+        QApplication.clipboard().setText(str(self.task.get("url", "")))
+
     def refresh_data(self):
         task = self.task
         name = task.get("name", "Download")
@@ -2504,7 +2515,10 @@ class DownloadDetailsDialog(QDialog):
         self.summary_label.setText(
             summary + f"    |    Speed: {speed_text}    |    ETA: {eta_text}"
         )
-        self.url_label.setText("URL: " + str(task.get("url", "")))
+        full_url = str(task.get("url", ""))
+        if self.url_label.text() != full_url:
+            self.url_label.setText(full_url)
+        self.url_label.setToolTip(full_url)
         self.folder_label.setText("Save folder: " + str(task.get("folder", "")))
         self.progress_bar.setValue(percent)
         self.progress_bar.setFormat(size_text)
