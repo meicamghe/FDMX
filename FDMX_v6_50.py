@@ -708,7 +708,7 @@ _UI_TRANSLATION_ROWS = {
 UI_TRANSLATIONS = {language: dict(zip(_UI_TRANSLATION_KEYS, values)) for language, values in _UI_TRANSLATION_ROWS.items()}
 
 APP_NAME = "GNS Downloader"
-APP_VERSION = "6.57"
+APP_VERSION = "6.58"
 CONNECTIONS = 8
 MAX_PARTS = 16
 CHUNK_SIZE = 64 * 1024
