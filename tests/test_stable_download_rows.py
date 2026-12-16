@@ -12,6 +12,12 @@ class StableDownloadRowTests(unittest.TestCase):
         self.assertIn("self._row_widgets = {}", TEXT)
         self.assertIn("self._row_widgets.clear()", TEXT)
 
+    def test_slow_tail_triggers_automatic_range_repartition(self):
+        self.assertIn("Automatically rebalancing unfinished byte ranges", TEXT)
+        self.assertIn("wait(futures, return_when=FIRST_COMPLETED)", TEXT)
+        self.assertIn("self.requested_part_count = min(MAX_PARTS, total)", TEXT)
+        self.assertIn("self._interrupt_active_sockets()", TEXT)
+
     def test_single_instance_lock_and_local_forwarder_exist(self):
         self.assertIn("QLockFile", TEXT)
         self.assertIn("_send_to_existing_instance", TEXT)
