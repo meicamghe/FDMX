@@ -6685,34 +6685,42 @@ class FDMX(QWidget):
         task["status"] = "Ready"
         task["category"] = category_for_filename(task["name"])
         existing_path = os.path.join(task["folder"], task["name"])
-        if os.path.isfile(existing_path):
-            choice = self.ask_existing_file_action(existing_path)
-            if choice == "open":
-                self.open_existing_file(existing_path)
-                detail = self.detail_windows.get(task_id)
-                if detail is not None:
-                    detail.close()
-                self.tasks.pop(task_id, None)
-                self.save_tasks()
-                self.refresh_table()
-                self.status.setText("Opened the existing file; no download was started.")
-                return
-            if choice == "cancel":
-                detail = self.detail_windows.get(task_id)
-                if detail is not None:
-                    detail.close()
-                self.tasks.pop(task_id, None)
-                self.save_tasks()
-                self.refresh_table()
-                self.status.setText("Download canceled.")
-                return
-            task["destination_path"] = existing_path if choice == "overwrite" else unique_path(task["folder"], task["name"])
-            task["destination_reserved"] = choice == "new"
-            if choice == "new":
-                task["name"] = os.path.basename(task["destination_path"])
-        else:
-            task["destination_path"] = unique_path(task["folder"], task["name"])
-            task["destination_reserved"] = True
+        try:
+            if os.path.isfile(existing_path):
+                choice = self.ask_existing_file_action(existing_path)
+                if choice == "open":
+                    self.open_existing_file(existing_path)
+                    detail = self.detail_windows.get(task_id)
+                    if detail is not None:
+                        detail.close()
+                    self.tasks.pop(task_id, None)
+                    self.save_tasks()
+                    self.refresh_table()
+                    self.status.setText("Opened the existing file; no download was started.")
+                    return
+                if choice == "cancel":
+                    detail = self.detail_windows.get(task_id)
+                    if detail is not None:
+                        detail.close()
+                    self.tasks.pop(task_id, None)
+                    self.save_tasks()
+                    self.refresh_table()
+                    self.status.setText("Download canceled.")
+                    return
+                task["destination_path"] = existing_path if choice == "overwrite" else unique_path(task["folder"], task["name"])
+                task["destination_reserved"] = choice == "new"
+                if choice == "new":
+                    task["name"] = os.path.basename(task["destination_path"])
+            else:
+                task["destination_path"] = unique_path(task["folder"], task["name"])
+                task["destination_reserved"] = True
+        except OSError as exc:
+            task.update({"status": "Failed", "speed": 0.0, "eta": -1.0})
+            self.save_history_entry(task, error=f"Could not reserve destination filename: {exc}")
+            self.save_tasks()
+            self.refresh_table()
+            self.status.setText(f"Could not reserve the destination filename: {exc}")
+            return
         # Metadata is ready: enqueue and start automatically. The details window
         # mirrors this task; it must not require a second Start click.
         task["status"] = "Queued"
@@ -6804,6 +6812,17 @@ class FDMX(QWidget):
                 worker.existing_file.connect(self.on_youtube_existing_file)
             else:
                 proxy_url = self.proxy_url.text().strip() if self.proxy_enabled.isChecked() else ""
+                if not task.get("destination_path"):
+                    try:
+                        task["destination_path"] = unique_path(task["folder"], task["name"])
+                        task["destination_reserved"] = True
+                        self.save_tasks()
+                    except OSError as exc:
+                        task.update({"status": "Failed", "speed": 0.0, "eta": -1.0})
+                        self.save_history_entry(task, error=f"Could not reserve destination filename: {exc}")
+                        self.status.setText(f"Could not reserve destination filename: {exc}")
+                        active += 1
+                        continue
                 # Metadata probing already established whether authentication is needed.
                 github_token = task.get("github_token", "")
                 worker = DownloadWorker(
