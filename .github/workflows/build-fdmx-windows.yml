@@ -143,6 +143,15 @@ jobs:
           }
           if (-not $ready) { throw "GNS Downloader did not create its main window within 35 seconds" }
           Write-Host "Installed GNS Downloader window ready in $([math]::Round(((Get-Date)-$started).TotalSeconds,1)) seconds."
+          $second = Start-Process -FilePath $app -ArgumentList "gnsdownloader://open" -PassThru
+          if (-not $second.WaitForExit(10000)) {
+            Stop-Process -Id $second.Id -Force -ErrorAction SilentlyContinue
+            throw "Second GNS Downloader launch did not forward to the running instance."
+          }
+          if ($second.ExitCode -ne 0) { throw "Second launch failed with exit code $($second.ExitCode)." }
+          $process.Refresh()
+          if ($process.HasExited) { throw "The primary GNS Downloader instance exited after a forwarded protocol request." }
+          Write-Host "Single-instance protocol forwarding smoke test passed."
           Stop-Process -Id $process.Id -Force
 
       - name: Create portable ZIP
