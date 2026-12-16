@@ -6705,6 +6705,8 @@ class FDMX(QWidget):
                 return
             task["destination_path"] = existing_path if choice == "overwrite" else unique_path(task["folder"], task["name"])
             task["destination_reserved"] = choice == "new"
+            if choice == "new":
+                task["name"] = os.path.basename(task["destination_path"])
         else:
             task["destination_path"] = unique_path(task["folder"], task["name"])
             task["destination_reserved"] = True
