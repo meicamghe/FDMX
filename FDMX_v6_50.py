@@ -7328,6 +7328,8 @@ class FDMX(QWidget):
                 "post_action": entry.get("post_action", "none"),
                 "post_action_done": bool(entry.get("post_action_done", False)),
                 "parts_count": max(0, _safe_int(entry.get("parts_count"), 0)),
+                "destination_path": entry.get("destination_path", ""),
+                "destination_reserved": bool(entry.get("destination_reserved", False)),
             }
 
     def prompt_recovery(self):
@@ -7361,7 +7363,7 @@ class FDMX(QWidget):
                 "id", "url", "folder", "name", "status", "downloaded", "total", "path",
                 "category", "kind", "media_type", "max_height", "max_abr", "scheduled_at", "content_type", "retry_attempts",
                 "post_action_enabled", "post_action", "post_action_done",
-                "parts_count"
+                "parts_count", "destination_path", "destination_reserved"
             )})
         temp_path = TASKS_FILE + ".tmp"
         backup_temp = TASKS_BACKUP_FILE + ".tmp"
