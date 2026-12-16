@@ -64,11 +64,11 @@ GNS Downloader یک دانلودمنیجر دسکتاپ مبتنی بر Python �
 
 ## نصب و اجرای لینوکس (Ubuntu و Debian)
 
-بسته نصب بومی **`.deb` مخصوص Ubuntu و Debian** برای نسخه 6.58 از [انتشار رسمی](https://github.com/meicamghe/FDMX/releases/download/6.58/GNS-Downloader-6.58-amd64.deb) قابل دریافت است. برای اجرای برنامه به Wine نیاز ندارید؛ نسخه لینوکس از همان سورس اصلی ساخته می‌شود و تم Ubuntu Yaru را خودکار انتخاب می‌کند. فعلاً AppImage و Flatpak ارائه نمی‌شوند.
+بسته نصب بومی **`.deb` مخصوص Ubuntu و Debian** برای نسخه 6.58 پس از موفقیت CI به [انتشار رسمی](https://github.com/meicamghe/FDMX/releases/download/6.58/GNS-Downloader-6.58-amd64.deb) پیوست خواهد شد. برای اجرای برنامه به Wine نیاز ندارید؛ نسخه لینوکس از همان سورس اصلی ساخته می‌شود و تم Ubuntu Yaru را خودکار انتخاب می‌کند. فعلاً AppImage و Flatpak ارائه نمی‌شوند.
 
 ### نصب سریع: بسته آماده لینوکس
 
-بسته آماده **DEB برای معماری AMD64** از [انتشار رسمی نسخه 6.58](https://github.com/meicamghe/FDMX/releases/download/6.58/GNS-Downloader-6.58-amd64.deb) قابل دریافت است. فایل را دانلود و با APT نصب کنید؛ برای این روش به Git، Python، محیط مجازی یا Wine نیازی ندارید.
+بسته آماده **DEB برای معماری AMD64** پس از عبور از آزمون‌ها به [انتشار رسمی نسخه 6.58](https://github.com/meicamghe/FDMX/releases/download/6.58/GNS-Downloader-6.58-amd64.deb) پیوست خواهد شد. فایل را دانلود و با APT نصب کنید؛ برای این روش به Git، Python، محیط مجازی یا Wine نیازی ندارید.
 
 معماری سیستم را بررسی کنید؛ خروجی باید `amd64` باشد:
 
