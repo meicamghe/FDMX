@@ -12,6 +12,14 @@ class StableDownloadRowTests(unittest.TestCase):
         self.assertIn("self._row_widgets = {}", TEXT)
         self.assertIn("self._row_widgets.clear()", TEXT)
 
+    def test_download_details_show_one_line_url_and_copy_full_value(self):
+        self.assertIn('self.url_label = QLineEdit()', TEXT)
+        self.assertIn('self.url_label.setReadOnly(True)', TEXT)
+        self.assertIn('self.copy_url_btn.clicked.connect(self.copy_url)', TEXT)
+        self.assertIn('QApplication.clipboard().setText(str(self.task.get("url", "")))', TEXT)
+        self.assertIn('self.url_label.setToolTip(full_url)', TEXT)
+        self.assertNotIn('self.url_label.setWordWrap(True)', TEXT)
+
     def test_paused_workers_are_stopped_without_deleting_resume_data(self):
         self.assertIn("def shutdown_preserving_partial(self):", TEXT)
         self.assertIn("if self._preserve_partial_on_exit:", TEXT)
