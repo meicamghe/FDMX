@@ -1241,6 +1241,7 @@ class DownloadWorker(QThread):
         self.requested_part_count = self.configured_part_count
         self._reconfigure_event = threading.Event()
         self._segmented_download_active = False
+        self._preserve_partial_on_exit = False
 
     def set_connection_count(self, count):
         """Increase active HTTP connections by safely repartitioning unfinished byte ranges."""
@@ -1312,6 +1313,13 @@ class DownloadWorker(QThread):
             self.last_bytes = self.downloaded
         self.pause_event.set()
         self.state.emit("Downloading")
+
+    def shutdown_preserving_partial(self):
+        """Stop the worker for application exit without deleting resumable data."""
+        self._preserve_partial_on_exit = True
+        self.cancel_event.set()
+        self.pause_event.set()
+        self._interrupt_active_sockets()
 
     def cancel(self):
         self.cancel_event.set()
@@ -1995,6 +2003,9 @@ class DownloadWorker(QThread):
                         time.sleep(1.0 + attempt)
             raise RuntimeError(str(last_error))
         except InterruptedError:
+            if self._preserve_partial_on_exit:
+                self.state.emit("Paused")
+                return
             parts_dir = os.path.join(self.folder, f".fdmx_{self.task_id}.parts")
             if os.path.isdir(parts_dir):
                 shutil.rmtree(parts_dir, ignore_errors=True)
@@ -4345,6 +4356,14 @@ class YouTubeDownloadWorker(QThread):
         self._speed = 0.0
         self._conflict_event = threading.Event()
         self._conflict_action = "cancel"
+        self._preserve_partial_on_exit = False
+
+    def shutdown_preserving_partial(self):
+        self._preserve_partial_on_exit = True
+        self.cancel_event.set()
+        self.pause_event.set()
+        self._conflict_action = "cancel"
+        self._conflict_event.set()
 
     def resolve_file_conflict(self, action):
         self._conflict_action = action if action in ("overwrite", "new", "open") else "cancel"
@@ -4493,7 +4512,9 @@ class YouTubeDownloadWorker(QThread):
                 raise RuntimeError("yt-dlp finished but the output file could not be found.")
             self.completed.emit(path)
         except Exception as exc:
-            if self.cancel_event.is_set():
+            if self._preserve_partial_on_exit:
+                self.state.emit("Paused")
+            elif self.cancel_event.is_set():
                 self.canceled.emit()
             else:
                 self.failed.emit(str(exc))
@@ -7549,11 +7570,23 @@ class FDMX(QWidget):
             task for task in self.tasks.values()
             if task.get("metadata_worker") and task["metadata_worker"].isRunning()
         ]
+        paused = [
+            task for task in self.tasks.values()
+            if task.get("worker") and task.get("status") == "Paused"
+        ]
         active = [
             task for task in self.tasks.values()
             if task.get("worker")
-            and task.get("status") in ("Downloading", "Paused", "Checking server", "Retrying", "Checking metadata", "Seeding")
+            and task.get("status") in ("Downloading", "Checking server", "Retrying", "Checking metadata", "Seeding")
         ]
+        # Paused workers are stopped cleanly while their range manifests and
+        # partial files remain on disk for recovery at the next launch.
+        for task in paused:
+            worker = task.get("worker")
+            if worker and hasattr(worker, "shutdown_preserving_partial"):
+                worker.shutdown_preserving_partial()
+            elif worker:
+                worker.cancel()
         for task in metadata_pending:
             task["metadata_worker"].cancel()
         if active:
@@ -7577,6 +7610,14 @@ class FDMX(QWidget):
                     task.update({"status": "Canceled", "worker": None, "speed": 0.0, "eta": -1.0})
                     self._cleanup_task_artifacts(task.get("id"), task)
                     self.save_history_entry(task)
+        for task in paused:
+            worker = task.get("worker")
+            if worker:
+                worker.wait(5000)
+            task["worker"] = None
+            task["status"] = "Paused"
+            task["speed"] = 0.0
+            task["eta"] = -1.0
         for task in metadata_pending:
             worker = task.get("metadata_worker")
             if worker:
