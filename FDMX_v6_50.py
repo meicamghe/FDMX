@@ -1149,16 +1149,37 @@ def get_filename(response):
 
 
 def unique_path(folder, filename):
-    path = os.path.join(folder, filename)
-    if not os.path.exists(path):
-        return path
-    name, ext = os.path.splitext(filename)
-    counter = 1
+    """Atomically reserve a non-existing destination and return its path.
+
+    The zero-byte placeholder prevents simultaneous tasks from selecting the
+    same filename. The download worker replaces it atomically on completion.
+    """
+    os.makedirs(folder, exist_ok=True)
+    lower_name = str(filename).lower()
+    compound_suffixes = (".tar.gz", ".tar.bz2", ".tar.xz", ".tar.zst", ".user.js")
+    compound = next((suffix for suffix in compound_suffixes if lower_name.endswith(suffix)), "")
+    if compound:
+        name, ext = filename[:-len(compound)], filename[-len(compound):]
+    else:
+        name, ext = os.path.splitext(filename)
+    counter = 0
     while True:
-        candidate = os.path.join(folder, f"{name} ({counter}){ext}")
-        if not os.path.exists(candidate):
-            return candidate
-        counter += 1
+        candidate_name = filename if counter == 0 else f"{name} ({counter}){ext}"
+        path = os.path.join(folder, candidate_name)
+        try:
+            descriptor = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+        except FileExistsError:
+            counter += 1
+            continue
+        try:
+            os.close(descriptor)
+        except OSError:
+            try:
+                os.unlink(path)
+            except OSError:
+                pass
+            raise
+        return path
 
 
 class RateLimiter:
@@ -1212,7 +1233,7 @@ class DownloadWorker(QThread):
     canceled = Signal()
     state = Signal(str)
 
-    def __init__(self, task_id, url, folder, speed_limit_kbps=0, parts_count=CONNECTIONS, proxy_url="", destination_path="", github_token=""):
+    def __init__(self, task_id, url, folder, speed_limit_kbps=0, parts_count=CONNECTIONS, proxy_url="", destination_path="", github_token="", destination_reserved=False):
         super().__init__()
         self.task_id = task_id
         self.url = github_actions_artifact_api_url(url) or url
@@ -1235,6 +1256,7 @@ class DownloadWorker(QThread):
         self.current_speed = 0.0
         self.limiter = RateLimiter(speed_limit_kbps * 1024)
         self.destination_path = destination_path or None
+        self.destination_reserved = bool(destination_reserved)
         self.temp_path = None
         self.part_count = CONNECTIONS
         self.configured_part_count = max(1, min(MAX_PARTS, int(parts_count or CONNECTIONS)))
@@ -1965,6 +1987,8 @@ class DownloadWorker(QThread):
 
             os.makedirs(self.folder, exist_ok=True)
             destination = self.destination_path or unique_path(self.folder, filename)
+            if not self.destination_path:
+                self.destination_reserved = True
             self.destination_path = destination
 
             last_error = None
@@ -6663,8 +6687,10 @@ class FDMX(QWidget):
                 self.status.setText("Download canceled.")
                 return
             task["destination_path"] = existing_path if choice == "overwrite" else unique_path(task["folder"], task["name"])
+            task["destination_reserved"] = choice == "new"
         else:
-            task["destination_path"] = existing_path
+            task["destination_path"] = unique_path(task["folder"], task["name"])
+            task["destination_reserved"] = True
         # Metadata is ready: enqueue and start automatically. The details window
         # mirrors this task; it must not require a second Start click.
         task["status"] = "Queued"
@@ -6762,6 +6788,7 @@ class FDMX(QWidget):
                     task_id, task.get("browser_resolved_url") or task["url"], task["folder"], self.speed_limit.value(),
                     self.parts_count.value(), proxy_url, task.get("destination_path", ""),
                     github_token=github_token,
+                    destination_reserved=bool(task.get("destination_reserved", False)),
                 )
             task["worker"] = worker
             self.workers[task_id] = worker
@@ -7036,7 +7063,7 @@ class FDMX(QWidget):
         task = self.tasks.get(task_id)
         if task:
             task.update({
-                "status": "Completed", "path": path,
+                "status": "Completed", "path": path, "destination_reserved": False,
                 "downloaded": os.path.getsize(path) if os.path.exists(path) else task["downloaded"],
                 "speed": 0.0, "eta": 0.0, "worker": None,
                 "completed_at": time.time(),
