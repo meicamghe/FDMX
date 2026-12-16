@@ -6821,7 +6821,6 @@ class FDMX(QWidget):
                         task.update({"status": "Failed", "speed": 0.0, "eta": -1.0})
                         self.save_history_entry(task, error=f"Could not reserve destination filename: {exc}")
                         self.status.setText(f"Could not reserve destination filename: {exc}")
-                        active += 1
                         continue
                 # Metadata probing already established whether authentication is needed.
                 github_token = task.get("github_token", "")
