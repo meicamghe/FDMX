@@ -4567,13 +4567,16 @@ class YouTubeDownloadWorker(QThread):
                 info = downloader.process_ie_result(info, download=True)
                 path = _resolve_youtube_output_path(info, downloader)
             if self.cancel_event.is_set():
-                self.canceled.emit()
+                if getattr(self, "_preserve_partial_on_exit", False):
+                    self.state.emit("Paused")
+                else:
+                    self.canceled.emit()
                 return
             if not path or not os.path.isfile(path):
                 raise RuntimeError("yt-dlp finished but the output file could not be found.")
             self.completed.emit(path)
         except Exception as exc:
-            if self._preserve_partial_on_exit:
+            if getattr(self, "_preserve_partial_on_exit", False):
                 self.state.emit("Paused")
             elif self.cancel_event.is_set():
                 self.canceled.emit()
