@@ -53,7 +53,7 @@ Use the maintained source and [browser extension build workflow](https://github.
 
 ### Install Chrome extension
 
-1. Download the [browser extension 1.4.5 release archive (after publication)](https://github.com/meicamghe/FDMX/releases/download/6.58/GNS-Downloader-browser-extensions-1.4.5-final.zip).
+1. Download the [browser extension 1.4.5 release archive](https://github.com/meicamghe/FDMX/releases/download/6.58/GNS-Downloader-browser-extensions-1.4.5-final.zip).
 2. Extract the archive, then extract the Chrome ZIP included inside it.
 3. Open `chrome://extensions`, enable **Developer mode**, click **Load unpacked**, and select the extracted Chrome extension folder containing `manifest.json`.
 
