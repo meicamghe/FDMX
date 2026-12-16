@@ -7143,6 +7143,10 @@ class FDMX(QWidget):
             if task:
                 release_reserved_path(task.get("destination_path"), task.get("destination_reserved", False))
                 task["destination_reserved"] = False
+            else:
+                worker = self.sender()
+                if worker is not None and hasattr(worker, "_release_destination_reservation"):
+                    worker._release_destination_reservation()
             self.status.setText(f"Download failed: {message}")
         if QSystemTrayIcon.isSystemTrayAvailable():
             self.tray.showMessage(f"{APP_NAME} — Download failed", task.get("name", "Download") if task else message, QSystemTrayIcon.Warning, 5000)
