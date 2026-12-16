@@ -7847,9 +7847,14 @@ if __name__ == "__main__":
     _INSTANCE_LOCK.setStaleLockTime(30000)
     if not _INSTANCE_LOCK.tryLock(0):
         forwarded = _send_to_existing_instance(protocol_request or {"action": "open"})
-        if not forwarded:
+        if forwarded:
+            sys.exit(0)
+        # The previous instance may have been closing while this process was
+        # forwarding. Reacquire the lock before giving up, so the new process
+        # can become the primary instance after the old one exits.
+        if not _INSTANCE_LOCK.tryLock(0):
             QMessageBox.warning(None, APP_NAME, "Another instance is already running, but its local command channel did not respond.")
-        sys.exit(0 if forwarded else 1)
+            sys.exit(1)
 
     window = FDMX()
     window.show()
