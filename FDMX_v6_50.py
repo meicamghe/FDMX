@@ -7033,6 +7033,10 @@ class FDMX(QWidget):
         self.update_summary()
 
     def refresh_table(self):
+        # A structural refresh may reorder, add, remove, or filter rows. Drop
+        # cached references before Qt replaces cell widgets; progress-only
+        # updates continue to use update_row() and retain their widgets.
+        self._row_widgets.clear()
         visible = self.visible_tasks()
         self.table.setRowCount(len(visible))
         for row, (task_id, task) in enumerate(visible):
