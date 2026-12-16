@@ -16,7 +16,7 @@ class StableDownloadRowTests(unittest.TestCase):
         self.assertIn("QLockFile", TEXT)
         self.assertIn("_send_to_existing_instance", TEXT)
         self.assertIn("_start_instance_ipc(window)", TEXT)
-        self.assertIn('window.instance_request_received.connect(self.handle_instance_request)', TEXT)
+        self.assertIn('self.instance_request_received.connect(self.handle_instance_request)', TEXT)
         self.assertIn('_INSTANCE_IPC_HOST = "127.0.0.1"', TEXT)
         self.assertIn("protocol_request or {\"action\": \"open\"}", TEXT)
 
