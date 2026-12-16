@@ -7718,8 +7718,14 @@ class FDMX(QWidget):
                     self.save_history_entry(task)
         for task in paused:
             worker = task.get("worker")
-            if worker:
-                worker.wait(5000)
+            if worker and not worker.wait(10000):
+                self.status.setText("Waiting for paused download data to be saved safely before closing…")
+                QMessageBox.warning(
+                    self, APP_NAME,
+                    "A paused download is still shutting down. The application has kept its partial data; close it again in a moment."
+                )
+                event.ignore()
+                return
             task["worker"] = None
             task["status"] = "Paused"
             task["speed"] = 0.0
