@@ -13,7 +13,7 @@ Both browser extensions are version **1.4.5** and are intended for GNS Downloade
 - [Privacy notice](browser-extensions/PRIVACY.md)
 - [Reproducible source-build instructions](browser-extensions/SOURCE-BUILD.md)
 - [Latest browser extension CI artifacts](https://github.com/meicamghe/FDMX/actions/workflows/build-browser-extensions.yml)
-- [Approved 1.4.5 archive ZIP](https://github.com/meicamghe/FDMX/releases/download/6.58/GNS-Downloader-browser-extensions-1.4.5-final.zip)
+- [1.4.5 release archive (available after publication)](https://github.com/meicamghe/FDMX/releases/download/6.58/GNS-Downloader-browser-extensions-1.4.5-final.zip)
 - Firefox updates use the existing [Mozilla Add-ons listing](https://addons.mozilla.org/en-US/firefox/addon/gns-download-manager/); Chrome can be loaded unpacked until Chrome Web Store review is complete.
 
 
@@ -49,11 +49,11 @@ The current browser package is **1.4.5**, intended to work with desktop **6.58**
 - **Tools → Install browser extensions…** in the desktop app explains Firefox AMO installation and Chrome Developer mode / Load unpacked installation.
 - The existing Firefox AMO listing and Gecko ID (`fdmx-browser@gns.local`) are retained for an in-place update.
 
-Use the maintained source and [browser extension build workflow](https://github.com/meicamghe/FDMX/actions/workflows/build-browser-extensions.yml) for reproducible 1.4.5 builds, or download the [approved 1.4.5 archive](https://github.com/meicamghe/FDMX/releases/download/6.58/GNS-Downloader-browser-extensions-1.4.5-final.zip).
+Use the maintained source and [browser extension build workflow](https://github.com/meicamghe/FDMX/actions/workflows/build-browser-extensions.yml) for reproducible 1.4.5 builds, or download the [1.4.5 release archive (after publication)](https://github.com/meicamghe/FDMX/releases/download/6.58/GNS-Downloader-browser-extensions-1.4.5-final.zip).
 
 ### Install Chrome extension
 
-1. Download the [approved browser extension 1.4.5 archive](https://github.com/meicamghe/FDMX/releases/download/6.58/GNS-Downloader-browser-extensions-1.4.5-final.zip).
+1. Download the [browser extension 1.4.5 release archive (after publication)](https://github.com/meicamghe/FDMX/releases/download/6.58/GNS-Downloader-browser-extensions-1.4.5-final.zip).
 2. Extract the archive, then extract the Chrome ZIP included inside it.
 3. Open `chrome://extensions`, enable **Developer mode**, click **Load unpacked**, and select the extracted Chrome extension folder containing `manifest.json`.
 
