@@ -7004,6 +7004,11 @@ class FDMX(QWidget):
         )
         if answer != QMessageBox.Yes:
             return
+        for task in self.tasks.values():
+            worker = task.get("worker")
+            if worker is None or not worker.isRunning():
+                release_reserved_path(task.get("destination_path"), task.get("destination_reserved", False))
+                task["destination_reserved"] = False
         self.tasks.clear()
         self.save_tasks()
         self.refresh_table()
@@ -7021,6 +7026,7 @@ class FDMX(QWidget):
                 QMessageBox.information(self, "Download active", "Cancel the active download before removing it.")
                 return
         self._cleanup_task_artifacts(task_id, task)
+        release_reserved_path(task.get("destination_path") if task else "", task.get("destination_reserved", False) if task else False)
         self.tasks.pop(task_id, None)
         self.save_tasks()
         self.refresh_table()
