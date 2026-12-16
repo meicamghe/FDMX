@@ -42,6 +42,11 @@ class StableDownloadRowTests(unittest.TestCase):
         self.assertIn("self._row_widgets = {}", TEXT)
         self.assertIn("self._row_widgets.clear()", TEXT)
 
+    def test_reserved_destination_survives_restart_snapshot(self):
+        self.assertIn('"destination_path": entry.get("destination_path", "")', TEXT)
+        self.assertIn('"destination_reserved": bool(entry.get("destination_reserved", False))', TEXT)
+        self.assertIn('"parts_count", "destination_path", "destination_reserved"', TEXT)
+
     def test_download_details_show_one_line_url_and_copy_full_value(self):
         self.assertIn('self.url_label = QLineEdit()', TEXT)
         self.assertIn('self.url_label.setReadOnly(True)', TEXT)
