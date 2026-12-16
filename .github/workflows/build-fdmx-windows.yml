@@ -250,6 +250,7 @@ jobs:
         run: |
           python - <<'PY'
           import runpy
+          import subprocess
           import sys
           import time
           from PySide6.QtCore import QTimer
@@ -264,6 +265,16 @@ jobs:
               print(f"Startup to visible event loop: {startup_seconds:.2f}s")
               if startup_seconds > 15:
                   raise RuntimeError("GNS Downloader first-launch startup exceeded the 15-second CI budget.")
+              forwarded = subprocess.run(
+                  [sys.executable, "FDMX_v6_50.py", "gnsdownloader://open"],
+                  capture_output=True, text=True, timeout=10,
+              )
+              if forwarded.returncode != 0:
+                  raise RuntimeError(
+                      "Second GNS Downloader launch was not forwarded successfully: "
+                      + forwarded.stdout + forwarded.stderr
+                  )
+              print("Single-instance protocol forwarding smoke test passed.")
               QTimer.singleShot(1800, QApplication.instance().quit)
               return original_exec()
 
