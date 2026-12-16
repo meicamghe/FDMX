@@ -1,4 +1,4 @@
-"""Static regression checks for the GNS Downloader 6.57 UI changes."""
+"""Static regression checks for the GNS Downloader 6.58 UI changes."""
 from pathlib import Path
 import ast
 import unittest
@@ -10,7 +10,7 @@ class Ui656RegressionTests(unittest.TestCase):
     def test_version_and_locales(self):
         tree = ast.parse(TEXT)
         version = next(node.value.value for node in tree.body if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == "APP_VERSION" for t in node.targets))
-        self.assertEqual(version, "6.57")
+        self.assertEqual(version, "6.58")
         for locale in ("fa", "ar", "fr", "de", "zh_CN", "ja", "es", "ru", "tr"):
             self.assertIn(f'"{locale}"', TEXT)
 

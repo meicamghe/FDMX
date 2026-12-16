@@ -27,9 +27,9 @@ except ImportError:  # Source runs may use the operating system trust store.
 from html.parser import HTMLParser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from email.message import Message
-from concurrent.futures import ThreadPoolExecutor, as_completed
+from concurrent.futures import ThreadPoolExecutor, as_completed, wait, FIRST_COMPLETED
 
-from PySide6.QtCore import QThread, Signal, Slot, Qt, QSettings, QSize, QDateTime, QTimer, QUrl
+from PySide6.QtCore import QThread, Signal, Slot, Qt, QSettings, QSize, QDateTime, QTimer, QUrl, QLockFile
 from PySide6.QtGui import QIcon, QPixmap, QPainter, QColor, QFont, QLinearGradient, QDesktopServices
 from PySide6.QtWidgets import (
     QApplication, QWidget, QVBoxLayout, QHBoxLayout, QGridLayout,
@@ -708,7 +708,7 @@ _UI_TRANSLATION_ROWS = {
 UI_TRANSLATIONS = {language: dict(zip(_UI_TRANSLATION_KEYS, values)) for language, values in _UI_TRANSLATION_ROWS.items()}
 
 APP_NAME = "GNS Downloader"
-APP_VERSION = "6.57"
+APP_VERSION = "6.58"
 CONNECTIONS = 8
 MAX_PARTS = 16
 CHUNK_SIZE = 64 * 1024
@@ -1148,17 +1148,49 @@ def get_filename(response):
     return filename
 
 
+def release_reserved_path(path, reserved):
+    """Remove only an owned zero-byte destination placeholder."""
+    if not reserved or not path:
+        return
+    try:
+        if os.path.isfile(path) and os.path.getsize(path) == 0:
+            os.remove(path)
+    except OSError:
+        pass
+
+
 def unique_path(folder, filename):
-    path = os.path.join(folder, filename)
-    if not os.path.exists(path):
-        return path
-    name, ext = os.path.splitext(filename)
-    counter = 1
+    """Atomically reserve a non-existing destination and return its path.
+
+    The zero-byte placeholder prevents simultaneous tasks from selecting the
+    same filename. The download worker replaces it atomically on completion.
+    """
+    os.makedirs(folder, exist_ok=True)
+    lower_name = str(filename).lower()
+    compound_suffixes = (".tar.gz", ".tar.bz2", ".tar.xz", ".tar.zst", ".user.js")
+    compound = next((suffix for suffix in compound_suffixes if lower_name.endswith(suffix)), "")
+    if compound:
+        name, ext = filename[:-len(compound)], filename[-len(compound):]
+    else:
+        name, ext = os.path.splitext(filename)
+    counter = 0
     while True:
-        candidate = os.path.join(folder, f"{name} ({counter}){ext}")
-        if not os.path.exists(candidate):
-            return candidate
-        counter += 1
+        candidate_name = filename if counter == 0 else f"{name} ({counter}){ext}"
+        path = os.path.join(folder, candidate_name)
+        try:
+            descriptor = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+        except FileExistsError:
+            counter += 1
+            continue
+        try:
+            os.close(descriptor)
+        except OSError:
+            try:
+                os.unlink(path)
+            except OSError:
+                pass
+            raise
+        return path
 
 
 class RateLimiter:
@@ -1212,7 +1244,7 @@ class DownloadWorker(QThread):
     canceled = Signal()
     state = Signal(str)
 
-    def __init__(self, task_id, url, folder, speed_limit_kbps=0, parts_count=CONNECTIONS, proxy_url="", destination_path="", github_token=""):
+    def __init__(self, task_id, url, folder, speed_limit_kbps=0, parts_count=CONNECTIONS, proxy_url="", destination_path="", github_token="", destination_reserved=False):
         super().__init__()
         self.task_id = task_id
         self.url = github_actions_artifact_api_url(url) or url
@@ -1235,12 +1267,14 @@ class DownloadWorker(QThread):
         self.current_speed = 0.0
         self.limiter = RateLimiter(speed_limit_kbps * 1024)
         self.destination_path = destination_path or None
+        self.destination_reserved = bool(destination_reserved)
         self.temp_path = None
         self.part_count = CONNECTIONS
         self.configured_part_count = max(1, min(MAX_PARTS, int(parts_count or CONNECTIONS)))
         self.requested_part_count = self.configured_part_count
         self._reconfigure_event = threading.Event()
         self._segmented_download_active = False
+        self._preserve_partial_on_exit = False
 
     def set_connection_count(self, count):
         """Increase active HTTP connections by safely repartitioning unfinished byte ranges."""
@@ -1313,10 +1347,21 @@ class DownloadWorker(QThread):
         self.pause_event.set()
         self.state.emit("Downloading")
 
+    def shutdown_preserving_partial(self):
+        """Stop the worker for application exit without deleting resumable data."""
+        self._preserve_partial_on_exit = True
+        self.cancel_event.set()
+        self.pause_event.set()
+        self._interrupt_active_sockets()
+
     def cancel(self):
         self.cancel_event.set()
         self.pause_event.set()
         self._interrupt_active_sockets()
+
+    def _release_destination_reservation(self):
+        release_reserved_path(self.destination_path, self.destination_reserved)
+        self.destination_reserved = False
 
     def wait_if_paused(self):
         while not self.pause_event.wait(0.2):
@@ -1888,11 +1933,26 @@ class DownloadWorker(QThread):
 
                     try:
                         with ThreadPoolExecutor(max_workers=parts_count) as executor:
-                            futures = [
-                                executor.submit(self.download_part, index, start, end, temp_folder)
+                            futures = {
+                                executor.submit(self.download_part, index, start, end, temp_folder): index
                                 for index, start, end in ranges
-                            ]
-                            part_paths = [future.result() for future in futures]
+                            }
+                            completed_paths = {}
+                            while futures:
+                                done, pending = wait(futures, return_when=FIRST_COMPLETED)
+                                for future in done:
+                                    index = futures.pop(future)
+                                    completed_paths[index] = future.result()
+                                # When one range finishes while others are still
+                                # active, the remaining tail is likely imbalanced.
+                                # Repartition unfinished bytes into the remaining
+                                # connection budget so idle workers can help the tail.
+                                if pending and parts_count < min(MAX_PARTS, total):
+                                    self.requested_part_count = min(MAX_PARTS, total)
+                                    self._reconfigure_event.set()
+                                    self._interrupt_active_sockets()
+                                    raise ReconfigureRequested("Automatically rebalancing unfinished byte ranges")
+                            part_paths = [completed_paths[index] for index in range(parts_count)]
                     except ReconfigureRequested:
                         new_count = min(max(parts_count + 1, self.requested_part_count), MAX_PARTS, total)
                         if new_count <= parts_count:
@@ -1942,6 +2002,8 @@ class DownloadWorker(QThread):
 
             os.makedirs(self.folder, exist_ok=True)
             destination = self.destination_path or unique_path(self.folder, filename)
+            if not self.destination_path:
+                self.destination_reserved = True
             self.destination_path = destination
 
             last_error = None
@@ -1965,6 +2027,7 @@ class DownloadWorker(QThread):
                     else:
                         self.download_single(destination)
                     self.progress.emit(100, self.total, self.current_speed, 0.0)
+                    self.destination_reserved = False
                     self.state.emit("Completed")
                     parts_dir = os.path.join(self.folder, f".fdmx_{self.task_id}.parts")
                     if os.path.isdir(parts_dir):
@@ -1980,6 +2043,10 @@ class DownloadWorker(QThread):
                         time.sleep(1.0 + attempt)
             raise RuntimeError(str(last_error))
         except InterruptedError:
+            if self._preserve_partial_on_exit:
+                self.state.emit("Paused")
+                return
+            self._release_destination_reservation()
             parts_dir = os.path.join(self.folder, f".fdmx_{self.task_id}.parts")
             if os.path.isdir(parts_dir):
                 shutil.rmtree(parts_dir, ignore_errors=True)
@@ -2233,10 +2300,17 @@ class DownloadDetailsDialog(QDialog):
         self.summary_label.setWordWrap(True)
         layout.addWidget(self.summary_label)
 
-        self.url_label = QLabel()
-        self.url_label.setTextInteractionFlags(Qt.TextSelectableByMouse)
-        self.url_label.setWordWrap(True)
-        layout.addWidget(self.url_label)
+        url_row = QHBoxLayout()
+        url_row.addWidget(QLabel("URL:"))
+        self.url_label = QLineEdit()
+        self.url_label.setReadOnly(True)
+        self.url_label.setClearButtonEnabled(False)
+        self.url_label.setToolTip(str(task.get("url", "")))
+        url_row.addWidget(self.url_label, 1)
+        self.copy_url_btn = QPushButton("Copy URL")
+        self.copy_url_btn.clicked.connect(self.copy_url)
+        url_row.addWidget(self.copy_url_btn)
+        layout.addLayout(url_row)
 
         self.folder_label = QLabel()
         self.folder_label.setTextInteractionFlags(Qt.TextSelectableByMouse)
@@ -2409,6 +2483,10 @@ class DownloadDetailsDialog(QDialog):
         self.parent_window.refresh_table()
         self.refresh_data()
 
+    def copy_url(self):
+        """Copy the complete original download URL, never a shortened display value."""
+        QApplication.clipboard().setText(str(self.task.get("url", "")))
+
     def refresh_data(self):
         task = self.task
         name = task.get("name", "Download")
@@ -2478,7 +2556,10 @@ class DownloadDetailsDialog(QDialog):
         self.summary_label.setText(
             summary + f"    |    Speed: {speed_text}    |    ETA: {eta_text}"
         )
-        self.url_label.setText("URL: " + str(task.get("url", "")))
+        full_url = str(task.get("url", ""))
+        if self.url_label.text() != full_url:
+            self.url_label.setText(full_url)
+        self.url_label.setToolTip(full_url)
         self.folder_label.setText("Save folder: " + str(task.get("folder", "")))
         self.progress_bar.setValue(percent)
         self.progress_bar.setFormat(size_text)
@@ -4330,6 +4411,14 @@ class YouTubeDownloadWorker(QThread):
         self._speed = 0.0
         self._conflict_event = threading.Event()
         self._conflict_action = "cancel"
+        self._preserve_partial_on_exit = False
+
+    def shutdown_preserving_partial(self):
+        self._preserve_partial_on_exit = True
+        self.cancel_event.set()
+        self.pause_event.set()
+        self._conflict_action = "cancel"
+        self._conflict_event.set()
 
     def resolve_file_conflict(self, action):
         self._conflict_action = action if action in ("overwrite", "new", "open") else "cancel"
@@ -4420,7 +4509,10 @@ class YouTubeDownloadWorker(QThread):
                 # Metadata extraction can block on network I/O. If the user
                 # canceled while it was running, never start the actual transfer.
                 if self.cancel_event.is_set():
-                    self.canceled.emit()
+                    if getattr(self, "_preserve_partial_on_exit", False):
+                        self.state.emit("Paused")
+                    else:
+                        self.canceled.emit()
                     return
                 predicted_path = ""
                 try:
@@ -4467,18 +4559,26 @@ class YouTubeDownloadWorker(QThread):
                 # download pipeline; cancellation may arrive during the
                 # conflict prompt or output-path selection.
                 if self.cancel_event.is_set():
-                    self.canceled.emit()
+                    if getattr(self, "_preserve_partial_on_exit", False):
+                        self.state.emit("Paused")
+                    else:
+                        self.canceled.emit()
                     return
                 info = downloader.process_ie_result(info, download=True)
                 path = _resolve_youtube_output_path(info, downloader)
             if self.cancel_event.is_set():
-                self.canceled.emit()
+                if getattr(self, "_preserve_partial_on_exit", False):
+                    self.state.emit("Paused")
+                else:
+                    self.canceled.emit()
                 return
             if not path or not os.path.isfile(path):
                 raise RuntimeError("yt-dlp finished but the output file could not be found.")
             self.completed.emit(path)
         except Exception as exc:
-            if self.cancel_event.is_set():
+            if getattr(self, "_preserve_partial_on_exit", False):
+                self.state.emit("Paused")
+            elif self.cancel_event.is_set():
                 self.canceled.emit()
             else:
                 self.failed.emit(str(exc))
@@ -4651,6 +4751,7 @@ def parse_gns_protocol_request(value):
 
 
 class FDMX(QWidget):
+    instance_request_received = Signal(object)
     browser_download_requested = Signal(str, str)
     browser_youtube_requested = Signal(str, str, int, int)
     browser_website_requested = Signal(str)
@@ -4666,6 +4767,8 @@ class FDMX(QWidget):
         self.setMinimumSize(820, 520)
         self.tasks = {}
         self.workers = {}
+        # Keep per-task table widgets stable during high-frequency progress updates.
+        self._row_widgets = {}
         self.detail_windows = {}
         self.history = []
         self._loading = False
@@ -4685,6 +4788,7 @@ class FDMX(QWidget):
         self._log_startup_stage("interface built")
         self.load_preferences()
         self._log_startup_stage("preferences loaded")
+        self.instance_request_received.connect(self.handle_instance_request)
         self.browser_download_requested.connect(self.add_download_from_browser)
         self.browser_youtube_requested.connect(self.add_youtube_download_from_browser)
         self.browser_website_requested.connect(self.open_website_from_browser)
@@ -4697,6 +4801,25 @@ class FDMX(QWidget):
         # Start services and show recovery prompts only after the first window paint.
         QTimer.singleShot(0, self.finish_deferred_startup)
         self._log_startup_stage("window construction complete")
+
+    def handle_instance_request(self, payload):
+        """Handle a protocol request forwarded by a later application launch."""
+        request = payload.get("request") if isinstance(payload, dict) else None
+        self.showNormal()
+        self.raise_()
+        self.activateWindow()
+        if not isinstance(request, dict):
+            return
+        action = request.get("action")
+        if action == "download":
+            self.add_download_from_browser(request.get("url", ""), request.get("resolved_url", ""))
+        elif action == "youtube":
+            self.add_youtube_download_from_browser(
+                request.get("url", ""), request.get("media_type", "video"),
+                request.get("height", 0), request.get("audio_bitrate", 0)
+            )
+        elif action == "website":
+            self.open_website_from_browser(request.get("url", ""))
 
     def finish_deferred_startup(self):
         """Start background-facing services after the main window has appeared."""
@@ -6562,30 +6685,42 @@ class FDMX(QWidget):
         task["status"] = "Ready"
         task["category"] = category_for_filename(task["name"])
         existing_path = os.path.join(task["folder"], task["name"])
-        if os.path.isfile(existing_path):
-            choice = self.ask_existing_file_action(existing_path)
-            if choice == "open":
-                self.open_existing_file(existing_path)
-                detail = self.detail_windows.get(task_id)
-                if detail is not None:
-                    detail.close()
-                self.tasks.pop(task_id, None)
-                self.save_tasks()
-                self.refresh_table()
-                self.status.setText("Opened the existing file; no download was started.")
-                return
-            if choice == "cancel":
-                detail = self.detail_windows.get(task_id)
-                if detail is not None:
-                    detail.close()
-                self.tasks.pop(task_id, None)
-                self.save_tasks()
-                self.refresh_table()
-                self.status.setText("Download canceled.")
-                return
-            task["destination_path"] = existing_path if choice == "overwrite" else unique_path(task["folder"], task["name"])
-        else:
-            task["destination_path"] = existing_path
+        try:
+            if os.path.isfile(existing_path):
+                choice = self.ask_existing_file_action(existing_path)
+                if choice == "open":
+                    self.open_existing_file(existing_path)
+                    detail = self.detail_windows.get(task_id)
+                    if detail is not None:
+                        detail.close()
+                    self.tasks.pop(task_id, None)
+                    self.save_tasks()
+                    self.refresh_table()
+                    self.status.setText("Opened the existing file; no download was started.")
+                    return
+                if choice == "cancel":
+                    detail = self.detail_windows.get(task_id)
+                    if detail is not None:
+                        detail.close()
+                    self.tasks.pop(task_id, None)
+                    self.save_tasks()
+                    self.refresh_table()
+                    self.status.setText("Download canceled.")
+                    return
+                task["destination_path"] = existing_path if choice == "overwrite" else unique_path(task["folder"], task["name"])
+                task["destination_reserved"] = choice == "new"
+                if choice == "new":
+                    task["name"] = os.path.basename(task["destination_path"])
+            else:
+                task["destination_path"] = unique_path(task["folder"], task["name"])
+                task["destination_reserved"] = True
+        except OSError as exc:
+            task.update({"status": "Failed", "speed": 0.0, "eta": -1.0})
+            self.save_history_entry(task, error=f"Could not reserve destination filename: {exc}")
+            self.save_tasks()
+            self.refresh_table()
+            self.status.setText(f"Could not reserve the destination filename: {exc}")
+            return
         # Metadata is ready: enqueue and start automatically. The details window
         # mirrors this task; it must not require a second Start click.
         task["status"] = "Queued"
@@ -6677,12 +6812,23 @@ class FDMX(QWidget):
                 worker.existing_file.connect(self.on_youtube_existing_file)
             else:
                 proxy_url = self.proxy_url.text().strip() if self.proxy_enabled.isChecked() else ""
+                if not task.get("destination_path"):
+                    try:
+                        task["destination_path"] = unique_path(task["folder"], task["name"])
+                        task["destination_reserved"] = True
+                        self.save_tasks()
+                    except OSError as exc:
+                        task.update({"status": "Failed", "speed": 0.0, "eta": -1.0})
+                        self.save_history_entry(task, error=f"Could not reserve destination filename: {exc}")
+                        self.status.setText(f"Could not reserve destination filename: {exc}")
+                        continue
                 # Metadata probing already established whether authentication is needed.
                 github_token = task.get("github_token", "")
                 worker = DownloadWorker(
                     task_id, task.get("browser_resolved_url") or task["url"], task["folder"], self.speed_limit.value(),
                     self.parts_count.value(), proxy_url, task.get("destination_path", ""),
                     github_token=github_token,
+                    destination_reserved=bool(task.get("destination_reserved", False)),
                 )
             task["worker"] = worker
             self.workers[task_id] = worker
@@ -6858,6 +7004,11 @@ class FDMX(QWidget):
         )
         if answer != QMessageBox.Yes:
             return
+        for task in self.tasks.values():
+            worker = task.get("worker")
+            if worker is None or not worker.isRunning():
+                release_reserved_path(task.get("destination_path"), task.get("destination_reserved", False))
+                task["destination_reserved"] = False
         self.tasks.clear()
         self.save_tasks()
         self.refresh_table()
@@ -6875,6 +7026,7 @@ class FDMX(QWidget):
                 QMessageBox.information(self, "Download active", "Cancel the active download before removing it.")
                 return
         self._cleanup_task_artifacts(task_id, task)
+        release_reserved_path(task.get("destination_path") if task else "", task.get("destination_reserved", False) if task else False)
         self.tasks.pop(task_id, None)
         self.save_tasks()
         self.refresh_table()
@@ -6957,7 +7109,7 @@ class FDMX(QWidget):
         task = self.tasks.get(task_id)
         if task:
             task.update({
-                "status": "Completed", "path": path,
+                "status": "Completed", "path": path, "destination_reserved": False,
                 "downloaded": os.path.getsize(path) if os.path.exists(path) else task["downloaded"],
                 "speed": 0.0, "eta": 0.0, "worker": None,
                 "completed_at": time.time(),
@@ -6988,6 +7140,13 @@ class FDMX(QWidget):
             self.status.setText(f"Network error. Automatic retry {attempts}/3 in {delay}s…")
             QTimer.singleShot(delay * 1000, lambda tid=task_id: self._auto_retry_task(tid))
         else:
+            if task:
+                release_reserved_path(task.get("destination_path"), task.get("destination_reserved", False))
+                task["destination_reserved"] = False
+            else:
+                worker = self.sender()
+                if worker is not None and hasattr(worker, "_release_destination_reservation"):
+                    worker._release_destination_reservation()
             self.status.setText(f"Download failed: {message}")
         if QSystemTrayIcon.isSystemTrayAvailable():
             self.tray.showMessage(f"{APP_NAME} — Download failed", task.get("name", "Download") if task else message, QSystemTrayIcon.Warning, 5000)
@@ -7009,6 +7168,8 @@ class FDMX(QWidget):
         task_id = worker.task_id
         task = self.tasks.get(task_id)
         if task:
+            release_reserved_path(task.get("destination_path"), task.get("destination_reserved", False))
+            task["destination_reserved"] = False
             task.update({"status": "Canceled", "speed": 0.0, "eta": -1.0, "worker": None})
             self._cleanup_task_artifacts(task_id, task)
             self.save_history_entry(task)
@@ -7031,6 +7192,10 @@ class FDMX(QWidget):
         self.update_summary()
 
     def refresh_table(self):
+        # A structural refresh may reorder, add, remove, or filter rows. Drop
+        # cached references before Qt replaces cell widgets; progress-only
+        # updates continue to use update_row() and retain their widgets.
+        self._row_widgets.clear()
         visible = self.visible_tasks()
         self.table.setRowCount(len(visible))
         for row, (task_id, task) in enumerate(visible):
@@ -7046,17 +7211,40 @@ class FDMX(QWidget):
             format_duration(task['eta'])
         ]
         hover_text = self.parts_tooltip(task)
-        # Column 0 is a custom widget; do not create a table item underneath it.
-        # This prevents the filename from being painted twice by Qt.
+        # Progress callbacks update existing Qt objects instead of replacing the
+        # complete row. Rebuilding cell widgets at network-event frequency caused
+        # visible flashing and unnecessary layout/paint work.
+        file_cell = self.table.cellWidget(row, 0)
+        stable = self._row_widgets.get(task["id"])
+        if stable and file_cell is stable["file_cell"]:
+            status_colors = {"Downloading":"#16803c","Completed":"#16803c","Paused":"#b7791f","Queued":"#2563eb","Ready":"#2563eb","Failed":"#dc2626","Canceled":"#6b7280","Retrying":"#d97706","Checking metadata":"#0ea5e9","Checking server":"#0ea5e9","Seeding":"#7c3aed"}
+            for col in range(1, len(values)):
+                item = stable["items"][col]
+                item.setText(values[col])
+                item.setToolTip(hover_text)
+                if col == 1:
+                    item.setForeground(QColor(status_colors.get(task.get("status"), "#64748b")))
+            percent = int(task['downloaded'] * 100 / task['total']) if task['total'] else 0
+            stable["bar"].setValue(min(100, percent))
+            stable["bar"].setFormat(f'{min(100, percent)}%')
+            stable["bar"].setToolTip(hover_text)
+            stable["name_label"].setText(task['name'])
+            stable["name_label"].setToolTip(hover_text)
+            return
+
+        # A structural refresh may reuse a row index for a different task. In
+        # that case create widgets once for the new task identity.
+        items = {}
+        status_colors = {"Downloading":"#16803c","Completed":"#16803c","Paused":"#b7791f","Queued":"#2563eb","Ready":"#2563eb","Failed":"#dc2626","Canceled":"#6b7280","Retrying":"#d97706","Checking metadata":"#0ea5e9","Checking server":"#0ea5e9","Seeding":"#7c3aed"}
         for col in range(1, len(values)):
             item = QTableWidgetItem(values[col])
             item.setToolTip(hover_text)
             if col == 1:
-                status_colors = {"Downloading":"#16803c","Completed":"#16803c","Paused":"#b7791f","Queued":"#2563eb","Ready":"#2563eb","Failed":"#dc2626","Canceled":"#6b7280","Retrying":"#d97706","Checking metadata":"#0ea5e9","Checking server":"#0ea5e9","Seeding":"#7c3aed"}
                 item.setForeground(QColor(status_colors.get(task.get("status"), "#64748b")))
             if col in (2, 3, 4):
                 item.setTextAlignment(Qt.AlignCenter)
             self.table.setItem(row, col, item)
+            items[col] = item
 
         category = task.get('category') or category_for_filename(task['name'])
         type_icons = {'Video': '🎬', 'Audio': '🎵', 'Documents': '📄', 'Programs': '💿', 'Images': '🖼️', 'Spreadsheets': '📊', 'Code': '</>', 'Other': '📁'}
@@ -7094,6 +7282,12 @@ class FDMX(QWidget):
         file_layout.addWidget(bar)
         self.table.setCellWidget(row, 0, file_cell)
         self.table.setRowHeight(row, 58)
+        self._row_widgets[task["id"]] = {
+            "file_cell": file_cell,
+            "items": items,
+            "bar": bar,
+            "name_label": name_label,
+        }
 
     def update_details(self):
         task_id = self.selected_task()
@@ -7165,6 +7359,8 @@ class FDMX(QWidget):
                 "post_action": entry.get("post_action", "none"),
                 "post_action_done": bool(entry.get("post_action_done", False)),
                 "parts_count": max(0, _safe_int(entry.get("parts_count"), 0)),
+                "destination_path": entry.get("destination_path", ""),
+                "destination_reserved": bool(entry.get("destination_reserved", False)),
             }
 
     def prompt_recovery(self):
@@ -7198,7 +7394,7 @@ class FDMX(QWidget):
                 "id", "url", "folder", "name", "status", "downloaded", "total", "path",
                 "category", "kind", "media_type", "max_height", "max_abr", "scheduled_at", "content_type", "retry_attempts",
                 "post_action_enabled", "post_action", "post_action_done",
-                "parts_count"
+                "parts_count", "destination_path", "destination_reserved"
             )})
         temp_path = TASKS_FILE + ".tmp"
         backup_temp = TASKS_BACKUP_FILE + ".tmp"
@@ -7478,11 +7674,23 @@ class FDMX(QWidget):
             task for task in self.tasks.values()
             if task.get("metadata_worker") and task["metadata_worker"].isRunning()
         ]
+        paused = [
+            task for task in self.tasks.values()
+            if task.get("worker") and task.get("status") == "Paused"
+        ]
         active = [
             task for task in self.tasks.values()
             if task.get("worker")
-            and task.get("status") in ("Downloading", "Paused", "Checking server", "Retrying", "Checking metadata", "Seeding")
+            and task.get("status") in ("Downloading", "Checking server", "Retrying", "Checking metadata", "Seeding")
         ]
+        # Paused workers are stopped cleanly while their range manifests and
+        # partial files remain on disk for recovery at the next launch.
+        for task in paused:
+            worker = task.get("worker")
+            if worker and hasattr(worker, "shutdown_preserving_partial"):
+                worker.shutdown_preserving_partial()
+            elif worker:
+                worker.cancel()
         for task in metadata_pending:
             task["metadata_worker"].cancel()
         if active:
@@ -7500,12 +7708,34 @@ class FDMX(QWidget):
                     worker.cancel()
             for task in active:
                 worker = task.get("worker") or task.get("metadata_worker")
-                if worker:
-                    worker.wait(5000)
+                if worker and not worker.wait(10000):
+                    self.status.setText("Waiting for active download workers to stop safely before closing…")
+                    QMessageBox.warning(
+                        self, APP_NAME,
+                        "A download worker is still shutting down. The application has not closed; try again in a moment."
+                    )
+                    event.ignore()
+                    return
                 if task.get("status") not in ("Canceled", "Completed"):
+                    release_reserved_path(task.get("destination_path"), task.get("destination_reserved", False))
+                    task["destination_reserved"] = False
                     task.update({"status": "Canceled", "worker": None, "speed": 0.0, "eta": -1.0})
                     self._cleanup_task_artifacts(task.get("id"), task)
                     self.save_history_entry(task)
+        for task in paused:
+            worker = task.get("worker")
+            if worker and not worker.wait(10000):
+                self.status.setText("Waiting for paused download data to be saved safely before closing…")
+                QMessageBox.warning(
+                    self, APP_NAME,
+                    "A paused download is still shutting down. The application has kept its partial data; close it again in a moment."
+                )
+                event.ignore()
+                return
+            task["worker"] = None
+            task["status"] = "Paused"
+            task["speed"] = 0.0
+            task["eta"] = -1.0
         for task in metadata_pending:
             worker = task.get("metadata_worker")
             if worker:
@@ -7543,6 +7773,83 @@ def register_gns_protocol_handler():
         return False
 
 
+_INSTANCE_IPC_HOST = "127.0.0.1"
+_INSTANCE_IPC_PORT = 38472
+_INSTANCE_LOCK = None
+_INSTANCE_SERVER = None
+
+
+def _send_to_existing_instance(request, timeout=6.0):
+    """Forward a second launch (including browser deep links) to the running GUI."""
+    payload = json.dumps({"request": request}).encode("utf-8") + b"\n"
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        try:
+            with socket.create_connection((_INSTANCE_IPC_HOST, _INSTANCE_IPC_PORT), timeout=0.5) as client:
+                client.settimeout(1.0)
+                client.sendall(payload)
+                return client.recv(16).startswith(b"OK")
+        except OSError:
+            time.sleep(0.15)
+    return False
+
+
+def _start_instance_ipc(window):
+    """Start a loopback-only IPC listener after the primary window is ready."""
+    global _INSTANCE_SERVER
+    server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    server.bind((_INSTANCE_IPC_HOST, _INSTANCE_IPC_PORT))
+    server.listen(8)
+    server.settimeout(0.5)
+    _INSTANCE_SERVER = server
+
+    def serve():
+        while _INSTANCE_SERVER is server:
+            try:
+                connection, _ = server.accept()
+            except socket.timeout:
+                continue
+            except OSError:
+                break
+            with connection:
+                try:
+                    connection.settimeout(1.0)
+                    chunks = []
+                    size = 0
+                    while size <= 65536:
+                        chunk = connection.recv(4096)
+                        if not chunk:
+                            break
+                        chunks.append(chunk)
+                        size += len(chunk)
+                        if b"\n" in chunk:
+                            break
+                    raw = b"".join(chunks).split(b"\n", 1)[0]
+                    payload = json.loads(raw.decode("utf-8"))
+                    if not isinstance(payload, dict):
+                        raise ValueError("Invalid IPC payload")
+                    window.instance_request_received.emit(payload)
+                    connection.sendall(b"OK")
+                except (OSError, ValueError, UnicodeDecodeError, json.JSONDecodeError):
+                    try:
+                        connection.sendall(b"ERR")
+                    except OSError:
+                        pass
+
+    threading.Thread(target=serve, name="GNS-Downloader-IPC", daemon=True).start()
+
+
+def _stop_instance_ipc():
+    global _INSTANCE_SERVER
+    server = _INSTANCE_SERVER
+    _INSTANCE_SERVER = None
+    if server is not None:
+        try:
+            server.close()
+        except OSError:
+            pass
+
+
 if __name__ == "__main__":
     register_gns_protocol_handler()
     protocol_request = next(
@@ -7550,19 +7857,33 @@ if __name__ == "__main__":
         None,
     )
     app = QApplication(sys.argv[:1])
+    lock_dir = os.path.join(os.path.expanduser("~"), ".fdmx")
+    os.makedirs(lock_dir, exist_ok=True)
+    _INSTANCE_LOCK = QLockFile(os.path.join(lock_dir, "instance.lock"))
+    _INSTANCE_LOCK.setStaleLockTime(30000)
+    if not _INSTANCE_LOCK.tryLock(0):
+        forwarded = _send_to_existing_instance(protocol_request or {"action": "open"})
+        if forwarded:
+            sys.exit(0)
+        # The previous instance may have been closing while this process was
+        # forwarding. Reacquire the lock before giving up, so the new process
+        # can become the primary instance after the old one exits.
+        if not _INSTANCE_LOCK.tryLock(0):
+            QMessageBox.warning(None, APP_NAME, "Another instance is already running, but its local command channel did not respond.")
+            sys.exit(1)
+
     window = FDMX()
     window.show()
+    try:
+        _start_instance_ipc(window)
+    except OSError as exc:
+        QMessageBox.critical(window, APP_NAME, f"Could not start the single-instance command channel: {exc}")
+        window.close()
+        sys.exit(1)
     if protocol_request:
-        if protocol_request["action"] == "download":
-            QTimer.singleShot(0, lambda request=protocol_request: window.add_download_from_browser(
-                request["url"], request.get("resolved_url", "")
-            ))
-        elif protocol_request["action"] == "youtube":
-            QTimer.singleShot(0, lambda request=protocol_request: window.add_youtube_download_from_browser(
-                request["url"], request["media_type"], request["height"], request.get("audio_bitrate", 0)
-            ))
-        elif protocol_request["action"] == "website":
-            QTimer.singleShot(0, lambda request=protocol_request: window.open_website_from_browser(request["url"]))
-        elif protocol_request["action"] == "open":
-            QTimer.singleShot(0, window.raise_)
-    sys.exit(app.exec())
+        QTimer.singleShot(0, lambda request=protocol_request: window.handle_instance_request({"request": request}))
+    exit_code = app.exec()
+    _stop_instance_ipc()
+    if _INSTANCE_LOCK and _INSTANCE_LOCK.isLocked():
+        _INSTANCE_LOCK.unlock()
+    sys.exit(exit_code)

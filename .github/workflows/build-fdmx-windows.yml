@@ -1,17 +1,17 @@
-# GNS Downloader 6.57 package workflow
+# GNS Downloader 6.58 package workflow
 name: Build GNS Downloader Windows packages
 
 on:
   push:
     branches:
       - main
+      - release/6.58
       - release/6.56-show-in-folder
       - release/6.57-download-management
       - feature/fdmx-6.22-advanced-fingerprinting
       - feature/fdmx-6.40-github-updater-ubuntu-theme
       - fix/http-download-compatibility
     tags:
-      - "6.57"
       - "v*"
     paths:
       - "FDMX_v6_50.py"
@@ -19,6 +19,7 @@ on:
       - "ubuntu.py"
       - "README.md"
       - "docs/README_FA.md"
+      - "docs/releases/6.58.md"
       - "fdmx_plugin_*.py"
       - "installer/**"
       - "tests/**"
@@ -82,6 +83,7 @@ jobs:
           python -m unittest discover -s tests -p "test_github_artifact_auth_and_sort.py" -v
           python -m unittest discover -s tests -p "test_6_55_ui.py" -v
           python -m unittest discover -s tests -p "test_gns_downloader_regressions.py" -v
+          python -m unittest discover -s tests -p "test_stable_download_rows.py" -v
           python -m unittest discover -s tests -p "test_download_list_roundtrip.py" -v
 
       - name: Verify generated icon
@@ -120,7 +122,7 @@ jobs:
         shell: pwsh
         timeout-minutes: 5
         run: |
-          $setup = (Resolve-Path "dist/installer/GNS-Downloader-Setup-6.57.exe").Path
+          $setup = (Resolve-Path "dist/installer/GNS-Downloader-Setup-6.58.exe").Path
           $installDir = Join-Path $env:ProgramFiles "GNS Downloader"
           $installer = Start-Process -FilePath $setup -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART" -Wait -PassThru
           if ($installer.ExitCode -ne 0) { throw "Silent installer failed with exit code $($installer.ExitCode)" }
@@ -141,26 +143,35 @@ jobs:
           }
           if (-not $ready) { throw "GNS Downloader did not create its main window within 35 seconds" }
           Write-Host "Installed GNS Downloader window ready in $([math]::Round(((Get-Date)-$started).TotalSeconds,1)) seconds."
+          $second = Start-Process -FilePath $app -ArgumentList "gnsdownloader://open" -PassThru
+          if (-not $second.WaitForExit(10000)) {
+            Stop-Process -Id $second.Id -Force -ErrorAction SilentlyContinue
+            throw "Second GNS Downloader launch did not forward to the running instance."
+          }
+          if ($second.ExitCode -ne 0) { throw "Second launch failed with exit code $($second.ExitCode)." }
+          $process.Refresh()
+          if ($process.HasExited) { throw "The primary GNS Downloader instance exited after a forwarded protocol request." }
+          Write-Host "Single-instance protocol forwarding smoke test passed."
           Stop-Process -Id $process.Id -Force
 
       - name: Create portable ZIP
         shell: pwsh
         run: |
-          Compress-Archive -Path "dist/GNS Downloader/*" -DestinationPath "dist/GNS-Downloader-Portable-v6.57-Windows-x64.zip" -Force
+          Compress-Archive -Path "dist/GNS Downloader/*" -DestinationPath "dist/GNS-Downloader-Portable-v6.58-Windows-x64.zip" -Force
 
       - name: Prepare stable GitHub Release asset names
         shell: pwsh
         run: |
-          Copy-Item "dist/installer/GNS-Downloader-Setup-6.57.exe" "dist/installer/GNS-Downloader-Setup.exe"
-          Copy-Item "dist/GNS-Downloader-Portable-v6.57-Windows-x64.zip" "dist/GNS-Downloader-Portable-Windows-x64.zip"
+          Copy-Item "dist/installer/GNS-Downloader-Setup-6.58.exe" "dist/installer/GNS-Downloader-Setup.exe"
+          Copy-Item "dist/GNS-Downloader-Portable-v6.58-Windows-x64.zip" "dist/GNS-Downloader-Portable-Windows-x64.zip"
 
       - name: Enforce the 50 MiB Windows package limit
         shell: pwsh
         run: |
           $limit = 50MB
           $packages = @(
-            "dist/installer/GNS-Downloader-Setup-6.57.exe",
-            "dist/GNS-Downloader-Portable-v6.57-Windows-x64.zip"
+            "dist/installer/GNS-Downloader-Setup-6.58.exe",
+            "dist/GNS-Downloader-Portable-v6.58-Windows-x64.zip"
           )
           foreach ($path in $packages) {
             if (-not (Test-Path $path)) { throw "Required package is missing: $path" }
@@ -175,27 +186,28 @@ jobs:
       - name: Upload portable ZIP
         uses: actions/upload-artifact@v7
         with:
-          name: GNS-Downloader-Portable-v6.57
-          path: dist/GNS-Downloader-Portable-v6.57-Windows-x64.zip
+          name: GNS-Downloader-Portable-v6.58
+          path: dist/GNS-Downloader-Portable-v6.58-Windows-x64.zip
           if-no-files-found: error
           retention-days: 14
 
       - name: Upload installer Setup
         uses: actions/upload-artifact@v7
         with:
-          name: GNS-Downloader-Setup-v6.57
-          path: dist/installer/GNS-Downloader-Setup-6.57.exe
+          name: GNS-Downloader-Setup-v6.58
+          path: dist/installer/GNS-Downloader-Setup-6.58.exe
           if-no-files-found: error
           retention-days: 14
 
       - name: Publish permanent GitHub Release
-        if: startsWith(github.ref, 'refs/tags/')
+        if: github.ref == 'refs/heads/release/6.58'
         uses: softprops/action-gh-release@v3
         with:
-          tag_name: ${{ github.ref_name }}
-          name: GNS Downloader 6.57
+          tag_name: 6.58
+          target_commitish: ${{ github.sha }}
+          name: GNS Downloader 6.58
           generate_release_notes: false
-          body_path: docs/releases/6.57.md
+          body_path: docs/releases/6.58.md
           files: |
             dist/GNS-Downloader-Portable-Windows-x64.zip
             dist/installer/GNS-Downloader-Setup.exe
@@ -238,6 +250,7 @@ jobs:
         run: |
           python - <<'PY'
           import runpy
+          import subprocess
           import sys
           import time
           from PySide6.QtCore import QTimer
@@ -252,6 +265,16 @@ jobs:
               print(f"Startup to visible event loop: {startup_seconds:.2f}s")
               if startup_seconds > 15:
                   raise RuntimeError("GNS Downloader first-launch startup exceeded the 15-second CI budget.")
+              forwarded = subprocess.run(
+                  [sys.executable, "FDMX_v6_50.py", "gnsdownloader://open"],
+                  capture_output=True, text=True, timeout=10,
+              )
+              if forwarded.returncode != 0:
+                  raise RuntimeError(
+                      "Second GNS Downloader launch was not forwarded successfully: "
+                      + forwarded.stdout + forwarded.stderr
+                  )
+              print("Single-instance protocol forwarding smoke test passed.")
               QTimer.singleShot(1800, QApplication.instance().quit)
               return original_exec()
 

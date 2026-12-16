@@ -1,14 +1,14 @@
-# GNS Downloader browser extension source build — Chrome and Firefox 1.4.4
+# GNS Downloader browser extension source build — Chrome and Firefox 1.4.5
 
 This source bundle contains the original, readable source for both browser targets and the reproducible build procedure. Chrome and Firefox use browser-specific manifests and background scripts, with matching user-facing media detection and popup behavior.
 
 ## Reproduction target
 
 - Browser extensions: **GNS Downloader** (Chrome and Firefox)
-- Version: **1.4.4** for both browser targets
+- Version: **1.4.5** for both browser targets
 - Gecko add-on ID: `fdmx-browser@gns.local`
-- Firefox output: `dist/GNS-Downloader-Firefox-1.4.4.xpi`
-- Chrome output: `dist/GNS-Downloader-Chrome-1.4.4.zip`
+- Firefox output: `dist/GNS-Downloader-Firefox-1.4.5.xpi`
+- Chrome output: `dist/GNS-Downloader-Chrome-1.4.5.zip`
 
 The Firefox XPI is made from the files under `firefox/`, and the Chrome ZIP from `chrome/`. The JavaScript, HTML, CSS and manifests are shipped as readable source; they are not transpiled, concatenated, minified or generated. The PNG icon sizes are build assets rendered from the supplied original SVG artwork.
 
@@ -55,15 +55,15 @@ No npm packages or third-party JavaScript dependencies are required. Node.js is 
    - renders the 16, 32, 48 and 128 pixel PNG icons from each browser target's supplied `icons/gns-downloader.svg`;
    - validates the manifests and required generated icon files;
    - runs `node --check` against each original JavaScript file;
-   - packages the Firefox source directory as a 1.4.4 XPI and the matching Chrome source directory as a 1.4.4 ZIP.
+   - packages the Firefox source directory as a 1.4.5 XPI and the matching Chrome source directory as a 1.4.5 ZIP.
 
 6. Find the reproduced Firefox add-on at:
 
    ```
-   dist/GNS-Downloader-Firefox-1.4.4.xpi
+   dist/GNS-Downloader-Firefox-1.4.5.xpi
    ```
 
-   The Chrome package is also written to `dist/GNS-Downloader-Chrome-1.4.4.zip`.
+   The Chrome package is also written to `dist/GNS-Downloader-Chrome-1.4.5.zip`.
 
 To put build outputs somewhere else, pass an output directory, for example `./build.sh /tmp/gns-output`.
 

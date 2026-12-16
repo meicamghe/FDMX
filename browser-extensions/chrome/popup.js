@@ -1,6 +1,7 @@
 const status=document.getElementById("status");
 const mediaControl=document.getElementById("mediaEnabled");
 const mediaStatus=document.getElementById("mediaStatus");
+const startDesktopButton=document.getElementById("startDesktop");
 const extensionApi=(typeof browser!=="undefined"?browser:chrome);
 const manifest=extensionApi.runtime.getManifest();
 document.getElementById("extensionVersion").textContent="v"+manifest.version;
@@ -60,14 +61,53 @@ async function checkDownloaderVersion(){
   current.textContent="Installed GNS Downloader: v"+installed;
   offer.textContent="Could not check the latest published version.";
  }else if(latest){
-  current.textContent="GNS Downloader is not running or could not be detected.";
-  showReleaseLink(offer,"Latest published version: v"+latest+" · View download",releaseUrl);
+  current.textContent="GNS Downloader is not currently running. It may already be installed.";
+  offer.textContent="Start the desktop app to detect its installed version. You do not need to reinstall it just because it is closed.";
+  startDesktopButton.hidden=false;
  }else{
-  current.textContent="Could not detect the desktop app version.";
-  offer.textContent="Start GNS Downloader and check your internet connection to compare versions.";
+  current.textContent="Desktop app is not currently running.";
+  offer.textContent="Start it to check the installed version. A missing health response does not prove that the app is uninstalled.";
+  startDesktopButton.hidden=false;
  }
 }
 checkDownloaderVersion();
+
+startDesktopButton.addEventListener("click",async()=>{
+ startDesktopButton.disabled=true;
+ status.textContent="Launching GNS Downloader…";
+ try{
+  await extensionApi.tabs.create({url:"gnsdownloader://open",active:false});
+ }catch(error){
+  status.textContent="Could not invoke the desktop launch protocol: "+error.message;
+  startDesktopButton.disabled=false;
+  return;
+ }
+ const deadline=Date.now()+15000;
+ let detectedVersion="";
+ while(Date.now()<deadline){
+  try{
+   const response=await fetch("http://127.0.0.1:38471/health",{cache:"no-store"});
+   if(response.ok){
+    const health=await response.json();
+    if(health&&health.ok&&health.version){detectedVersion=String(health.version);break;}
+   }
+  }catch(_){}
+  await new Promise(resolve=>setTimeout(resolve,400));
+ }
+ if(detectedVersion){
+  currentDesktopStatus(detectedVersion);
+  startDesktopButton.hidden=true;
+  status.textContent="GNS Downloader is running.";
+  await checkDownloaderVersion();
+ }else{
+  status.textContent="The desktop app did not respond. If it is installed, check the gnsdownloader:// protocol registration. This does not mean it must be reinstalled.";
+  startDesktopButton.disabled=false;
+ }
+});
+
+function currentDesktopStatus(version){
+ document.getElementById("desktopVersion").textContent="Installed GNS Downloader: v"+version;
+}
 
 async function openGrabber(url){
  if(!url || !/^https?:\/\//i.test(url)){status.textContent="No supported HTTP/HTTPS page URL found.";return;}

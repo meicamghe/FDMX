@@ -1,32 +1,22 @@
-# راهنمای GNS Downloader — نسخه 6.57
+# راهنمای GNS Downloader — نسخه 6.58
 
 GNS Downloader یک دانلودمنیجر دسکتاپ مبتنی بر Python و PySide6 است.
 
-## نسخه 6.57
+## نسخه 6.58
 
-- قابلیت انتقال خودکار دانلودهای مرورگر از طریق پروتکل `gnsdownloader://` در نسخه 6.53 معرفی شد و در نسخه 6.57 حفظ شده است.
-- بسته فعلی افزونه مرورگر نسخه **1.4.4** است. [دریافت آرشیو رسمی](https://github.com/meicamghe/FDMX/blob/main/browser-extensions/GNS-Downloader-browser-extensions-1.4.4-final.zip) · [گردش‌کار ساخت 1.4.4](https://github.com/meicamghe/FDMX/actions/workflows/build-browser-extensions.yml) · [اطلاعیه حریم خصوصی](../browser-extensions/PRIVACY.md) · [راهنمای ساخت از سورس](../browser-extensions/SOURCE-BUILD.md).
-- از منوی **Tools → Install browser extensions…** راهنمای نصب افزونه Firefox و Chrome در دسترس است. Firefox از فهرست رسمی AMO نصب می‌شود؛ Chrome تا زمان انتشار در Chrome Web Store با Developer mode و گزینه Load unpacked نصب می‌شود.
+- اجرای هم‌زمان چند نمونه برنامه مسدود شده است؛ اجرای دوباره و لینک‌های مرورگر به نمونه فعال هدایت می‌شوند.
+- بستن برنامه هنگام مکث دانلود، داده‌های موقت و نقشه پارت‌ها را برای ادامه دانلود حفظ می‌کند.
+- تقسیم مجدد خودکار محدوده‌های باقی‌مانده، کندی پارت پایانی را کاهش می‌دهد و حداکثر ۱۶ اتصال را رعایت می‌کند.
+- نام مقصد دانلودهای HTTP به‌صورت اتمیک رزرو می‌شود؛ دانلود هم‌زمان نام یکسان انتخاب نمی‌کند و فایل قبلی بازنویسی نمی‌شود. پسوندهای مرکب نیز حفظ می‌شوند.
+- به‌روزرسانی نوار پیشرفت دیگر ویجت‌های ردیف را پیوسته از نو نمی‌سازد؛ چشمک‌زدن جدول رفع شده است.
+- نشانی دانلود در پنجره جزئیات تک‌خطی نمایش داده می‌شود؛ Tooltip نشانی کامل را نشان می‌دهد و دکمه Copy URL همان مقدار اصلی را کپی می‌کند.
+- افزونه مرورگر نسخه **1.4.5** است. اگر برنامه دسکتاپ بسته باشد، افزونه دیگر آن را نصب‌نشده اعلام نمی‌کند و گزینه اجرای برنامه و تشخیص نسخه را ارائه می‌دهد.
+- نسخه دسکتاپ **6.58** و افزونه **1.4.5** پس از عبور از آزمون‌های CI و تست دستی منتشر می‌شوند. [یادداشت‌های انتشار 6.58](releases/6.58.md) جزئیات اصلاحات را ثبت می‌کند.
 
-- دانلود Artifactهای GitHub Actions ابتدا بدون توکن امتحان می‌شود؛ فقط اگر GitHub دسترسی را رد کند، درخواست توکن نمایش داده می‌شود.
-- توکن در فایل‌های وظایف و تاریخچه ذخیره نمی‌شود و هنگام انتقال به دامنه دیگر در هدر درخواست ارسال نخواهد شد.
-- دانلودهای تکمیل‌شده بر اساس جدیدترین زمان پایان در بالای فهرست قرار می‌گیرند و با اولین کلیک Start دانلود آغاز می‌شود.
-- ورود و خروج فهرست دانلود با CSV و JSON انجام می‌شود و اطلاعات نوع دانلود و انتخاب صوت/ویدئو در رفت‌وبرگشت حفظ می‌شود.
-- در پنجره جزئیات هر دانلود HTTP می‌توان تعداد اتصال‌های فعال را حین دانلود تا ۱۶ افزایش داد؛ پارت‌های دریافت‌شده حفظ و تغییر نقشه Resume با نشانگر بازیابی محافظت می‌شود.
-- ترجمه منوها، تب‌ها، تنظیمات و عملیات رایج برای ۹ زبان موجود است؛ متن‌های وضعیت/خطا و بعضی پنجره‌های تخصصی ممکن است همچنان انگلیسی باشند.
-
-نسخه دسکتاپ **6.57** نسخه پایدار هدف این شاخه است. بسته‌های Windows Setup، Windows Portable و Ubuntu/Debian پس از تکمیل CI در صفحه رسمی Release منتشر می‌شوند. [یادداشت‌های انتشار 6.57](releases/6.57.md) جزئیات تغییرات را توضیح می‌دهد. فایل اصلی و مرجع برنامه `FDMX_v6_50.py` است.
-
-- دانلود ویدئو و صدا از YouTube با کتابخانه `yt-dlp` انجام می‌شود. برای ادغام بهترین کیفیت تصویر و صدا به FFmpeg نیاز است؛ دانلود فقط صوت به FFmpeg نیاز ندارد.
-- انواع پروکسی HTTP، HTTPS، SOCKS4، SOCKS4a، SOCKS5 و SOCKS5h پشتیبانی می‌شوند. در بسته‌های آماده، پشتیبانی SOCKS با PySocks همراه برنامه بسته‌بندی می‌شود. آدرس پروکسی باید میزبان و پورت معتبر داشته باشد؛ مسیر، Query و Fragment در آدرس پذیرفته نمی‌شوند تا اشتباهاً نادیده گرفته نشوند.
-- آپدیتر فقط انتشارهای پایدار با تگ نسخه عددی معتبر را بررسی می‌کند، بالاترین نسخه را انتخاب می‌کند و اندازه فایل و در صورت وجود SHA-256 اعلام‌شده در GitHub را اعتبارسنجی می‌کند. لغو دانلود فایل نصب‌کننده نیز پشتیبانی می‌شود.
-- نسخه‌های Portable و اجرای مستقیم از سورس، صفحه انتشار GitHub را باز می‌کنند؛ نصب خودکار Setup برای نسخه نصب‌شده ویندوز در نظر گرفته شده است.
-
-ساخت‌های CI قبلی ویندوز و لینوکس برای کد نسخه 6.57 موفق بوده‌اند؛ پس از آخرین تغییرات، هر دو بسته باید دوباره ساخته و آزمون شوند. تست دستی و واقعی دانلود همچنان لازم است. این تست‌ها جایگزین آزمایش واقعی دانلود از YouTube، اتصال پروکسی و تست دستی رابط گرافیکی نیستند.
 
 ## نسخه و محیط اجرا
 
-- **نسخه برنامه:** 6.57
+- **نسخه برنامه:** 6.58
 - **فایل اصلی و مرجع پروژه:** `FDMX_v6_50.py`
 - **نسخه Python:** **3.12**
 - **ویندوز:** بسته‌های اجرایی Windows 10/11 نسخه ۶۴ بیتی
@@ -57,28 +47,28 @@ GNS Downloader یک دانلودمنیجر دسکتاپ مبتنی بر Python �
 - موتور تطبیقی نسخه‌های قبلی در نسخه 6.41 با تعداد پارت ثابت و قابل تنظیم جایگزین شده است.
 - پس از پایان موفق دانلود، پنجره جزئیات به دکمه‌های **Open** و **Close** تغییر می‌کند.
 
-## دریافت نسخه 6.57
+## دریافت نسخه 6.58
 
-فایل‌های رسمی نسخه **6.57** منتشر شده‌اند و از لینک‌های مستقیم زیر قابل دریافت هستند:
+نام و مسیر بسته‌های رسمی نسخه **6.58** آماده شده است؛ لینک‌های زیر پس از موفقیت CI و انتشار تگ 6.58 فعال خواهند شد:
 
-- **Windows Setup:** [GNS-Downloader-Setup.exe](https://github.com/meicamghe/FDMX/releases/download/6.57/GNS-Downloader-Setup.exe)
-- **Windows Portable:** [GNS-Downloader-Portable-Windows-x64.zip](https://github.com/meicamghe/FDMX/releases/download/6.57/GNS-Downloader-Portable-Windows-x64.zip)
-- **Ubuntu/Debian AMD64:** [GNS-Downloader-6.57-amd64.deb](https://github.com/meicamghe/FDMX/releases/download/6.57/GNS-Downloader-6.57-amd64.deb)
-- **صفحه انتشار و یادداشت‌ها:** [GNS Downloader 6.57 در GitHub](https://github.com/meicamghe/FDMX/releases/tag/6.57)
+- **Windows Setup:** [GNS-Downloader-Setup.exe](https://github.com/meicamghe/FDMX/releases/download/6.58/GNS-Downloader-Setup.exe)
+- **Windows Portable:** [GNS-Downloader-Portable-Windows-x64.zip](https://github.com/meicamghe/FDMX/releases/download/6.58/GNS-Downloader-Portable-Windows-x64.zip)
+- **Ubuntu/Debian AMD64:** [GNS-Downloader-6.58-amd64.deb](https://github.com/meicamghe/FDMX/releases/download/6.58/GNS-Downloader-6.58-amd64.deb)
+- **صفحه انتشار و یادداشت‌ها:** [GNS Downloader 6.58 در GitHub](https://github.com/meicamghe/FDMX/releases/tag/6.58)
 
-افزونه مرورگر جداگانه و با نسخه **1.4.4** ارائه می‌شود: [دریافت بسته افزونه](https://github.com/meicamghe/FDMX/blob/main/browser-extensions/GNS-Downloader-browser-extensions-1.4.4-final.zip).
+افزونه مرورگر جداگانه و با نسخه **1.4.5** ارائه می‌شود: [دریافت بسته افزونه](https://github.com/meicamghe/FDMX/releases/download/6.58/GNS-Downloader-browser-extensions-1.4.5-final.zip).
 
-بسته‌های رسمی دسکتاپ و لینوکس در لینک‌های مستقیم بالا قرار دارند. افزونه مرورگر جداگانه است: [دریافت بسته افزونه نسخه 1.4.4](https://github.com/meicamghe/FDMX/blob/main/browser-extensions/GNS-Downloader-browser-extensions-1.4.4-final.zip). برای Firefox از [فهرست Mozilla Add-ons](https://addons.mozilla.org/en-US/firefox/addon/gns-download-manager/) استفاده کنید.
+بسته‌های رسمی دسکتاپ و لینوکس در لینک‌های مستقیم بالا قرار دارند. افزونه مرورگر جداگانه است: [دریافت بسته افزونه نسخه 1.4.5](https://github.com/meicamghe/FDMX/releases/download/6.58/GNS-Downloader-browser-extensions-1.4.5-final.zip). برای Firefox از [فهرست Mozilla Add-ons](https://addons.mozilla.org/en-US/firefox/addon/gns-download-manager/) استفاده کنید.
 
 آپدیتر داخل برنامه برای نسخه نصب‌شده ویندوز طراحی شده است. نسخه Portable و اجرای مستقیم از سورس، صفحه انتشار را باز می‌کنند.
 
 ## نصب و اجرای لینوکس (Ubuntu و Debian)
 
-بسته نصب بومی **`.deb` مخصوص Ubuntu و Debian** برای نسخه 6.57 از [انتشار رسمی](https://github.com/meicamghe/FDMX/releases/download/6.57/GNS-Downloader-6.57-amd64.deb) قابل دریافت است. برای اجرای برنامه به Wine نیاز ندارید؛ نسخه لینوکس از همان سورس اصلی ساخته می‌شود و تم Ubuntu Yaru را خودکار انتخاب می‌کند. فعلاً AppImage و Flatpak ارائه نمی‌شوند.
+بسته نصب بومی **`.deb` مخصوص Ubuntu و Debian** برای نسخه 6.58 پس از موفقیت CI به [انتشار رسمی](https://github.com/meicamghe/FDMX/releases/download/6.58/GNS-Downloader-6.58-amd64.deb) پیوست خواهد شد. برای اجرای برنامه به Wine نیاز ندارید؛ نسخه لینوکس از همان سورس اصلی ساخته می‌شود و تم Ubuntu Yaru را خودکار انتخاب می‌کند. فعلاً AppImage و Flatpak ارائه نمی‌شوند.
 
 ### نصب سریع: بسته آماده لینوکس
 
-بسته آماده **DEB برای معماری AMD64** از [انتشار رسمی نسخه 6.57](https://github.com/meicamghe/FDMX/releases/download/6.57/GNS-Downloader-6.57-amd64.deb) قابل دریافت است. فایل را دانلود و با APT نصب کنید؛ برای این روش به Git، Python، محیط مجازی یا Wine نیازی ندارید.
+بسته آماده **DEB برای معماری AMD64** پس از عبور از آزمون‌ها به [انتشار رسمی نسخه 6.58](https://github.com/meicamghe/FDMX/releases/download/6.58/GNS-Downloader-6.58-amd64.deb) پیوست خواهد شد. فایل را دانلود و با APT نصب کنید؛ برای این روش به Git، Python، محیط مجازی یا Wine نیازی ندارید.
 
 معماری سیستم را بررسی کنید؛ خروجی باید `amd64` باشد:
 
@@ -89,7 +79,7 @@ dpkg --print-architecture
 دانلود و نصب بسته (APT وابستگی‌های اعلام‌شده را خودکار نصب می‌کند):
 
 ```bash
-sudo apt install ./GNS-Downloader-6.57-amd64.deb
+sudo apt install ./GNS-Downloader-6.58-amd64.deb
 ```
 
 پس از نصب، برنامه را از منوی برنامه‌های دسکتاپ اجرا کنید یا در ترمینال دستور `gns-downloader` را بزنید. بسته روی Ubuntu 22.04 با معماری AMD64 ساخته و تست نصب و اجرا شده است. فعلاً AppImage و Flatpak ارائه نمی‌شوند.
@@ -213,11 +203,11 @@ python FDMX_v6_50.py
 
 ساخت فایل اجرایی ویندوز باید روی ویندوز انجام شود؛ PyInstaller ابزار کامپایل میان‌سکویی (Cross-Compile) نیست. برای ساخت به Python 3.12، PySide6-Essentials، PyInstaller، Pillow و Inno Setup نیاز دارید. روش بازتولیدپذیر ساخت و آزمون‌های دود (Smoke Test) در [Workflow ساخت ویندوز در GitHub Actions](../.github/workflows/build-fdmx-windows.yml) تعریف شده است.
 
-## یکپارچگی مرورگر با افزونه 1.4.4
+## یکپارچگی مرورگر با افزونه 1.4.5
 
-بسته فعلی افزونه همراه مرورگر نسخه 1.4.4 است و برای دسکتاپ 6.57 در نظر گرفته شده است. سورس Chrome و Firefox در پوشه `browser-extensions/` نگهداری می‌شود و [گردش‌کار ساخت افزونه‌ها](https://github.com/meicamghe/FDMX/actions/workflows/build-browser-extensions.yml) بسته‌های 1.4.4 را اعتبارسنجی و تولید می‌کند. [آرشیو رسمی ZIP نسخه 1.4.4](https://github.com/meicamghe/FDMX/blob/main/browser-extensions/GNS-Downloader-browser-extensions-1.4.4-final.zip) نیز در مخزن موجود است.
+بسته فعلی افزونه همراه مرورگر نسخه 1.4.5 است و برای دسکتاپ 6.58 در نظر گرفته شده است. سورس Chrome و Firefox در پوشه `browser-extensions/` نگهداری می‌شود و [گردش‌کار ساخت افزونه‌ها](https://github.com/meicamghe/FDMX/actions/workflows/build-browser-extensions.yml) بسته‌های 1.4.5 را اعتبارسنجی و تولید می‌کند. [آرشیو رسمی ZIP نسخه 1.4.5](https://github.com/meicamghe/FDMX/releases/download/6.58/GNS-Downloader-browser-extensions-1.4.5-final.zip) نیز در مخزن موجود است.
 
-توضیحات فنی زیر، تاریخچه قابلیت‌های یکپارچگی مرورگر از نسخه 6.53 را نشان می‌دهد؛ بسته فعلی افزونه 1.4.4 است.
+توضیحات فنی زیر، تاریخچه قابلیت‌های یکپارچگی مرورگر از نسخه 6.53 را نشان می‌دهد؛ بسته فعلی افزونه 1.4.5 است.
 
 - لینک مستقیم فایل‌ها و دانلودهای مرورگر به‌طور خودکار به GNS Downloader سپرده می‌شوند. اگر برنامه بسته باشد، پروتکل ثبت‌شده `gnsdownloader://` آن را اجرا کرده و نشانی را به صف دانلود اضافه می‌کند.
 - در Chrome و Firefox روی لینک راست‌کلیک کنید و گزینه **Download with GDM** را انتخاب کنید؛ آیکون افزونه نیز در نوار مرورگر قرار دارد.
@@ -225,12 +215,12 @@ python FDMX_v6_50.py
 - گزینه **Tools → Install browser extensions…** در برنامه دسکتاپ راهنمای نصب از طریق Firefox AMO و نصب Chrome با Developer mode و گزینه Load unpacked را نمایش می‌دهد.
 - فهرست موجود Firefox AMO و شناسه Gecko یعنی `fdmx-browser@gns.local` برای به‌روزرسانی در همان فهرست حفظ شده‌اند.
 
-برای نصب افزونه از [آرشیو رسمی نسخه 1.4.4](https://github.com/meicamghe/FDMX/blob/main/browser-extensions/GNS-Downloader-browser-extensions-1.4.4-final.zip) استفاده کنید. برای بازتولید بسته از سورس، [راهنمای ساخت](../browser-extensions/SOURCE-BUILD.md) و [گردش‌کار CI](https://github.com/meicamghe/FDMX/actions/workflows/build-browser-extensions.yml) در دسترس است.
+برای نصب افزونه از [آرشیو رسمی نسخه 1.4.5](https://github.com/meicamghe/FDMX/releases/download/6.58/GNS-Downloader-browser-extensions-1.4.5-final.zip) استفاده کنید. برای بازتولید بسته از سورس، [راهنمای ساخت](../browser-extensions/SOURCE-BUILD.md) و [گردش‌کار CI](https://github.com/meicamghe/FDMX/actions/workflows/build-browser-extensions.yml) در دسترس است.
 
 ### دریافت و نصب افزونه Chrome
 
-1. آرشیو رسمی [افزونه نسخه 1.4.4](https://github.com/meicamghe/FDMX/blob/main/browser-extensions/GNS-Downloader-browser-extensions-1.4.4-final.zip) را دریافت و استخراج کنید.
-2. ZIP افزونه Chrome موجود در بسته 1.4.4 را استخراج کنید.
+1. آرشیو رسمی [افزونه نسخه 1.4.5](https://github.com/meicamghe/FDMX/releases/download/6.58/GNS-Downloader-browser-extensions-1.4.5-final.zip) را دریافت و استخراج کنید.
+2. ZIP افزونه Chrome موجود در بسته 1.4.5 را استخراج کنید.
 4. در نوار نشانی Chrome عبارت `chrome://extensions` را باز کنید و **Developer mode** را فعال کنید.
 5. روی **Load unpacked** کلیک کنید و پوشه استخراج‌شده افزونه Chrome را که فایل `manifest.json` در آن قرار دارد انتخاب کنید.
 
@@ -238,9 +228,9 @@ python FDMX_v6_50.py
 
 از [فهرست رسمی GNS Download Manager در Mozilla Add-ons](https://addons.mozilla.org/en-US/firefox/addon/gns-download-manager/) استفاده کنید. برای نصب و به‌روزرسانی، نسخه موجود در فهرست رسمی AMO را بررسی کنید. برای آزمایش موقت در نسخه Developer Edition فایرفاکس، مسیر `about:debugging#/runtime/this-firefox` و گزینه **Load Temporary Add-on** را باز کنید.
 
-## افزونه مرورگر GNS Downloader نسخه 1.4.4
+## افزونه مرورگر GNS Downloader نسخه 1.4.5
 
-نسخه بسته افزونه مرورگر **1.4.4** برای استفاده همراه دسکتاپ **6.57** در نظر گرفته شده است. فایل مرجع: [دریافت ZIP نسخه 1.4.4](https://github.com/meicamghe/FDMX/blob/main/browser-extensions/GNS-Downloader-browser-extensions-1.4.4-final.zip).
+نسخه بسته افزونه مرورگر **1.4.5** برای استفاده همراه دسکتاپ **6.58** در نظر گرفته شده است. فایل مرجع: [دریافت ZIP نسخه 1.4.5](https://github.com/meicamghe/FDMX/releases/download/6.58/GNS-Downloader-browser-extensions-1.4.5-final.zip).
 
 - کلیک روی لینک فایل و دانلودهای عادی HTTP/HTTPS به‌صورت خودکار به GNS منتقل می‌شود؛ اگر برنامه بسته باشد، پروتکل `gnsdownloader://` برنامه را اجرا می‌کند.
 - منوی راست‌کلیک Chrome و Firefox گزینه **Download with GDM** را همراه آیکون برنامه نشان می‌دهد.
@@ -256,12 +246,12 @@ python FDMX_v6_50.py
 
 ### نصب در Chrome
 
-1. بسته [افزونه نسخه 1.4.4](https://github.com/meicamghe/FDMX/blob/main/browser-extensions/GNS-Downloader-browser-extensions-1.4.4-final.zip) را دانلود کنید.
-2. ZIP اصلی را استخراج کنید؛ سپس فایل ZIP مخصوص Chrome را از داخل آرشیو 1.4.4 استخراج کنید.
+1. بسته [افزونه نسخه 1.4.5](https://github.com/meicamghe/FDMX/releases/download/6.58/GNS-Downloader-browser-extensions-1.4.5-final.zip) را دانلود کنید.
+2. ZIP اصلی را استخراج کنید؛ سپس فایل ZIP مخصوص Chrome را از داخل آرشیو 1.4.5 استخراج کنید.
 4. در Chrome وارد `chrome://extensions` شوید و **Developer mode** را روشن کنید.
 5. روی **Load unpacked** بزنید و پوشه‌ای را انتخاب کنید که فایل `manifest.json` افزونه داخل آن است.
 
-برای استفاده از افزونه، برنامه دسکتاپ **GNS Downloader 6.57** باید نصب باشد. اولین بار که مرورگر پروتکل خارجی برنامه را اجرا می‌کند ممکن است تأیید باز کردن برنامه را بخواهد.
+برای استفاده از افزونه، برنامه دسکتاپ **GNS Downloader 6.58** باید نصب باشد. اولین بار که مرورگر پروتکل خارجی برنامه را اجرا می‌کند ممکن است تأیید باز کردن برنامه را بخواهد.
 
 راهنمای کامل: [browser-extensions/README.md](../browser-extensions/README.md)
 ## افزونه مرورگر و حریم خصوصی

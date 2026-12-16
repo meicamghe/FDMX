@@ -1,25 +1,25 @@
-# GNS Downloader 6.57
+# GNS Downloader 6.58
 
 GNS Downloader is a cross-platform Python desktop download manager built with PySide6.
 
 **فارسی:** [راهنمای فارسی نصب و استفاده](docs/README_FA.md)
 
 
-## Browser extensions — Chrome and Firefox 1.4.4
+## Browser extensions — Chrome and Firefox 1.4.5
 
-Both browser extensions are version **1.4.4** and are intended for GNS Downloader **6.57**.
+Both browser extensions are version **1.4.5** and are intended for GNS Downloader **6.58**.
 
 - [Browser extension installation and release guide](browser-extensions/README.md)
 - [Privacy notice](browser-extensions/PRIVACY.md)
 - [Reproducible source-build instructions](browser-extensions/SOURCE-BUILD.md)
 - [Latest browser extension CI artifacts](https://github.com/meicamghe/FDMX/actions/workflows/build-browser-extensions.yml)
-- [Approved 1.4.4 archive ZIP](https://github.com/meicamghe/FDMX/blob/main/browser-extensions/GNS-Downloader-browser-extensions-1.4.4-final.zip)
+- [1.4.5 release archive (available after publication)](https://github.com/meicamghe/FDMX/releases/download/6.58/GNS-Downloader-browser-extensions-1.4.5-final.zip)
 - Firefox updates use the existing [Mozilla Add-ons listing](https://addons.mozilla.org/en-US/firefox/addon/gns-download-manager/); Chrome can be loaded unpacked until Chrome Web Store review is complete.
 
 
 ## Current version
 
-- Application version: **6.57**
+- Application version: **6.58**
 - Main source: `FDMX_v6_50.py`
 - Python version: **3.12**
 - Windows packages: Windows 10/11, x64
@@ -27,20 +27,21 @@ Both browser extensions are version **1.4.4** and are intended for GNS Downloade
 - Appearance: Windows 11 Fluent on Windows; Ubuntu Yaru automatically on Linux.
 - There is no Theme Studio or Plugin Manager in the desktop interface.
 
-## What's new in 6.57
+## What's new in 6.58
 
-- Added download-list import from CSV and JSON, alongside CSV/JSON export, with duplicate and invalid-row checks.
-- Added a live per-download details window with a persistent downloaded/total progress bar and clear completion actions.
-- Added **Show in Folder** for completed files, including file selection in the platform file manager where supported.
-- Added user-configurable multi-part HTTP downloads (1–16 connections), with the ability to increase connections during an active transfer. Remaining byte ranges are safely repartitioned while retaining completed bytes, with a recovery marker to roll back interrupted migrations; pause/resume manifests remain supported.
-- Improved the download list, task ordering, per-download post-completion actions, and GitHub artifact authentication handling.
-- The current companion browser package and maintained source/build workflow are **1.4.4**, compatible with desktop **6.57**.
+- Stabilized the downloads table: progress updates now reuse row widgets instead of rebuilding them and flashing.
+- Added single-instance operation. A second launch, including a browser protocol request, is forwarded to the running desktop app.
+- Closing the application with downloads paused preserves resumable HTTP range data and YouTube partial downloads.
+- Added automatic slow-tail rebalancing for HTTP multi-part downloads; unfinished ranges can be repartitioned up to the 16-connection ceiling.
+- Reserved destination filenames atomically for HTTP downloads, preventing concurrent downloads from selecting the same name or overwriting an existing file. Numbered copies preserve compound extensions.
+- Added a one-line URL field in download details, full-address tooltip and Copy URL action.
+- Updated the browser popup to distinguish a closed desktop app from an uninstalled one, with a launch-and-detect action.
 
-Read the [GNS Downloader 6.57 release notes](docs/releases/6.57.md). Historical notes for earlier versions remain in [`docs/releases/`](docs/releases/). The maintained application source is `FDMX_v6_50.py`.
+Read the [GNS Downloader 6.58 release notes](docs/releases/6.58.md). Historical notes for earlier versions remain in [docs/releases/](docs/releases/). The maintained application source is `FDMX_v6_50.py`.
 
-## Browser integration — current extension 1.4.4
+## Browser integration — current extension 1.4.5
 
-The current browser package is **1.4.4**, intended to work with desktop **6.57** and its local browser bridge. The detailed feature history below describes the earlier integration baseline.
+The current browser package is **1.4.5**, intended to work with desktop **6.58** and its local browser bridge. The detailed feature history below describes the earlier integration baseline.
 
 - Direct file links and browser downloads are automatically handed to GNS Downloader. If the desktop app is closed, the registered `gnsdownloader://` protocol launches it and queues the URL.
 - Right-click links in Chrome or Firefox and choose **Download with GDM**; the extension icon is included.
@@ -48,11 +49,11 @@ The current browser package is **1.4.4**, intended to work with desktop **6.57**
 - **Tools → Install browser extensions…** in the desktop app explains Firefox AMO installation and Chrome Developer mode / Load unpacked installation.
 - The existing Firefox AMO listing and Gecko ID (`fdmx-browser@gns.local`) are retained for an in-place update.
 
-Use the maintained source and [browser extension build workflow](https://github.com/meicamghe/FDMX/actions/workflows/build-browser-extensions.yml) for reproducible 1.4.4 builds, or download the [approved 1.4.4 archive](https://github.com/meicamghe/FDMX/blob/main/browser-extensions/GNS-Downloader-browser-extensions-1.4.4-final.zip).
+Use the maintained source and [browser extension build workflow](https://github.com/meicamghe/FDMX/actions/workflows/build-browser-extensions.yml) for reproducible 1.4.5 builds, or download the [1.4.5 release archive (after publication)](https://github.com/meicamghe/FDMX/releases/download/6.58/GNS-Downloader-browser-extensions-1.4.5-final.zip).
 
 ### Install Chrome extension
 
-1. Download the [approved browser extension 1.4.4 archive](https://github.com/meicamghe/FDMX/blob/main/browser-extensions/GNS-Downloader-browser-extensions-1.4.4-final.zip).
+1. Download the [browser extension 1.4.5 release archive (after publication)](https://github.com/meicamghe/FDMX/releases/download/6.58/GNS-Downloader-browser-extensions-1.4.5-final.zip).
 2. Extract the archive, then extract the Chrome ZIP included inside it.
 3. Open `chrome://extensions`, enable **Developer mode**, click **Load unpacked**, and select the extracted Chrome extension folder containing `manifest.json`.
 
@@ -66,7 +67,7 @@ Use the [GNS Download Manager AMO listing](https://addons.mozilla.org/en-US/fire
 - The updater checks published stable releases, selects the highest valid numeric version tag, verifies installer size and a GitHub SHA-256 digest when available, and supports canceling an in-progress installer download.
 - Portable/source builds open the release page; automatic Setup installation is intended for the installed Windows build.
 
-The 6.57 Windows installer, portable ZIP and Ubuntu/Debian package were built and smoke-tested by CI. Offline regression tests do not replace live YouTube/proxy network tests or manual GUI testing.
+The 6.58 Windows installer, portable ZIP and Ubuntu/Debian package are being built and smoke-tested by CI. They are not considered released until the package workflows pass and the 6.58 release tag is published. Offline regression tests do not replace live YouTube/proxy network tests or manual GUI testing.
 
 ## What's new in 6.42
 
@@ -94,26 +95,26 @@ The download engine preserves each task's original byte-range map across pause/r
 
 ## Windows and Linux downloads
 
-The permanent **GNS Downloader 6.57** release is published. Download the official packages below:
+The **GNS Downloader 6.58 release candidate** is prepared. The official package links below will become active after CI passes and the 6.58 release is published:
 
-- **Windows Setup:** [GNS-Downloader-Setup.exe](https://github.com/meicamghe/FDMX/releases/download/6.57/GNS-Downloader-Setup.exe)
-- **Windows Portable:** [GNS-Downloader-Portable-Windows-x64.zip](https://github.com/meicamghe/FDMX/releases/download/6.57/GNS-Downloader-Portable-Windows-x64.zip)
-- **Ubuntu/Debian AMD64:** [GNS-Downloader-6.57-amd64.deb](https://github.com/meicamghe/FDMX/releases/download/6.57/GNS-Downloader-6.57-amd64.deb)
-- **All files and release notes:** [GNS Downloader 6.57 — GitHub Release](https://github.com/meicamghe/FDMX/releases/tag/6.57)
+- **Windows Setup:** [GNS-Downloader-Setup.exe](https://github.com/meicamghe/FDMX/releases/download/6.58/GNS-Downloader-Setup.exe)
+- **Windows Portable:** [GNS-Downloader-Portable-Windows-x64.zip](https://github.com/meicamghe/FDMX/releases/download/6.58/GNS-Downloader-Portable-Windows-x64.zip)
+- **Ubuntu/Debian AMD64:** [GNS-Downloader-6.58-amd64.deb](https://github.com/meicamghe/FDMX/releases/download/6.58/GNS-Downloader-6.58-amd64.deb)
+- **All files and release notes:** [GNS Downloader 6.58 — GitHub Release](https://github.com/meicamghe/FDMX/releases/tag/6.58)
 
-The companion browser extension is distributed separately as version **1.4.4**.
+The companion browser extension is distributed separately as version **1.4.5**.
 
-The official Windows and Linux packages are linked above. The companion browser package is separate: [GNS Downloader browser extension 1.4.4](https://github.com/meicamghe/FDMX/blob/main/browser-extensions/GNS-Downloader-browser-extensions-1.4.4-final.zip); Firefox installation uses the [Mozilla Add-ons listing](https://addons.mozilla.org/en-US/firefox/addon/gns-download-manager/).
+The official Windows and Linux packages are linked above. The companion browser package is separate: [GNS Downloader browser extension 1.4.5](https://github.com/meicamghe/FDMX/releases/download/6.58/GNS-Downloader-browser-extensions-1.4.5-final.zip); Firefox installation uses the [Mozilla Add-ons listing](https://addons.mozilla.org/en-US/firefox/addon/gns-download-manager/).
 
 The in-app installer update is intended for the installed Windows build. Portable and source-based copies open the release page so you can replace the folder with the new Portable ZIP.
 
 ## Linux installation (Ubuntu and Debian)
 
-The native **Ubuntu/Debian AMD64 `.deb` package** for version 6.57 is available directly from the [official release](https://github.com/meicamghe/FDMX/releases/download/6.57/GNS-Downloader-6.57-amd64.deb). You do **not** need Wine. The Linux build uses the same maintained application source and selects the Ubuntu Yaru appearance automatically. An AppImage or Flatpak is not provided yet.
+The native **Ubuntu/Debian AMD64 `.deb` package** for version 6.58 will be attached to the [official release](https://github.com/meicamghe/FDMX/releases/download/6.58/GNS-Downloader-6.58-amd64.deb). You do **not** need Wine. The Linux build uses the same maintained application source and selects the Ubuntu Yaru appearance automatically. An AppImage or Flatpak is not provided yet.
 
 ### Quick install: official Linux package
 
-The ready-to-install **AMD64 `.deb` package** is published as a permanent asset: [GNS-Downloader-6.57-amd64.deb](https://github.com/meicamghe/FDMX/releases/download/6.57/GNS-Downloader-6.57-amd64.deb). Install it with APT; this does not require Git, Python, a virtual environment, or Wine.
+The ready-to-install **AMD64 `.deb` package** will be published as a permanent release asset: [GNS-Downloader-6.58-amd64.deb](https://github.com/meicamghe/FDMX/releases/download/6.58/GNS-Downloader-6.58-amd64.deb). Install it with APT; this does not require Git, Python, a virtual environment, or Wine.
 
 Check the system architecture (it should print `amd64`):
 
@@ -124,7 +125,7 @@ dpkg --print-architecture
 Download and install the package (APT will resolve its declared system dependencies):
 
 ```bash
-sudo apt install ./GNS-Downloader-6.57-amd64.deb
+sudo apt install ./GNS-Downloader-6.58-amd64.deb
 ```
 
 Launch **GNS Downloader** from the desktop application menu, or run `gns-downloader` in a terminal. The package is built and smoke-tested on Ubuntu 22.04 AMD64. AppImage and Flatpak are not provided yet.
