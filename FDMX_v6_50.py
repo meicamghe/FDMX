@@ -29,7 +29,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from email.message import Message
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
-from PySide6.QtCore import QThread, Signal, Slot, Qt, QSettings, QSize, QDateTime, QTimer, QUrl
+from PySide6.QtCore import QThread, Signal, Slot, Qt, QSettings, QSize, QDateTime, QTimer, QUrl, QLockFile
 from PySide6.QtGui import QIcon, QPixmap, QPainter, QColor, QFont, QLinearGradient, QDesktopServices
 from PySide6.QtWidgets import (
     QApplication, QWidget, QVBoxLayout, QHBoxLayout, QGridLayout,
@@ -4651,6 +4651,7 @@ def parse_gns_protocol_request(value):
 
 
 class FDMX(QWidget):
+    instance_request_received = Signal(object)
     browser_download_requested = Signal(str, str)
     browser_youtube_requested = Signal(str, str, int, int)
     browser_website_requested = Signal(str)
@@ -4687,6 +4688,7 @@ class FDMX(QWidget):
         self._log_startup_stage("interface built")
         self.load_preferences()
         self._log_startup_stage("preferences loaded")
+        self.instance_request_received.connect(self.handle_instance_request)
         self.browser_download_requested.connect(self.add_download_from_browser)
         self.browser_youtube_requested.connect(self.add_youtube_download_from_browser)
         self.browser_website_requested.connect(self.open_website_from_browser)
@@ -4699,6 +4701,25 @@ class FDMX(QWidget):
         # Start services and show recovery prompts only after the first window paint.
         QTimer.singleShot(0, self.finish_deferred_startup)
         self._log_startup_stage("window construction complete")
+
+    def handle_instance_request(self, payload):
+        """Handle a protocol request forwarded by a later application launch."""
+        request = payload.get("request") if isinstance(payload, dict) else None
+        self.showNormal()
+        self.raise_()
+        self.activateWindow()
+        if not isinstance(request, dict):
+            return
+        action = request.get("action")
+        if action == "download":
+            self.add_download_from_browser(request.get("url", ""), request.get("resolved_url", ""))
+        elif action == "youtube":
+            self.add_youtube_download_from_browser(
+                request.get("url", ""), request.get("media_type", "video"),
+                request.get("height", 0), request.get("audio_bitrate", 0)
+            )
+        elif action == "website":
+            self.open_website_from_browser(request.get("url", ""))
 
     def finish_deferred_startup(self):
         """Start background-facing services after the main window has appeared."""
@@ -7578,6 +7599,83 @@ def register_gns_protocol_handler():
         return False
 
 
+_INSTANCE_IPC_HOST = "127.0.0.1"
+_INSTANCE_IPC_PORT = 38472
+_INSTANCE_LOCK = None
+_INSTANCE_SERVER = None
+
+
+def _send_to_existing_instance(request, timeout=6.0):
+    """Forward a second launch (including browser deep links) to the running GUI."""
+    payload = json.dumps({"request": request}).encode("utf-8") + b"\\n"
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        try:
+            with socket.create_connection((_INSTANCE_IPC_HOST, _INSTANCE_IPC_PORT), timeout=0.5) as client:
+                client.settimeout(1.0)
+                client.sendall(payload)
+                return client.recv(16).startswith(b"OK")
+        except OSError:
+            time.sleep(0.15)
+    return False
+
+
+def _start_instance_ipc(window):
+    """Start a loopback-only IPC listener after the primary window is ready."""
+    global _INSTANCE_SERVER
+    server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    server.bind((_INSTANCE_IPC_HOST, _INSTANCE_IPC_PORT))
+    server.listen(8)
+    server.settimeout(0.5)
+    _INSTANCE_SERVER = server
+
+    def serve():
+        while _INSTANCE_SERVER is server:
+            try:
+                connection, _ = server.accept()
+            except socket.timeout:
+                continue
+            except OSError:
+                break
+            with connection:
+                try:
+                    connection.settimeout(1.0)
+                    chunks = []
+                    size = 0
+                    while size <= 65536:
+                        chunk = connection.recv(4096)
+                        if not chunk:
+                            break
+                        chunks.append(chunk)
+                        size += len(chunk)
+                        if b"\\n" in chunk:
+                            break
+                    raw = b"".join(chunks).split(b"\\n", 1)[0]
+                    payload = json.loads(raw.decode("utf-8"))
+                    if not isinstance(payload, dict):
+                        raise ValueError("Invalid IPC payload")
+                    window.instance_request_received.emit(payload)
+                    connection.sendall(b"OK")
+                except (OSError, ValueError, UnicodeDecodeError, json.JSONDecodeError):
+                    try:
+                        connection.sendall(b"ERR")
+                    except OSError:
+                        pass
+
+    threading.Thread(target=serve, name="GNS-Downloader-IPC", daemon=True).start()
+
+
+def _stop_instance_ipc():
+    global _INSTANCE_SERVER
+    server = _INSTANCE_SERVER
+    _INSTANCE_SERVER = None
+    if server is not None:
+        try:
+            server.close()
+        except OSError:
+            pass
+
+
 if __name__ == "__main__":
     register_gns_protocol_handler()
     protocol_request = next(
@@ -7585,19 +7683,28 @@ if __name__ == "__main__":
         None,
     )
     app = QApplication(sys.argv[:1])
+    lock_dir = os.path.join(os.path.expanduser("~"), ".fdmx")
+    os.makedirs(lock_dir, exist_ok=True)
+    _INSTANCE_LOCK = QLockFile(os.path.join(lock_dir, "instance.lock"))
+    _INSTANCE_LOCK.setStaleLockTime(30000)
+    if not _INSTANCE_LOCK.tryLock(0):
+        forwarded = _send_to_existing_instance(protocol_request or {"action": "open"})
+        if not forwarded:
+            QMessageBox.warning(None, APP_NAME, "Another instance is already running, but its local command channel did not respond.")
+        sys.exit(0 if forwarded else 1)
+
     window = FDMX()
     window.show()
+    try:
+        _start_instance_ipc(window)
+    except OSError as exc:
+        QMessageBox.critical(window, APP_NAME, f"Could not start the single-instance command channel: {exc}")
+        window.close()
+        sys.exit(1)
     if protocol_request:
-        if protocol_request["action"] == "download":
-            QTimer.singleShot(0, lambda request=protocol_request: window.add_download_from_browser(
-                request["url"], request.get("resolved_url", "")
-            ))
-        elif protocol_request["action"] == "youtube":
-            QTimer.singleShot(0, lambda request=protocol_request: window.add_youtube_download_from_browser(
-                request["url"], request["media_type"], request["height"], request.get("audio_bitrate", 0)
-            ))
-        elif protocol_request["action"] == "website":
-            QTimer.singleShot(0, lambda request=protocol_request: window.open_website_from_browser(request["url"]))
-        elif protocol_request["action"] == "open":
-            QTimer.singleShot(0, window.raise_)
-    sys.exit(app.exec())
+        QTimer.singleShot(0, lambda request=protocol_request: window.handle_instance_request({"request": request}))
+    exit_code = app.exec()
+    _stop_instance_ipc()
+    if _INSTANCE_LOCK and _INSTANCE_LOCK.isLocked():
+        _INSTANCE_LOCK.unlock()
+    sys.exit(exit_code)
