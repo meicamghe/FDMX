@@ -27,7 +27,7 @@ except ImportError:  # Source runs may use the operating system trust store.
 from html.parser import HTMLParser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from email.message import Message
-from concurrent.futures import ThreadPoolExecutor, as_completed
+from concurrent.futures import ThreadPoolExecutor, as_completed, wait, FIRST_COMPLETED
 
 from PySide6.QtCore import QThread, Signal, Slot, Qt, QSettings, QSize, QDateTime, QTimer, QUrl, QLockFile
 from PySide6.QtGui import QIcon, QPixmap, QPainter, QColor, QFont, QLinearGradient, QDesktopServices
@@ -1888,11 +1888,26 @@ class DownloadWorker(QThread):
 
                     try:
                         with ThreadPoolExecutor(max_workers=parts_count) as executor:
-                            futures = [
-                                executor.submit(self.download_part, index, start, end, temp_folder)
+                            futures = {
+                                executor.submit(self.download_part, index, start, end, temp_folder): index
                                 for index, start, end in ranges
-                            ]
-                            part_paths = [future.result() for future in futures]
+                            }
+                            completed_paths = {}
+                            while futures:
+                                done, pending = wait(futures, return_when=FIRST_COMPLETED)
+                                for future in done:
+                                    index = futures.pop(future)
+                                    completed_paths[index] = future.result()
+                                # When one range finishes while others are still
+                                # active, the remaining tail is likely imbalanced.
+                                # Repartition unfinished bytes into the remaining
+                                # connection budget so idle workers can help the tail.
+                                if pending and parts_count < min(MAX_PARTS, total):
+                                    self.requested_part_count = min(MAX_PARTS, total)
+                                    self._reconfigure_event.set()
+                                    self._interrupt_active_sockets()
+                                    raise ReconfigureRequested("Automatically rebalancing unfinished byte ranges")
+                            part_paths = [completed_paths[index] for index in range(parts_count)]
                     except ReconfigureRequested:
                         new_count = min(max(parts_count + 1, self.requested_part_count), MAX_PARTS, total)
                         if new_count <= parts_count:
