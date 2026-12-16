@@ -49,7 +49,7 @@ GNS Downloader یک دانلودمنیجر دسکتاپ مبتنی بر Python �
 
 ## دریافت نسخه 6.58
 
-فایل‌های رسمی نسخه **6.58** منتشر شده‌اند و از لینک‌های مستقیم زیر قابل دریافت هستند:
+نام و مسیر بسته‌های رسمی نسخه **6.58** آماده شده است؛ لینک‌های زیر پس از موفقیت CI و انتشار تگ 6.58 فعال خواهند شد:
 
 - **Windows Setup:** [GNS-Downloader-Setup.exe](https://github.com/meicamghe/FDMX/releases/download/6.58/GNS-Downloader-Setup.exe)
 - **Windows Portable:** [GNS-Downloader-Portable-Windows-x64.zip](https://github.com/meicamghe/FDMX/releases/download/6.58/GNS-Downloader-Portable-Windows-x64.zip)
