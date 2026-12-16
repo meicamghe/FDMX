@@ -12,6 +12,14 @@ class StableDownloadRowTests(unittest.TestCase):
         self.assertIn("self._row_widgets = {}", TEXT)
         self.assertIn("self._row_widgets.clear()", TEXT)
 
+    def test_single_instance_lock_and_local_forwarder_exist(self):
+        self.assertIn("QLockFile", TEXT)
+        self.assertIn("_send_to_existing_instance", TEXT)
+        self.assertIn("_start_instance_ipc(window)", TEXT)
+        self.assertIn('window.instance_request_received.connect(self.handle_instance_request)', TEXT)
+        self.assertIn('_INSTANCE_IPC_HOST = "127.0.0.1"', TEXT)
+        self.assertIn("protocol_request or {\"action\": \"open\"}", TEXT)
+
     def test_progress_update_reuses_existing_widgets(self):
         tree = ast.parse(TEXT)
         fdmx = next(node for node in tree.body if isinstance(node, ast.ClassDef) and node.name == "FDMX")
