@@ -87,7 +87,8 @@ class StableDownloadRowTests(unittest.TestCase):
         source = ast.get_source_segment(TEXT, fill_row)
         self.assertIn('stable = self._row_widgets.get(task["id"])', source)
         self.assertIn('stable["bar"].setValue', source)
-        self.assertIn('stable["items"][col].setText', source)
+        self.assertIn('item = stable["items"][col]', source)
+        self.assertIn("item.setText(values[col])", source)
         self.assertIn('self._row_widgets[task["id"]] =', source)
         self.assertNotIn("QProgressBar()", source.split("if stable and file_cell is stable[\"file_cell\"]:", 1)[0])
 
