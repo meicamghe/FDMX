@@ -4509,7 +4509,7 @@ class YouTubeDownloadWorker(QThread):
                 # Metadata extraction can block on network I/O. If the user
                 # canceled while it was running, never start the actual transfer.
                 if self.cancel_event.is_set():
-                    if self._preserve_partial_on_exit:
+                    if getattr(self, "_preserve_partial_on_exit", False):
                         self.state.emit("Paused")
                     else:
                         self.canceled.emit()
@@ -4559,7 +4559,7 @@ class YouTubeDownloadWorker(QThread):
                 # download pipeline; cancellation may arrive during the
                 # conflict prompt or output-path selection.
                 if self.cancel_event.is_set():
-                    if self._preserve_partial_on_exit:
+                    if getattr(self, "_preserve_partial_on_exit", False):
                         self.state.emit("Paused")
                     else:
                         self.canceled.emit()
