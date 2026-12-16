@@ -107,8 +107,8 @@ class BrowserMediaHandoffTests(unittest.TestCase):
             self.assertEqual(manifest["options_ui"]["page"], "options.html")
             self.assertIn("downloads", manifest["permissions"])
             self.assertIn("media-detect.js", str(manifest["content_scripts"]))
-        self.assertEqual(chrome["version"], "1.4.4")
-        self.assertEqual(firefox["version"], "1.4.4")
+        self.assertEqual(chrome["version"], "1.4.5")
+        self.assertEqual(firefox["version"], "1.4.5")
         self.assertEqual(
             firefox["browser_specific_settings"]["gecko"]["id"],
             "fdmx-browser@gns.local",
@@ -171,9 +171,12 @@ class BrowserMediaHandoffTests(unittest.TestCase):
         self.assertIn('id="extensionVersion"', popup)
         self.assertIn('id="desktopVersion"', popup)
         self.assertIn('id="updateOffer"', popup)
+        self.assertIn('id="startDesktop"', popup)
         self.assertIn("runtime.getManifest()", script)
         self.assertIn("manifest.version", script)
         self.assertIn('127.0.0.1:38471/health', script)
+        self.assertIn('gnsdownloader://open', script)
+        self.assertIn("does not mean it must be reinstalled", script)
         self.assertIn('api.github.com/repos/meicamghe/FDMX/releases', script)
         self.assertIn('compareVersions', script)
 
