@@ -7708,8 +7708,14 @@ class FDMX(QWidget):
                     worker.cancel()
             for task in active:
                 worker = task.get("worker") or task.get("metadata_worker")
-                if worker:
-                    worker.wait(5000)
+                if worker and not worker.wait(10000):
+                    self.status.setText("Waiting for active download workers to stop safely before closing…")
+                    QMessageBox.warning(
+                        self, APP_NAME,
+                        "A download worker is still shutting down. The application has not closed; try again in a moment."
+                    )
+                    event.ignore()
+                    return
                 if task.get("status") not in ("Canceled", "Completed"):
                     release_reserved_path(task.get("destination_path"), task.get("destination_reserved", False))
                     task["destination_reserved"] = False
