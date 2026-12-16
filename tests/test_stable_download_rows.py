@@ -12,6 +12,17 @@ class StableDownloadRowTests(unittest.TestCase):
         self.assertIn("self._row_widgets = {}", TEXT)
         self.assertIn("self._row_widgets.clear()", TEXT)
 
+    def test_paused_workers_are_stopped_without_deleting_resume_data(self):
+        self.assertIn("def shutdown_preserving_partial(self):", TEXT)
+        self.assertIn("if self._preserve_partial_on_exit:", TEXT)
+        self.assertIn('task["status"] = "Paused"', TEXT)
+        close_start = TEXT.index("    def closeEvent(self, event):", TEXT.index("class FDMX(QWidget):"))
+        close_end = TEXT.index("def register_gns_protocol_handler", close_start)
+        close_event = TEXT[close_start:close_end]
+        self.assertIn("paused = [", close_event)
+        self.assertIn("worker.shutdown_preserving_partial()", close_event)
+        self.assertNotIn("self._cleanup_task_artifacts(task.get(\"id\"), task)", close_event.split("for task in paused:", 1)[1].split("for task in metadata_pending:", 1)[0])
+
     def test_slow_tail_triggers_automatic_range_repartition(self):
         self.assertIn("Automatically rebalancing unfinished byte ranges", TEXT)
         self.assertIn("wait(futures, return_when=FIRST_COMPLETED)", TEXT)
