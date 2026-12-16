@@ -7607,7 +7607,7 @@ _INSTANCE_SERVER = None
 
 def _send_to_existing_instance(request, timeout=6.0):
     """Forward a second launch (including browser deep links) to the running GUI."""
-    payload = json.dumps({"request": request}).encode("utf-8") + b"\\n"
+    payload = json.dumps({"request": request}).encode("utf-8") + b"\n"
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
         try:
@@ -7648,9 +7648,9 @@ def _start_instance_ipc(window):
                             break
                         chunks.append(chunk)
                         size += len(chunk)
-                        if b"\\n" in chunk:
+                        if b"\n" in chunk:
                             break
-                    raw = b"".join(chunks).split(b"\\n", 1)[0]
+                    raw = b"".join(chunks).split(b"\n", 1)[0]
                     payload = json.loads(raw.decode("utf-8"))
                     if not isinstance(payload, dict):
                         raise ValueError("Invalid IPC payload")
